@@ -1,11 +1,16 @@
 """Device asset database model."""
 
-from typing import Any
+from __future__ import annotations
 
-from sqlalchemy import JSON, Integer, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from typing import TYPE_CHECKING, Any
+
+from sqlalchemy import JSON, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin
+
+if TYPE_CHECKING:
+    from app.models.inspection import InspectionProfile
 
 
 class DeviceAsset(Base, TimestampMixin):
@@ -74,6 +79,20 @@ class DeviceAsset(Base, TimestampMixin):
         default=dict,
         comment="Extended custom attributes or labels",
     )
+    inspection_profile_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("inspection_profiles.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+        comment="Associated inspection profile ID (null to skip snapshot inspection)",
+    )
+
+    inspection_profile: Mapped[InspectionProfile | None] = relationship(
+        "InspectionProfile",
+        foreign_keys=[inspection_profile_id],
+        lazy="selectin",
+    )
 
     def __repr__(self) -> str:
         return f"<DeviceAsset(id={self.id}, name='{self.name}', ip='{self.ip_address}:{self.port}', platform='{self.platform}')>"
+
