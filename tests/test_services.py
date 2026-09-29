@@ -1,6 +1,8 @@
 """Unit tests for AuditService, Broadcaster, and DeviceService."""
 
 import asyncio
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -14,9 +16,6 @@ from app.services.audit_service import AuditLogBroadcaster, AuditService
 from app.services.device_service import DeviceService
 from app.services.vault import OpenBaoClient
 
-
-from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
 
 @asynccontextmanager
 async def create_test_session() -> AsyncGenerator[AsyncSession, None]:

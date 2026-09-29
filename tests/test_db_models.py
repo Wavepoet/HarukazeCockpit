@@ -3,13 +3,14 @@
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from app.db.base import Base
-from app.db.session import check_db_connection, close_db_engine, get_db_session
-from app.models import CommandAuditLog, DeviceAsset, SecurityRule
 from sqlalchemy import create_engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
+
+from app.db.base import Base
+from app.db.session import check_db_connection, close_db_engine, get_db_session
+from app.models import CommandAuditLog, DeviceAsset, SecurityRule
 
 
 def test_registered_metadata_tables() -> None:

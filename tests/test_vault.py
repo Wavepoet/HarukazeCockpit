@@ -6,7 +6,6 @@ import pytest
 from app.services.vault import (
     OpenBaoClient,
     VaultAuthError,
-    VaultConnectionError,
     VaultSecretNotFoundError,
 )
 

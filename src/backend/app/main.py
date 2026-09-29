@@ -1,5 +1,6 @@
 """FastAPI application factory and main entrypoint."""
 
+import asyncio
 import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
@@ -22,7 +23,24 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     else:
         logger.warning("Database connection probe failed during startup.")
 
+    worker_task: asyncio.Task[None] | None = None
+    worker_stop_event: asyncio.Event | None = None
+    if settings.EMBEDDED_WORKER:
+        logger.info("EMBEDDED_WORKER enabled: spawning in-process Temporal worker...")
+        from app.temporal.worker import run_worker
+
+        worker_stop_event = asyncio.Event()
+        worker_task = asyncio.create_task(run_worker(stop_event=worker_stop_event))
+
     yield
+
+    if worker_stop_event is not None and worker_task is not None:
+        logger.info("Stopping embedded Temporal worker...")
+        worker_stop_event.set()
+        try:
+            await asyncio.wait_for(worker_task, timeout=5.0)
+        except (TimeoutError, asyncio.CancelledError):
+            logger.warning("Embedded worker shutdown timed out or cancelled.")
 
     # Clean up database connection pool
     await close_db_engine()

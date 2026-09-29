@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     # Temporal Workflow Engine Configuration
     TEMPORAL_HOST: str = "localhost:7233"
     TEMPORAL_NAMESPACE: str = "default"
+    TEMPORAL_TASK_QUEUE: str = "hzrukaze-ops-queue"
+    TEMPORAL_MAX_PENDING_APPROVALS: int = 200
+    EMBEDDED_WORKER: bool = False
 
     # OpenBao Credential Vault Configuration
     OPENBAO_URL: str = "http://localhost:8200"

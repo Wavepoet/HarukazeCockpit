@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.orm import Session
 
 from app.adapters.base import ExecutionResult, ExecutionStatus
@@ -22,7 +22,6 @@ from app.services.snapshot.collector import (
     slugify_command,
 )
 from app.services.snapshot.defaults import (
-    BUILTIN_PROFILES,
     get_builtin_profile_by_name,
     get_builtin_profiles,
 )

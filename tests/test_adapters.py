@@ -8,6 +8,8 @@ from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from pydantic import ValidationError
+
 from app.adapters.ansi import clean_terminal_output, normalize_newlines, strip_ansi
 from app.adapters.base import (
     DeviceAdapterError,
@@ -21,7 +23,6 @@ from app.adapters.gateway import DeviceAdapterGateway
 from app.adapters.linux import LinuxSSHAdapter
 from app.adapters.network import NetworkSSHAdapter
 from app.models.device import DeviceAsset
-from pydantic import ValidationError
 
 # ---------------------------------------------------------------------------
 # 1. Base Contracts & Result Model Tests

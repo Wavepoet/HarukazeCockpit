@@ -3,6 +3,8 @@
 import re
 
 import pytest
+from pydantic import ValidationError
+
 from app.rules.models import (
     ApprovalRequiredError,
     CompiledRule,
@@ -12,7 +14,6 @@ from app.rules.models import (
     SecurityRuleError,
     VerdictAction,
 )
-from pydantic import ValidationError
 
 
 def test_rule_verdict_immutability_and_defaults() -> None:
