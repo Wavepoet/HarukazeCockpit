@@ -1,0 +1,180 @@
+<mxfile host="65bd71144e">
+    <diagram id="reference-architecture-2" name="架构参考方案">
+        <mxGraphModel dx="2054" dy="1106" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1700" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="多 Agent 设备配置平台 · 架构" style="text;html=1;align=left;fontSize=26;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="20" width="1400" height="45" as="geometry"/>
+                </mxCell>
+                <mxCell id="subtitle" value="讨论草案：方框表示逻辑职责，不要求独立部署；具体框架、协议及运行中模式切换尚未确定。" style="text;html=1;align=left;fontSize=14;fontColor=#666666;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="65" width="1450" height="35" as="geometry"/>
+                </mxCell>
+                <mxCell id="agentbox" value="Agent 运行平台（推理与专业判断）" style="swimlane;html=1;startSize=35;rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="450" y="380" width="630" height="250" as="geometry"/>
+                </mxCell>
+                <mxCell id="architect" value="架构师 Agent&lt;br&gt;需求理解 / 整体方案 / 修订" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=14;" parent="agentbox" vertex="1">
+                    <mxGeometry x="20" y="55" width="185" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="auditor" value="审计师 Agent&lt;br&gt;方案与约束审查" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=14;" parent="agentbox" vertex="1">
+                    <mxGeometry x="220" y="55" width="185" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="verifier" value="验收 Agent&lt;br&gt;基于证据验收 / 诊断&lt;br&gt;受限读取与获准探测" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=14;" parent="agentbox" vertex="1">
+                    <mxGeometry x="420" y="55" width="190" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="config" value="配置执行角色：两种可选模式&lt;br&gt;单 Agent：一个连续全局会话&lt;br&gt;双 Agent：服务器连续会话 + 网络设备连续会话&lt;br&gt;共用需求与方案；通过任务与共享状态同步" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=15;" parent="agentbox" vertex="1">
+                    <mxGeometry x="20" y="140" width="590" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="authbox" value="连接授权层（每次调用均检查）" style="swimlane;html=1;startSize=35;rounded=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=16;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="720" width="1030" height="240" as="geometry"/>
+                </mxCell>
+                <mxCell id="gate" value="执行授权检查点&lt;br&gt;可信任务身份 + 目标设备 + 操作参数&lt;br&gt;核对任务状态 / 方案版本 / 有效授权&lt;br&gt;拒绝则返回原因，不进入设备执行" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=14;fontStyle=1;" parent="authbox" vertex="1">
+                    <mxGeometry x="460" y="75" width="320" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="identity" value="身份与任务授权&lt;br&gt;执行实例 / 代表用户 / 任务绑定" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=13;" parent="authbox" vertex="1">
+                    <mxGeometry x="20" y="55" width="200" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="policy" value="策略引擎&lt;br&gt;角色、设备、操作与条件约束" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=13;" parent="authbox" vertex="1">
+                    <mxGeometry x="240" y="55" width="200" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="grants" value="能力令牌 / 授权记录&lt;br&gt;可信签发 / 验证 / 失效与撤销" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=13;" parent="authbox" vertex="1">
+                    <mxGeometry x="20" y="140" width="200" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="risk" value="操作风险检查&lt;br&gt;命令与 API 参数 / 当前环境&lt;br&gt;管理路径及方案约束" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=13;" parent="authbox" vertex="1">
+                    <mxGeometry x="240" y="140" width="200" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="deny" value="未获准操作&lt;br&gt;阻塞 / 申请调整&lt;br&gt;不得自行提权" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" parent="authbox" vertex="1">
+                    <mxGeometry x="815" y="90" width="190" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="databox" value="共享状态与证据（按运行 / 任务 / 方案版本关联）" style="swimlane;html=1;startSize=40;rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=15;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="1170" y="180" width="380" height="530" as="geometry"/>
+                </mxCell>
+                <mxCell id="inventory" value="设备清单与能力&lt;br&gt;设备标识 / 设备组 / 接口能力&lt;br&gt;凭据引用（不存入模型上下文）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=14;" parent="databox" vertex="1">
+                    <mxGeometry x="20" y="60" width="340" height="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="facts" value="拓扑与观测状态&lt;br&gt;采集时间 / 来源 / 验证状态&lt;br&gt;实际观测与期望状态分别记录" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=14;" parent="databox" vertex="1">
+                    <mxGeometry x="20" y="150" width="340" height="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="plans" value="需求 / 方案 / 检查与批准记录&lt;br&gt;版本关联 / 跨设备约定 / 未决问题" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=14;" parent="databox" vertex="1">
+                    <mxGeometry x="20" y="240" width="340" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="tasks" value="任务与执行状态&lt;br&gt;依赖 / 执行者 / 尝试标识&lt;br&gt;等待、执行中、阻塞、成功、失败、未知" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=14;" parent="databox" vertex="1">
+                    <mxGeometry x="20" y="320" width="340" height="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="evidence" value="报告 / 日志 / 原始证据&lt;br&gt;关联任务、方案版本、执行身份和结果&lt;br&gt;敏感信息脱敏后供 Agent 与界面读取" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=14;" parent="databox" vertex="1">
+                    <mxGeometry x="20" y="415" width="340" height="85" as="geometry"/>
+                </mxCell>
+                <mxCell id="ui" value="用户与人工决策入口&lt;br&gt;需求 / 设备管理 / 方案审阅&lt;br&gt;进度 / 暂停 / 修复决策" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=15;" parent="1" vertex="1">
+                    <mxGeometry x="540" y="115" width="450" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="coordinator" value="任务协调与运行管理（普通程序）&lt;br&gt;任务依赖 · 执行者归属 · 设备写入互斥&lt;br&gt;模式选择 · 阻塞 / 暂停 / 恢复 · 版本检查" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=16;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="450" y="260" width="630" height="95" as="geometry"/>
+                </mxCell>
+                <mxCell id="capabilities" value="知识与工具能力目录&lt;br&gt;Skills：角色 / 设备 / 任务按需加载&lt;br&gt;MCP：提供当前任务工具集合&lt;br&gt;工具可见性不替代实际授权" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="420" width="320" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="plancheck" value="确定性方案检查&lt;br&gt;完整性 / 约束 / 依赖检查&lt;br&gt;与 Agent 审查共同形成检查结果" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="260" width="320" height="95" as="geometry"/>
+                </mxCell>
+                <mxCell id="mcp" value="设备连接 MCP / 执行适配层&lt;br&gt;仅接受有效授权调用；具体操作工具 / 单独授权的通用命令&lt;br&gt;协议适配 · 连接管理 · 操作结果解析 · 实际状态采集" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=15;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="450" y="1040" width="630" height="105" as="geometry"/>
+                </mxCell>
+                <mxCell id="credentials" value="凭据与连接身份管理&lt;br&gt;按授权向执行层提供凭据&lt;br&gt;不向模型暴露设备秘密" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=14;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="1040" width="320" height="105" as="geometry"/>
+                </mxCell>
+                <mxCell id="devices" value="设备组与实际设备&lt;br&gt;Linux 服务器 / 交换机 / 路由器 / 其他设备&lt;br&gt;SSH、NETCONF、RESTCONF、厂商 API 等按能力选择&lt;br&gt;设备端授权：受限账户 / 提权规则 / TACACS+ / API 权限等" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=15;" parent="1" vertex="1">
+                    <mxGeometry x="450" y="1225" width="630" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="results" value="结果归集与事实核实&lt;br&gt;明确区分：操作结果 / 配置回读 / 目标验收&lt;br&gt;失联可能为结果未知；先核实，再决定重试或恢复" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;" parent="1" vertex="1">
+                    <mxGeometry x="1170" y="1040" width="380" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="monitor" value="设备监控与告警（兼顾平台自身）&lt;br&gt;Zabbix 或 Prometheus 生态，首期择一&lt;br&gt;设备可达性 / 资源 / 接口 / 服务健康&lt;br&gt;经自研适配统一标识、时间与新鲜度&lt;br&gt;缺失或过期事实由授权采集补充&lt;br&gt;监控不代替任务状态机或整体验收" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;" parent="1" vertex="1">
+                    <mxGeometry x="1170" y="790" width="380" height="145" as="geometry"/>
+                </mxCell>
+                <mxCell id="notes" value="参考方案说明&lt;br&gt;1. 实线表示主要任务与操作路径；虚线表示上下文、策略、证据或监控关联。&lt;br&gt;2. 初期建议运行开始前选择单双模式；运行中切换需先处理在途操作并交接执行权。&lt;br&gt;3. 方案审查不自动授予执行权；读取与验收探测也必须走授权路径。&lt;br&gt;4. 验收或执行失败返回协调器：核实状态、重新规划或交由人工决策；不默认整体回滚。&lt;br&gt;5. 单 Agent 保持连续全局会话；双 Agent 保持两个专业会话，任务状态由系统保存。" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacing=15;fillColor=#f5f5f5;strokeColor=#b3b3b3;fontSize=15;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="1430" width="1500" height="210" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" value="提交目标 / 人工决策；返回进度" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;startArrow=block;fontSize=12;" parent="1" source="ui" target="coordinator" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" value="任务派发 / 结果与调整请求" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;startArrow=block;fontSize=12;" parent="1" source="coordinator" target="agentbox" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" value="上下文与状态" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=block;startArrow=block;exitX=1;exitY=0.3;entryX=0;entryY=0.24;fontSize=12;" parent="1" source="coordinator" target="databox" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e4" value="按需加载" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=block;fontSize=12;" parent="1" source="capabilities" target="agentbox" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e5" value="送检 / 检查结果" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=block;startArrow=block;fontSize=12;" parent="1" source="coordinator" target="plancheck" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" value="所有设备工具调用（含读取 / 探测）" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;exitX=0.35;exitY=1;entryX=0.5;entryY=0;fontSize=13;" parent="1" source="agentbox" target="gate" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.15;" parent="1" source="identity" target="gate" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.35;" parent="1" source="policy" target="gate" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.85;" parent="1" source="grants" target="gate" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.65;" parent="1" source="risk" target="gate" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e11" value="拒绝" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#b85450;fontSize=12;" parent="1" source="gate" target="deny" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e12" value="已授权操作" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=13;exitX=0.5;exitY=1;entryX=0.35;entryY=0;" parent="1" source="gate" target="mcp" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e13" value="受控凭据访问" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=block;fontSize=12;" parent="1" source="credentials" target="mcp" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e14" value="操作 / 采集；设备端再次授权" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;startArrow=block;fontSize=13;" parent="1" source="mcp" target="devices" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e15" value="结果" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=12;" parent="1" source="mcp" target="results" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e16" value="事实与证&lt;div&gt;据入库&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=block;exitX=1;exitY=0.5;entryX=1;entryY=0.9;fontSize=12;" parent="1" source="results" target="databox" edge="1">
+                    <mxGeometry x="0.0339" y="10" relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1580" y="1100"/>
+                            <mxPoint x="1580" y="657"/>
+                        </Array>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e17" value="结果通知 / 未知与失败反馈" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#82b366;exitX=0.2;exitY=0;entryX=1;entryY=0.8;fontSize=12;" parent="1" source="results" target="coordinator" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1130" y="1000"/>
+                            <mxPoint x="1130" y="336"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e18" value="相关事实 / 验收证据" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=block;exitX=0;exitY=0.6;entryX=1;entryY=0.5;fontSize=12;" parent="1" source="databox" target="agentbox" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e19" value="运行事件" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=block;fontSize=12;exitX=0.8;exitY=0;entryX=0.8;entryY=1;" parent="1" source="results" target="monitor" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e20" value="关联日志" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=block;fontSize=12;" parent="1" source="databox" target="monitor" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e21" value="拒绝与授权调整请求" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#b85450;exitX=0.5;exitY=0;entryX=0.8;entryY=1;fontSize=12;" parent="1" source="deny" target="agentbox" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="960" y="680"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="monitor-device-data" value="设备指标与探测结果" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=block;fontSize=12;exitX=1;exitY=0.8;entryX=1;entryY=0.6;" parent="1" source="devices" target="monitor" edge="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1590" y="1321"/><mxPoint x="1590" y="877"/></Array></mxGeometry></mxCell>
+                <mxCell id="monitor-facts" value="适配后的观测及告警" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=block;fontSize=12;exitX=0.2;exitY=0;entryX=0.2;entryY=1;" parent="1" source="monitor" target="databox" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

@@ -1,0 +1,15 @@
+# ==============================================================================
+# hzrukazeCockpit - Temporal 动态运行时配置 (Dynamic Configuration)
+# ==============================================================================
+
+# 允许的最大标识符长度
+limit.maxIDLength:
+  - value: 1000
+
+# 开启读取时强制刷新自定义搜索属性缓存
+system.forceSearchAttributesCacheRefreshOnRead:
+  - value: true
+
+# 命名空间自动转发与活动状态保护
+frontend.enableNamespaceNotActiveAutoForwarding:
+  - value: true

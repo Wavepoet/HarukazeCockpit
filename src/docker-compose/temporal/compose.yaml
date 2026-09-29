@@ -1,0 +1,47 @@
+name: hzrukaze-temporal
+
+services:
+  temporal:
+    image: temporalio/auto-setup:1.24.2
+    container_name: hzrukaze-temporal
+    restart: unless-stopped
+    ports:
+      - "${TEMPORAL_PORT:-7233}:7233"
+    environment:
+      DB: postgresql
+      DB_PORT: 5432
+      POSTGRES_SEEDS: postgres
+      POSTGRES_USER: ${TEMPORAL_DB_USER:-temporal}
+      POSTGRES_PWD: ${TEMPORAL_DB_PASSWORD:-temporal_secret_dev}
+      POSTGRES_DB: ${TEMPORAL_DB_NAME:-temporal}
+      VISIBILITY_DB: postgresql
+      VISIBILITY_POSTGRES_SEEDS: postgres
+      VISIBILITY_POSTGRES_USER: ${TEMPORAL_DB_USER:-temporal}
+      VISIBILITY_POSTGRES_PWD: ${TEMPORAL_DB_PASSWORD:-temporal_secret_dev}
+      VISIBILITY_POSTGRES_DB: ${TEMPORAL_VISIBILITY_DB_NAME:-temporal_visibility}
+      ENABLE_ES: "false"
+      DYNAMIC_CONFIG_FILE_PATH: /etc/temporal/config/dynamicconfig/development.yaml
+    volumes:
+      - ../../../data/storage/temporal:/etc/temporal
+      - ./dynamicconfig.yaml:/etc/temporal/config/dynamicconfig/development.yaml:ro
+    networks:
+      - hzrukaze-net
+
+  temporal-ui:
+    image: temporalio/ui:2.30.0
+    container_name: hzrukaze-temporal-ui
+    restart: unless-stopped
+    depends_on:
+      - temporal
+    ports:
+      - "${TEMPORAL_UI_PORT:-8088}:8080"
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_CORS_ORIGINS: "http://localhost:${TEMPORAL_UI_PORT:-8088},http://127.0.0.1:${TEMPORAL_UI_PORT:-8088}"
+    networks:
+      - hzrukaze-net
+
+networks:
+  hzrukaze-net:
+    name: hzrukaze-network
+    driver: bridge

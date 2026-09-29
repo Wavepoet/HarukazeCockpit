@@ -1,0 +1,55 @@
+# ==============================================================================
+# hzrukazeCockpit Agent 瞬态计算沙箱 - 基础安全基底镜像 (Dockerfile.base)
+# ==============================================================================
+
+FROM python:3.12-slim-bookworm
+
+# 1. 安装纯文本流与分析必备工具，清理 APT 缓存
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash \
+    coreutils \
+    diffutils \
+    grep \
+    sed \
+    gawk \
+    && rm -rf /var/lib/apt/lists/*
+
+# 2. 彻底剔除所有网络连接与提权/账户管理二进制工具 (防外发、防提权)
+RUN rm -f \
+    /usr/bin/curl \
+    /usr/bin/wget \
+    /usr/bin/nc \
+    /usr/bin/netcat \
+    /usr/bin/ncat \
+    /usr/bin/socat \
+    /usr/bin/ssh \
+    /usr/bin/scp \
+    /usr/bin/sftp \
+    /usr/bin/telnet \
+    /usr/bin/sudo \
+    /usr/bin/su \
+    /usr/sbin/useradd \
+    /usr/sbin/usermod \
+    /usr/sbin/chpasswd \
+    /usr/bin/passwd \
+    /usr/bin/chown \
+    /usr/bin/chmod \
+    || true
+
+# 3. 创建非特权运行用户 sandbox (UID 10001 / GID 10001)
+RUN groupadd -g 10001 sandbox && \
+    useradd -u 10001 -g 10001 -d /home/sandbox -m -s /bin/bash sandbox
+
+# 4. 创建隔离工作目录并授权
+RUN mkdir -p /workspace /tmp && \
+    chown -R sandbox:sandbox /workspace /tmp
+
+# 5. 切换为非特权用户并锁定环境变量
+USER sandbox:sandbox
+WORKDIR /workspace
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PATH="/home/sandbox/.local/bin:/usr/local/bin:/usr/bin:/bin"
+
+CMD ["/bin/bash"]

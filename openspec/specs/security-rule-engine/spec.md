@@ -1,0 +1,69 @@
+# security-rule-engine Specification
+
+## Purpose
+Provides a deterministic, microsecond-latency security defense rule engine and connection authorization layer that inspects commands and scripts, manages in-memory rule indexing and Web-first dual storage synchronization, and enforces baseline safety guardrails for managed infrastructure.
+
+## Requirements
+
+### Requirement: In-Memory Fast Rule Evaluation and Strictness Resolution
+The security rule engine SHALL maintain a compiled in-memory rule index segregated by asset category, platform, and environment scope, and SHALL evaluate commands in under 1 millisecond following strictness priority `BLOCK` > `REQUIRE_APPROVAL` > `ALLOW`.
+
+#### Scenario: Critical block rule matches command
+- **WHEN** a command matching a `BLOCK` rule pattern (e.g. `rm -rf /` or `mkfs`) is evaluated
+- **THEN** the engine SHALL immediately return a verdict with action `BLOCK`, the matched rule ID, risk level `CRITICAL`, and the configured explanation reason.
+
+#### Scenario: Sensitive command triggers approval requirement
+- **WHEN** a command matches a `REQUIRE_APPROVAL` pattern (e.g. `reboot` or `shutdown`)
+- **THEN** the engine SHALL return a verdict with action `REQUIRE_APPROVAL`, the matched rule ID, and approval guidance reason.
+
+#### Scenario: Read-only whitelist fast-pass
+- **WHEN** a recognized read-only inspection command (such as `show *`, `display *`, `uptime`, or `cat /proc/cpuinfo`) is evaluated
+- **THEN** the engine SHALL fast-pass the command with action `ALLOW` without scanning subsequent destructive patterns.
+
+#### Scenario: Multi-rule conflict resolution
+- **WHEN** a command matches multiple rules with differing actions
+- **THEN** the engine SHALL resolve the conflict by selecting the most restrictive verdict (`BLOCK` over `REQUIRE_APPROVAL`, and `REQUIRE_APPROVAL` over `ALLOW`).
+
+### Requirement: Default Permissive Mode and Configurable Strict Mode
+The security rule engine SHALL default to permissive mode where unmatched commands evaluate to `ALLOW`, and SHALL support a configurable strict mode where unmatched non-whitelisted commands on targeted platforms evaluate to `REQUIRE_APPROVAL`.
+
+#### Scenario: Permissive mode default execution
+- **WHEN** an uncataloged non-destructive command (such as `systemctl status nginx`) is evaluated under default permissive mode
+- **THEN** the engine SHALL return an `ALLOW` verdict with empty matched rule metadata.
+
+#### Scenario: Strict mode execution
+- **WHEN** an uncataloged command is evaluated under strict mode
+- **THEN** the engine SHALL return a `REQUIRE_APPROVAL` verdict mandating administrative review.
+
+### Requirement: Web-First Dual-Mode Storage and Synchronization
+The system SHALL treat the PostgreSQL database table `security_rules` as the live runtime authority (Live Authority), use disk YAML files (`rules/**/*.yaml`) as initial seeds, and enforce an "insert-only, never overwrite" policy during cold-start synchronization to protect Web-configured settings.
+
+#### Scenario: Cold-start seed loading
+- **WHEN** the engine initializes against a database missing pre-seeded YAML rules
+- **THEN** the system SHALL insert the missing rules into `security_rules` and leave any existing database rules unchanged.
+
+#### Scenario: Web update hot-swap
+- **WHEN** a rule is updated, created, or disabled via the Web interface
+- **THEN** the engine SHALL persist the change in PostgreSQL and atomically swap the in-memory compiled index without blocking in-flight command evaluations.
+
+#### Scenario: Exporting database rules to YAML
+- **WHEN** an administrative export command or synchronization routine is executed
+- **THEN** the system SHALL serialize all active database rules into properly formatted YAML files under `rules/command/` and `rules/code/` for GitOps tracking.
+
+### Requirement: Pre-Seeded Permissive Baseline Security Rules
+The system SHALL provide out-of-the-box permissive baseline YAML rule sets for Linux servers and network devices that block catastrophic destruction while allowing common operational tasks.
+
+#### Scenario: Linux baseline lethal command prevention
+- **WHEN** evaluating commands against Linux servers
+- **THEN** the engine SHALL enforce baseline rules blocking root filesystem deletion (`rm -rf /`), raw disk formatting (`mkfs`), and direct disk block writing (`dd of=/dev/sd*`), while flagging reboot/shutdown for approval.
+
+#### Scenario: Network device configuration protection
+- **WHEN** evaluating commands against network devices
+- **THEN** the engine SHALL enforce baseline rules blocking startup configuration erasure (`erase startup-config`, `write erase`) and flash storage formatting (`format flash:`), while flagging interface shutdown and reload for approval.
+
+### Requirement: Offline Rule Dry-Run Bench and Simulation
+The security rule engine SHALL expose an offline simulation evaluation interface (Dry-Run Bench) that accepts sample command lines, target asset metadata, and optional draft rule definitions, returning full evaluation traces without dispatching to any device.
+
+#### Scenario: Simulating command evaluation
+- **WHEN** a user or client submits a command string with candidate platform metadata to the dry-run endpoint
+- **THEN** the engine SHALL return the simulated verdict action, matched rule identifier, regular expression pattern, and evaluation latency in microseconds.

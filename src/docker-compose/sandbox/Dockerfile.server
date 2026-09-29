@@ -1,0 +1,18 @@
+# ==============================================================================
+# hzrukazeCockpit Agent 瞬态计算沙箱 - 服务器 Agent 衍生镜像 (Dockerfile.server)
+# ==============================================================================
+
+FROM hzrukaze-sandbox-base:latest
+
+# 安装服务器运维、模板渲染与系统配置校验专用库 (离线纯计算)
+RUN pip install --no-cache-dir --user \
+    jinja2>=3.1.3 \
+    pyyaml>=6.0.1 \
+    tomli>=2.0.1 \
+    pydantic>=2.6.0 \
+    crontab>=1.0.1
+
+USER sandbox:sandbox
+WORKDIR /workspace
+
+CMD ["/bin/bash"]

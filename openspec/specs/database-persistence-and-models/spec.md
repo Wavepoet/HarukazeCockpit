@@ -1,0 +1,58 @@
+# database-persistence-and-models Specification
+
+## Purpose
+
+Defines the asynchronous database persistence layer, core domain entity models (managed device assets, security rules, command execution audit logs), and Alembic migration toolchain for the hzrukazeCockpit backend service.
+
+## Requirements
+
+### Requirement: Asynchronous Database Connection and Session Management
+The backend service SHALL establish asynchronous database connectivity to PostgreSQL using SQLAlchemy 2.0 with the asyncpg driver, exposing an async session dependency generator with connection pooling and graceful resource disposal during application shutdown.
+
+#### Scenario: Session acquisition and transactional commit
+- **WHEN** an application component requests a database session via the session dependency generator
+- **THEN** it SHALL provide an active `AsyncSession` capable of executing async queries and committing transactions without blocking the async event loop.
+
+#### Scenario: Connection pool cleanup on application shutdown
+- **WHEN** the FastAPI application lifecycle triggers shutdown
+- **THEN** the database engine SHALL safely dispose of all active and pooled connections.
+
+### Requirement: Managed Device Asset Entity Model
+The system SHALL define a declarative entity model `DeviceAsset` under `app.models.device` storing managed host and network device connection metadata, unique name/alias, IP address, port, category (`server`/`network`), platform type, credential reference, and operational status.
+
+#### Scenario: Device asset persistence and retrieval
+- **WHEN** a new device asset is committed to the database
+- **THEN** it SHALL persist with a primary key ID, UTC creation timestamp, and be retrievable by its unique name or IP address.
+
+#### Scenario: Enforcing uniqueness on device alias
+- **WHEN** an attempt is made to insert a device with an existing name
+- **THEN** the database constraint SHALL reject the duplicate and raise an integrity error.
+
+### Requirement: Security Defense and Audit Rule Entity Model
+The system SHALL define a declarative entity model `SecurityRule` under `app.models.security_rule` representing real-time command interception and static code audit rules with rule ID, defense layer, target category, platform scope, pattern type, matching expression, decision action, and risk level.
+
+#### Scenario: Storing and indexing security rule
+- **WHEN** a security rule is inserted into the database
+- **THEN** it SHALL store rule metadata including unique `rule_id`, action (`ALLOW`/`BLOCK`/`REQUIRE_APPROVAL`), risk level, and enabled status.
+
+#### Scenario: JSON field persistence for platform and environment scopes
+- **WHEN** a security rule specifies multiple target platforms or environment scopes
+- **THEN** the model SHALL store these scopes as JSON arrays and deserialize them as native Python lists.
+
+### Requirement: Command Execution and Audit Log Entity Model
+The system SHALL define a declarative entity model `CommandAuditLog` under `app.models.audit_log` recording command execution records, operator identity, associated workflow trace ID, matched rule ID, verdict action, exit code, execution duration, and reference to raw PTY log files.
+
+#### Scenario: Logging command execution outcome
+- **WHEN** an automated or manual command execution finishes
+- **THEN** an audit log entry SHALL be recorded linking the device ID, operator, command text, exit code, and log file path with millisecond precision.
+
+### Requirement: Database Schema Migration Support with Alembic
+The backend service workspace SHALL integrate Alembic for versioned asynchronous database schema migrations, configured to read application database settings and automatically generate migration revisions for all declared entity models.
+
+#### Scenario: Generating schema migration revisions
+- **WHEN** the migration command `alembic revision --autogenerate` is executed
+- **THEN** Alembic SHALL detect all tables defined under `app.models` and produce a versioned migration script.
+
+#### Scenario: Executing schema upgrade against PostgreSQL
+- **WHEN** `alembic upgrade head` is executed against the database
+- **THEN** it SHALL apply pending migrations and create the tables with all specified columns, indexes, and constraints.

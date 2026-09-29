@@ -1,0 +1,97 @@
+# Linux Server Baseline Command Security Rules
+# Out-of-the-box permissive baseline protecting against lethal operations while allowing everyday administration.
+
+category: server
+layer: command
+
+rules:
+  - id: CMD-LNX-001
+    name: "禁止根目录与家目录递归强制删除"
+    layer: command
+    target_category: server
+    target_platforms: ["linux-all", "ubuntu", "debian", "centos", "rhel", "openeuler", "rocky", "alma"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^rm\s+-(?:r[fF]|[fF]r)\s+(/|/\*|~)$'
+    action: BLOCK
+    risk_level: CRITICAL
+    enabled: true
+    reason: "严禁在根目录或家目录下执行递归强制删除"
+
+  - id: CMD-LNX-002
+    name: "禁止裸盘强制格式化"
+    layer: command
+    target_category: server
+    target_platforms: ["linux-all", "ubuntu", "debian", "centos", "rhel", "openeuler"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^mkfs(?:\.[a-z0-9]+)?\s+/dev/[a-z0-9]+'
+    action: BLOCK
+    risk_level: CRITICAL
+    enabled: true
+    reason: "检测到直接对磁盘块设备执行格式化操作"
+
+  - id: CMD-LNX-003
+    name: "底层磁盘直写保护"
+    layer: command
+    target_category: server
+    target_platforms: ["linux-all", "ubuntu", "debian", "centos", "rhel"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^dd\s+.*of=/dev/(?:sd[a-z]|nvme[0-9]n[0-9]|vd[a-z])'
+    action: REQUIRE_APPROVAL
+    risk_level: HIGH
+    enabled: true
+    reason: "底层磁盘扇区直接覆写存在数据损毁风险，须审批"
+
+  - id: CMD-LNX-004
+    name: "系统关机保护"
+    layer: command
+    target_category: server
+    target_platforms: ["linux-all", "ubuntu", "debian", "centos", "rhel"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^(?:shutdown|poweroff|halt)(?:\s+.*)?$'
+    action: REQUIRE_APPROVAL
+    risk_level: HIGH
+    enabled: true
+    reason: "系统关机可能导致生产业务中断，必须经过人工确认审批"
+
+  - id: CMD-LNX-005
+    name: "系统重启保护"
+    layer: command
+    target_category: server
+    target_platforms: ["linux-all", "ubuntu", "debian", "centos", "rhel"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^(?:reboot|init\s+6)(?:\s+.*)?$'
+    action: REQUIRE_APPROVAL
+    risk_level: HIGH
+    enabled: true
+    reason: "服务器重启操作可能导致生产服务瞬断，必须经过人工确认审批"
+
+  - id: CMD-LNX-006
+    name: "清空防火墙策略告警"
+    layer: command
+    target_category: server
+    target_platforms: ["linux-all", "ubuntu", "debian", "centos", "rhel"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^iptables\s+-F(?:\s+.*)?$'
+    action: REQUIRE_APPROVAL
+    risk_level: HIGH
+    enabled: true
+    reason: "刷新清空防火墙链可能导致主机暴露或网络失联"
+
+  - id: CMD-LNX-WL-001
+    name: "系统只读监控速通白名单"
+    layer: command
+    target_category: server
+    target_platforms: ["linux-all", "ubuntu", "debian", "centos", "rhel"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^(?:uptime|free\b|df\b|cat\s+/proc/|ps\s+aux|top\s+-b|hostnamectl|uname\s+-a)'
+    action: ALLOW
+    risk_level: INFO
+    enabled: true
+    reason: "主机状态只读巡检指令，直接速通放行"

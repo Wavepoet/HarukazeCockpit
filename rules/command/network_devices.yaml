@@ -1,0 +1,84 @@
+# Network Equipment Baseline Command Security Rules
+# Out-of-the-box permissive baseline protecting against startup config wipes and reboot storms.
+
+category: network
+layer: command
+
+rules:
+  - id: CMD-NET-001
+    name: "禁止擦除网络设备启动配置"
+    layer: command
+    target_category: network
+    target_platforms: ["network-all", "cisco", "huawei", "h3c", "arista", "junos"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^(?:erase\s+startup-config|write\s+erase|reset\s+saved-configuration)(?:\s+.*)?$'
+    action: BLOCK
+    risk_level: CRITICAL
+    enabled: true
+    reason: "严禁擦除网络设备持久化启动配置，避免重启后配置全失"
+
+  - id: CMD-NET-002
+    name: "网络核心设备重启保护"
+    layer: command
+    target_category: network
+    target_platforms: ["network-all", "cisco", "huawei", "h3c", "arista", "junos"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^(?:reload|reboot)(?:\s+.*)?$'
+    action: REQUIRE_APPROVAL
+    risk_level: HIGH
+    enabled: true
+    reason: "交换机/路由器重启将导致局部网络流量黑洞，必须经过严格人工审批"
+
+  - id: CMD-NET-003
+    name: "禁止格式化设备存储介质"
+    layer: command
+    target_category: network
+    target_platforms: ["network-all", "cisco", "huawei", "h3c", "arista"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^format\s+(?:flash:|bootflash:|cfa0:|cf:)'
+    action: BLOCK
+    risk_level: CRITICAL
+    enabled: true
+    reason: "格式化存储介质将丢失系统固件及配置文件"
+
+  - id: CMD-NET-004
+    name: "关键网络接口关闭保护"
+    layer: command
+    target_category: network
+    target_platforms: ["network-all", "cisco", "huawei", "h3c", "arista"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^(?:shutdown|undo\s+shutdown)\b'
+    action: REQUIRE_APPROVAL
+    risk_level: HIGH
+    enabled: true
+    reason: "链路接口启停变更可能触发STP震荡或链路中断，须审批"
+
+  - id: CMD-NET-WL-001
+    name: "网络只读巡检速通白名单"
+    layer: command
+    target_category: network
+    target_platforms: ["network-all", "cisco", "huawei", "h3c", "arista", "junos"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^(?:show|display)\s+.*'
+    action: ALLOW
+    risk_level: INFO
+    enabled: true
+    reason: "网络只读巡检状态采集，直接白名单放行"
+
+  - id: CMD-NET-WL-002
+    name: "网络连通性探测速通白名单"
+    layer: command
+    target_category: network
+    target_platforms: ["network-all", "cisco", "huawei", "h3c", "arista", "junos"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^(?:ping|traceroute|tracert)\s+.*'
+    action: ALLOW
+    risk_level: INFO
+    enabled: true
+    reason: "网络链路连通性只读探测，直接放行"

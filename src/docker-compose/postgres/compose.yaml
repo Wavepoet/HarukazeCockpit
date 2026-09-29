@@ -1,0 +1,42 @@
+name: hzrukaze-postgres
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hzrukaze-postgres
+    restart: unless-stopped
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-hzrukaze_root_secret_dev}
+      POSTGRES_DB: postgres
+      CORE_DB_NAME: ${CORE_DB_NAME:-hzrukaze_core}
+      CORE_DB_USER: ${CORE_DB_USER:-hzrukaze}
+      CORE_DB_PASSWORD: ${CORE_DB_PASSWORD:-hzrukaze_secret_dev}
+      TEMPORAL_DB_NAME: ${TEMPORAL_DB_NAME:-temporal}
+      TEMPORAL_VISIBILITY_DB_NAME: ${TEMPORAL_VISIBILITY_DB_NAME:-temporal_visibility}
+      TEMPORAL_DB_USER: ${TEMPORAL_DB_USER:-temporal}
+      TEMPORAL_DB_PASSWORD: ${TEMPORAL_DB_PASSWORD:-temporal_secret_dev}
+      KEYCLOAK_DB_NAME: ${KEYCLOAK_DB_NAME:-keycloak}
+      KEYCLOAK_DB_USER: ${KEYCLOAK_DB_USER:-keycloak}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-keycloak_secret_dev}
+    volumes:
+      - ../../../data/storage/postgres:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/01-init-db.sh:ro
+      - ./init-tables.sql:/docker-entrypoint-initdb.d/02-init-tables.sql:ro
+      - ./postgresql.conf:/etc/postgresql/postgresql.conf:ro
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - hzrukaze-net
+
+networks:
+  hzrukaze-net:
+    name: hzrukaze-network
+    driver: bridge

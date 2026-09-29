@@ -1,0 +1,13 @@
+# Ignore runtime logs and local storage mounts
+logs/*
+!logs/.gitkeep
+
+storage/*
+!storage/.gitkeep
+
+# Ignore generated runtime reports and temporary snapshots
+snapshots/*
+!snapshots/.gitkeep
+
+reports/*
+!reports/.gitkeep

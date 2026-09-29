@@ -1,0 +1,79 @@
+"""Device asset database model."""
+
+from typing import Any
+
+from sqlalchemy import JSON, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.db.base import Base, TimestampMixin
+
+
+class DeviceAsset(Base, TimestampMixin):
+    """Managed host or network equipment asset."""
+
+    __tablename__ = "device_assets"
+
+    name: Mapped[str] = mapped_column(
+        String(128),
+        unique=True,
+        index=True,
+        nullable=False,
+        comment="Unique device name or alias",
+    )
+    ip_address: Mapped[str] = mapped_column(
+        String(64),
+        index=True,
+        nullable=False,
+        comment="IPv4 or IPv6 management address",
+    )
+    port: Mapped[int] = mapped_column(
+        Integer,
+        default=22,
+        nullable=False,
+        comment="Management port (SSH/NETCONF)",
+    )
+    category: Mapped[str] = mapped_column(
+        String(32),
+        index=True,
+        default="server",
+        nullable=False,
+        comment="Asset category: server or network",
+    )
+    platform: Mapped[str] = mapped_column(
+        String(64),
+        index=True,
+        nullable=False,
+        comment="Platform/OS: ubuntu, debian, cisco_ios, huawei_vrp, etc.",
+    )
+    auth_type: Mapped[str] = mapped_column(
+        String(32),
+        default="private_key",
+        nullable=False,
+        comment="Authentication method: password, private_key, or vault_token",
+    )
+    credential_ref: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+        comment="Path reference in OpenBao vault (e.g. secret/devices/node-01)",
+    )
+    status: Mapped[str] = mapped_column(
+        String(32),
+        default="offline",
+        index=True,
+        nullable=False,
+        comment="Status: online, offline, unreachable, maintenance",
+    )
+    description: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+        comment="Optional human-readable notes",
+    )
+    extra_metadata: Mapped[dict[str, Any] | None] = mapped_column(
+        JSON,
+        nullable=True,
+        default=dict,
+        comment="Extended custom attributes or labels",
+    )
+
+    def __repr__(self) -> str:
+        return f"<DeviceAsset(id={self.id}, name='{self.name}', ip='{self.ip_address}:{self.port}', platform='{self.platform}')>"

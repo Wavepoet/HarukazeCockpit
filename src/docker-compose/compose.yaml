@@ -1,0 +1,10 @@
+# ==============================================================================
+# hzrukazeCockpit - 基础设施编排聚合总入口 (Modular Compose Master)
+# ==============================================================================
+name: hzrukaze-cockpit
+
+include:
+  - path: postgres/compose.yaml
+  - path: temporal/compose.yaml
+  - path: openbao/compose.yaml
+  - path: keycloak/compose.yaml
