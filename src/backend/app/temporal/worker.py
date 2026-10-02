@@ -16,6 +16,7 @@ from app.temporal.activities.capacity import enforce_approval_capacity
 from app.temporal.activities.execution import execute_device_commands
 from app.temporal.activities.rollback import compensate_device_rollback
 from app.temporal.activities.rule_eval import evaluate_change_rules
+from app.temporal.activities.run_milestone import record_run_milestone
 from app.temporal.activities.snapshot import collect_device_snapshot
 from app.temporal.client import get_temporal_client
 from app.temporal.workflows.device_change import DeviceChangeWorkflow
@@ -38,7 +39,9 @@ def create_ops_worker(client: Client, task_queue: str | None = None) -> Worker:
         compensate_device_rollback,
         record_workflow_audit,
         enforce_approval_capacity,
+        record_run_milestone,
     ]
+
 
     logger.info(
         "Instantiating Worker on queue '%s' with %d workflow(s) and %d activity(ies)",

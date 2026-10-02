@@ -29,6 +29,8 @@ from app.temporal.schemas import (
     DeviceChangeInput,
     ExecuteCommandsActivityInput,
     ExecuteCommandsActivityResult,
+    MilestoneActivityInput,
+    MilestoneActivityResult,
     RollbackActivityInput,
     RollbackActivityResult,
     RollbackConfirmSignalInput,
@@ -341,6 +343,11 @@ async def mock_enforce_capacity(trace_id: str) -> None:
     pass
 
 
+@activity.defn(name="record_run_milestone")
+async def mock_record_milestone(params: MilestoneActivityInput) -> MilestoneActivityResult:
+    return MilestoneActivityResult(recorded=True)
+
+
 @pytest.mark.anyio
 async def test_workflow_direct_execution_success() -> None:
     """Verify workflow executes cleanly to COMPLETED when no approval is required."""
@@ -357,6 +364,7 @@ async def test_workflow_direct_execution_success() -> None:
                 mock_compensate_rollback,
                 mock_record_audit,
                 mock_enforce_capacity,
+                mock_record_milestone,
             ],
         ),
     ):
@@ -392,9 +400,11 @@ async def test_workflow_approval_wait_and_resume() -> None:
                 mock_compensate_rollback,
                 mock_record_audit,
                 mock_enforce_capacity,
+                mock_record_milestone,
             ],
         ),
     ):
+
         handle = await env.client.start_workflow(
             DeviceChangeWorkflow.run,
             DeviceChangeInput(
@@ -438,6 +448,7 @@ async def test_workflow_backpressure_eviction_expired() -> None:
                 mock_compensate_rollback,
                 mock_record_audit,
                 mock_enforce_capacity,
+                mock_record_milestone,
             ],
         ),
     ):
@@ -477,6 +488,7 @@ async def test_workflow_post_approval_drift_abort() -> None:
                 mock_compensate_rollback,
                 mock_record_audit,
                 mock_enforce_capacity,
+                mock_record_milestone,
             ],
         ),
     ):
@@ -519,6 +531,7 @@ async def test_workflow_pre_rollback_confirmation_gate_confirmed() -> None:
                 mock_compensate_rollback,
                 mock_record_audit,
                 mock_enforce_capacity,
+                mock_record_milestone,
             ],
         ),
     ):
@@ -567,9 +580,11 @@ async def test_workflow_pre_rollback_confirmation_gate_rejected_manual() -> None
                 mock_compensate_rollback,
                 mock_record_audit,
                 mock_enforce_capacity,
+                mock_record_milestone,
             ],
         ),
     ):
+
         handle = await env.client.start_workflow(
             DeviceChangeWorkflow.run,
             DeviceChangeInput(

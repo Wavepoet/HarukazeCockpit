@@ -58,6 +58,11 @@ def create_app() -> FastAPI:
     # Register API v1 routes
     app_instance.include_router(api_router, prefix=settings.API_V1_STR)
 
+    # Register WebSocket v1 routes
+    from app.api.v1.pty import ws_router
+
+    app_instance.include_router(ws_router)
+
     return app_instance
 
 

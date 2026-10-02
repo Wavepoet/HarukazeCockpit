@@ -211,3 +211,30 @@ class AuditActivityResult(BaseModel):
     recorded: bool
     audit_id: int | None = None
     error: str | None = None
+
+
+class MilestoneActivityInput(BaseModel):
+    """Input payload for record_run_milestone activity."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    trace_id: str
+    device_id: int
+    operator: str
+    status: str
+    current_step: str
+    progress: int = 0
+    commands_count: int = 0
+    snapshot_diff_ref: str | None = None
+    log_file_path: str | None = None
+    error_summary: str | None = None
+
+
+class MilestoneActivityResult(BaseModel):
+    """Result payload for record_run_milestone activity."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    recorded: bool
+    error: str | None = None
+

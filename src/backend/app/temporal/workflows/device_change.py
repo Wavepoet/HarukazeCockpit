@@ -14,6 +14,7 @@ with workflow.unsafe.imports_passed_through():
     from app.temporal.activities.execution import execute_device_commands
     from app.temporal.activities.rollback import compensate_device_rollback
     from app.temporal.activities.rule_eval import evaluate_change_rules
+    from app.temporal.activities.run_milestone import record_run_milestone
     from app.temporal.activities.snapshot import collect_device_snapshot
     from app.temporal.schemas import (
         ApprovalDecision,
@@ -22,6 +23,7 @@ with workflow.unsafe.imports_passed_through():
         DeviceChangeInput,
         DeviceChangeResult,
         ExecuteCommandsActivityInput,
+        MilestoneActivityInput,
         RollbackActivityInput,
         RollbackConfirmSignalInput,
         RuleEvalActivityInput,
@@ -29,6 +31,7 @@ with workflow.unsafe.imports_passed_through():
         WorkflowStatus,
         WorkflowStatusView,
     )
+
 
 
 @workflow.defn(name="DeviceChangeWorkflow")
@@ -114,6 +117,7 @@ class DeviceChangeWorkflow:
         self.status = WorkflowStatus.PRE_CHECK
         self.current_step = "pre_snapshot"
         self.progress = 10
+        await self._record_milestone(trace_id, device_id, operator, commands_count=len(input_data.commands))
 
         if input_data.require_pre_snapshot:
             snap_res = await workflow.execute_activity(
@@ -157,6 +161,7 @@ class DeviceChangeWorkflow:
                 start_to_close_timeout=timedelta(seconds=30),
                 retry_policy=standard_retry,
             )
+            await self._record_milestone(trace_id, device_id, operator, error_summary=self.error_message)
             return self._build_result(trace_id)
 
         # Step 3: Handle REQUIRE_APPROVAL with Indefinite Wait and Capacity Eviction
@@ -186,6 +191,8 @@ class DeviceChangeWorkflow:
                 start_to_close_timeout=timedelta(seconds=30),
                 retry_policy=standard_retry,
             )
+            await self._record_milestone(trace_id, device_id, operator)
+
 
             # Indefinite wait until human intervention or FIFO backpressure eviction
             await workflow.wait_condition(lambda: self.approval_decision is not None or self.expired)
@@ -208,6 +215,7 @@ class DeviceChangeWorkflow:
                     start_to_close_timeout=timedelta(seconds=30),
                     retry_policy=standard_retry,
                 )
+                await self._record_milestone(trace_id, device_id, operator, error_summary=self.error_message)
                 return self._build_result(trace_id)
 
             if self.approval_decision.decision != ApprovalDecision.APPROVED:
@@ -229,6 +237,7 @@ class DeviceChangeWorkflow:
                     start_to_close_timeout=timedelta(seconds=30),
                     retry_policy=standard_retry,
                 )
+                await self._record_milestone(trace_id, device_id, operator, error_summary=self.error_message)
                 return self._build_result(trace_id)
 
             # Step 3.5: Post-Approval Awakening Anti-Drift Check
@@ -262,12 +271,14 @@ class DeviceChangeWorkflow:
                         start_to_close_timeout=timedelta(seconds=30),
                         retry_policy=standard_retry,
                     )
+                    await self._record_milestone(trace_id, device_id, operator, error_summary=self.error_message)
                     return self._build_result(trace_id)
 
         # Step 4: Execute Commands on Target Device
         self.status = WorkflowStatus.EXECUTING
         self.current_step = "executing_commands"
         self.progress = 55
+        await self._record_milestone(trace_id, device_id, operator)
 
         exec_res = await workflow.execute_activity(
             execute_device_commands,
@@ -301,6 +312,7 @@ class DeviceChangeWorkflow:
                 start_to_close_timeout=timedelta(seconds=30),
                 retry_policy=standard_retry,
             )
+            await self._record_milestone(trace_id, device_id, operator, error_summary=self.error_message)
 
             # Indefinite wait for operator rollback decision
             await workflow.wait_condition(lambda: self.rollback_decision is not None)
@@ -361,6 +373,7 @@ class DeviceChangeWorkflow:
                 start_to_close_timeout=timedelta(seconds=30),
                 retry_policy=standard_retry,
             )
+            await self._record_milestone(trace_id, device_id, operator, error_summary=self.error_message)
             return self._build_result(trace_id)
 
         # Step 5: Post-Snapshot Collection & Diff
@@ -404,8 +417,10 @@ class DeviceChangeWorkflow:
             start_to_close_timeout=timedelta(seconds=30),
             retry_policy=standard_retry,
         )
+        await self._record_milestone(trace_id, device_id, operator, snapshot_diff_ref=self.diff_summary)
 
         return self._build_result(trace_id)
+
 
     def _build_result(self, trace_id: str) -> DeviceChangeResult:
         """Construct immutable final workflow result."""
@@ -420,3 +435,37 @@ class DeviceChangeWorkflow:
             rollback_executed=self.rollback_executed,
             rollback_method=self.rollback_method,
         )
+
+    async def _record_milestone(
+        self,
+        trace_id: str,
+        device_id: int,
+        operator: str,
+        commands_count: int = 0,
+        snapshot_diff_ref: str | None = None,
+        log_file_path: str | None = None,
+        error_summary: str | None = None,
+    ) -> None:
+        """Persist workflow milestone transition into change_runs CQRS table."""
+        try:
+            await workflow.execute_activity(
+                record_run_milestone,
+                MilestoneActivityInput(
+                    trace_id=trace_id,
+                    device_id=device_id,
+                    operator=operator,
+                    status=self.status.value,
+                    current_step=self.current_step,
+                    progress=self.progress,
+                    commands_count=commands_count,
+                    snapshot_diff_ref=snapshot_diff_ref or self.diff_summary,
+                    log_file_path=log_file_path,
+                    error_summary=error_summary or self.error_message,
+                ),
+                start_to_close_timeout=timedelta(seconds=20),
+                retry_policy=RetryPolicy(maximum_attempts=2),
+            )
+        except Exception as exc:  # noqa: BLE001
+            workflow.logger.warning("Failed to record milestone for %s: %s", trace_id, exc)
+
+

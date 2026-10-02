@@ -2,9 +2,14 @@
 
 from fastapi import APIRouter
 
-from app.api.v1 import audit_logs, devices, health
+from app.api.v1 import approvals, audit_logs, devices, health, pty, rules, runs
 
 api_router = APIRouter()
 api_router.include_router(health.router, tags=["health"])
 api_router.include_router(devices.router)
 api_router.include_router(audit_logs.router)
+api_router.include_router(runs.router)
+api_router.include_router(approvals.router)
+api_router.include_router(rules.router)
+api_router.include_router(pty.router)
+
