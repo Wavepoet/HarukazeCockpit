@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>hzrukazeCockpit - 暖色智能运维仪表盘</title>
+  <link rel="stylesheet" href="./styles.css?v=20261006_sidebar">
+</head>
+<body class="dashboard-shell">
+
+  <!-- =======================================================================
+       1. 暖色半透明左侧边栏 (Frosted Warm Left Sidebar, w-64)
+       ======================================================================= -->
+  <aside class="cockpit-sidebar">
+    <!-- 顶部品牌与Logo -->
+    <div class="sidebar-brand">
+      <div class="brand-logo-wrap" title="hzrukazeCockpit">
+        <svg viewBox="0 0 102.2 113.6" width="28" height="30" aria-label="hzrukaze Logo">
+          <g fill="#c17767">
+            <!-- 外部立体环形框 -->
+            <path d="M98.5,21.8C98.4,21.7,98.2,21.6,98.1,21.5C97.3,20.9,96.4,20.4,95.5,20.1C93.7,19.4,91.6,19.3,89.7,19.8L27.5,36.1L27.5,83.6L23.2,84.7L23.2,32.2L88.8,16.1L82.6,12.5L18.2,28.3L18.2,86L13.7,87.2L13.7,25.4L77.7,9.7L71.5,6L8.7,21.5L8.7,88C8,87.8,7.4,87.5,6.8,87.1C5.7,86.2,5,84.9,5,83.4L5,19L67.5,3.6L61.3,0L0,15.1L0,83.4C0,86.5,1.4,89.3,3.8,91.1C5.5,92.4,7.6,93.1,9.7,93.1C10.5,93.1,11.4,93,12.2,92.8L74.3,76.5L74.3,29L78.6,27.9L78.6,79.5L11,96.1L16.7,99.9L83.8,83.4L83.8,26.5L88.3,25.3L88.3,86.3L21.2,102.8L26.8,106.6L93.3,90.3L93.3,24.6C94,24.7,94.6,25,95.2,25.5C96.4,26.4,97.1,27.8,97.1,29.3L97.1,93.7L31.6,109.8L37.3,113.6L102.2,97.6L102.2,29.2C101.9,26.4,100.7,23.7,98.5,21.8ZM32.5,82.3L32.5,40L69.3,30.3L69.3,72.6L32.5,82.3Z" />
+            <!-- 内部精确居中图形 -->
+            <path transform="matrix(0.5544 0 0 0.5544 -115.11 -118.59)" stroke="#c17767" stroke-width="0.149" d="M301.69 306.06Q301.69 295.91 301.69 285.75 301.69 285.75 301.69 285.75 313.64 282.64 325.58 279.54 325.58 310.29 325.58 341.04 313.64 344.14 301.69 347.25 301.69 337.1 301.69 326.94 299.39 327.53 297.1 328.13 297.1 338.29 297.1 348.44 285.16 351.54 273.2 354.65 273.2 323.9 273.2 293.15 285.16 290.04 297.1 286.94 297.1 297.1 297.1 307.25 299.39 306.65 301.69 306.06 301.69 306.06 301.69 306.06" />
+          </g>
+        </svg>
+      </div>
+      <div class="brand-info">
+        <div class="brand-name">hzrukazeCockpit</div>
+        <span class="version-badge">Warm v2.0</span>
+      </div>
+      <button id="sidebarToggleBtn" class="sidebar-toggle-btn" title="收起/展开侧边栏" aria-label="收起或展开侧边栏">
+        <svg class="toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 运维指挥官微概览 -->
+    <div class="sidebar-profile">
+      <div class="profile-avatar">
+        <span>SRE</span>
+        <span class="profile-status-dot" title="在线"></span>
+      </div>
+      <div class="profile-meta">
+        <div class="profile-name">运维指挥官</div>
+        <div class="profile-role">sre-lead@cluster</div>
+      </div>
+    </div>
+
+    <!-- 左侧页面切换垂直导航 -->
+    <nav class="sidebar-nav-group">
+      <div class="nav-slider-pill"></div>
+      <button class="nav-tab-btn active" data-target="view-chat" data-title="Agent 协同座舱">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M12 2a2 2 0 0 1 2 2v2h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4V4a2 2 0 0 1 2-2z"/>
+          <circle cx="9" cy="11" r="1"/>
+          <circle cx="15" cy="11" r="1"/>
+          <path d="M9 15h6"/>
+        </svg>
+        <span>Agent 协同座舱</span>
+        <span class="nav-badge-pill">AI</span>
+      </button>
+      <button class="nav-tab-btn" data-target="view-runs" data-title="执行流与审批">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="18" cy="6" r="3"/>
+          <circle cx="6" cy="18" r="3"/>
+          <path d="M6 3v12"/>
+          <path d="M18 9a9 9 0 0 1-9 9"/>
+        </svg>
+        <span>执行流与审批</span>
+        <span class="nav-badge-alert" id="navRunsAlert">1</span>
+      </button>
+      <button class="nav-tab-btn" data-target="view-assets" data-title="设备与资产">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <rect x="2" y="3" width="20" height="7" rx="2"/>
+          <rect x="2" y="14" width="20" height="7" rx="2"/>
+          <line x1="6" y1="6.5" x2="6.01" y2="6.5"/>
+          <line x1="6" y1="17.5" x2="6.01" y2="17.5"/>
+        </svg>
+        <span>设备与资产</span>
+      </button>
+      <button class="nav-tab-btn" data-target="view-terminal" data-title="手动终端 (Web-PTY)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <polyline points="4 17 10 11 4 5"/>
+          <line x1="12" y1="19" x2="20" y2="19"/>
+        </svg>
+        <span>手动终端 (Web-PTY)</span>
+      </button>
+    </nav>
+
+    <!-- 侧边栏底部系统状态与快速待办 -->
+    <div class="sidebar-footer">
+      <div class="sidebar-status-box">
+        <div class="status-item">
+          <span class="status-dot dual"></span>
+          <span class="status-text">双 Agent 协同在线</span>
+        </div>
+        <div class="status-item">
+          <span class="status-dot"></span>
+          <span class="status-text">Temporal: 7233</span>
+        </div>
+      </div>
+      <div class="pending-alert-badge" id="btnTopApproval" title="点击跳转执行流审批">
+        <span>安全门禁待审批</span>
+        <span class="badge-count">1</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =======================================================================
+       2. 暖色主视窗空间 (Warm Dashboard Main Stage)
+       ======================================================================= -->
+  <main class="cockpit-stage">
+
+    <!-- ---------------------------------------------------------------------
+         视窗 1: Agent 协同座舱 (Default Homepage - AI Chat & Autonomous HUD)
+         --------------------------------------------------------------------- -->
+    <section id="view-chat" class="view-panel active">
+      <div class="agent-chat-layout">
+        
+        <!-- 会话流展示区 -->
+        <div id="chatStream" class="chat-stream-container">
+          
+          <!-- 用户输入 -->
+          <div class="chat-row">
+            <div class="user-msg-box">
+              对汇聚交换机 <strong style="color:var(--coral-accent);">SW-CORE-01</strong> 进行 BGP 宣告与路由表冗余度巡检，必要时进行动态路由优化与热备割接。
+            </div>
+          </div>
+
+          <!-- 网络设备 Agent 回复 -->
+          <div class="chat-row">
+            <div class="agent-response-card">
+              <div class="agent-card-header">
+                <div class="agent-identity">
+                  <span class="warm-tag warm-tag-teal">网络设备 Agent</span>
+                  <span class="warm-tag warm-tag-neutral">SW-CORE-01 (cisco_ios)</span>
+                </div>
+                <div class="card-timestamp">19:12:04</div>
+              </div>
+
+              <div class="agent-narrative">
+                已调取目标设备 <code>SW-CORE-01</code> 的基线快照。BGP 邻居 <code>10.10.1.2 (AS 65002)</code> 处于双栈备用状态。已生成最小扰动割接配置草案，拟调整 Local Preference 权重：
+              </div>
+
+              <!-- 暖色代码预览块 -->
+              <div class="code-preview-block">
+                <div class="code-header">
+                  <span>PROPOSED CISCO IOS SCRIPT</span>
+                  <span>SHA-256: 7d4a1b...</span>
+                </div>
+                <pre class="code-content">router bgp 65001
+ neighbor 10.10.1.2 route-map PREF_PRIMARY in
+route-map PREF_PRIMARY permit 10
+ set local-preference 200</pre>
+              </div>
+
+              <!-- 暖色审批决策栏 -->
+              <div class="approval-decision-bar" id="inlineApprovalCard">
+                <div class="approval-meta">
+                  <div class="approval-title">
+                    <span>生产安全阻断门禁</span>
+                    <span class="approval-tag-danger">需审批</span>
+                  </div>
+                  <div class="approval-desc">
+                    匹配规则 <code>[CMD-NET-003]</code>: 核心路由与 BGP 宣告变更严禁自动化静默下发，必须由运维工程师确认后方可调度 Temporal 工作流。
+                  </div>
+                </div>
+                <div class="approval-actions">
+                  <button class="btn-reject" onclick="handleDecision('reject')">驳回</button>
+                  <button class="btn-approve" onclick="handleDecision('approve')">核准并启动工作流</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 服务器主机 Agent 回复 -->
+          <div class="chat-row">
+            <div class="agent-response-card">
+              <div class="agent-card-header">
+                <div class="agent-identity">
+                  <span class="warm-tag warm-tag-golden">服务器主机 Agent</span>
+                  <span class="warm-tag warm-tag-neutral">SRV-APP-CLUSTER (Linux)</span>
+                </div>
+                <div class="card-timestamp">19:12:06</div>
+              </div>
+
+              <div class="agent-narrative">
+                配合网络割接预案：已向集群后端 3 台 Linux 节点发送就绪探针，当前 Systemd 网络服务健康度 100%。已在计算沙箱中生成对应的反向健康核验脚本。
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 底部指令交互舱 (Floating Warm Dock) -->
+        <div class="chat-dock">
+          <div class="dock-context-bar">
+            <div class="dock-tags">
+              <span class="dock-tag">@SW-CORE-01</span>
+              <span class="dock-tag">@网络Agent</span>
+              <span class="dock-tag">防漂移巡检</span>
+            </div>
+            <div>
+              <span>按 Enter 发送指令</span>
+            </div>
+          </div>
+
+          <div class="dock-input-row">
+            <input type="text" id="dockInput" class="dock-input" placeholder="输入自然语言意图或运维指令（例如：检查设备链路状态、生成全网整机回滚脚本）...">
+            <button id="dockSendBtn" class="dock-send-btn" title="下发">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------------
+         视窗 2: 执行流与审批看板 (Runs HUD)
+         --------------------------------------------------------------------- -->
+    <section id="view-runs" class="view-panel">
+      <div class="runs-stage">
+        <div class="workflow-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong style="font-size:16px; color:var(--text-title);">割接任务: RUN-20261002-0941</strong>
+              <div style="font-size:13px; color:var(--text-secondary); margin-top:4px;">工作流: DeviceChangeWorkflow (Temporal ID: wf-sw-bgp-8821)</div>
+            </div>
+            <div>
+              <span class="warm-tag warm-tag-teal">● SSE 实时同步中 (60%)</span>
+            </div>
+          </div>
+
+          <!-- 流水线步骤 -->
+          <div class="step-meter-bar">
+            <div class="step-node completed">
+              <div class="node-dot">✓</div>
+              <span class="node-label">状态快照采集</span>
+            </div>
+            <div class="step-connector completed"></div>
+            <div class="step-node completed">
+              <div class="node-dot">✓</div>
+              <span class="node-label">规则预检 (Pass)</span>
+            </div>
+            <div class="step-connector completed"></div>
+            <div class="step-node active">
+              <div class="node-dot">!</div>
+              <span class="node-label">人工审批挂起</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-node">
+              <div class="node-dot">04</div>
+              <span class="node-label">设备适配下发</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-node">
+              <div class="node-dot">05</div>
+              <span class="node-label">Saga 验收核验</span>
+            </div>
+          </div>
+
+          <div class="saga-info-box">
+            <div class="saga-info-title">分布式 Saga 异常门禁状态:</div>
+            <div class="saga-info-desc">
+              平台已固化当前配置哈希 <code>sha256:8f3c...</code>。若后续执行发生非预期故障，工作流将进入现场冻结挂起，需操作员二次确认方可启动 <code>configure replace</code> 级联回退。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------------
+         视窗 3: 设备与资产看板 (Warm Database Table View)
+         --------------------------------------------------------------------- -->
+    <section id="view-assets" class="view-panel">
+      <div class="runs-stage">
+        <div class="workflow-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <div>
+              <strong style="font-size:16px; color:var(--text-title);">受管设备资产台账 (Agentless Database)</strong>
+              <div style="font-size:13px; color:var(--text-secondary); margin-top:4px;">基于 SSH/NETCONF 直连，无客户端侵入</div>
+            </div>
+          </div>
+
+          <table class="notion-table-container">
+            <thead>
+              <tr>
+                <th>设备名称</th>
+                <th>类型</th>
+                <th>平台</th>
+                <th>管理 IP</th>
+                <th>状态采集配置 (Inspection)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong style="color:var(--text-title);">SW-CORE-01</strong></td>
+                <td><span class="warm-tag warm-tag-coral">network</span></td>
+                <td><code style="background:var(--bg-card-hover); padding:3px 8px; border-radius:6px; font-size:12px;">cisco_ios</code></td>
+                <td style="font-family:var(--font-mono); font-size:13px;">10.10.1.1:22</td>
+                <td><span class="warm-tag warm-tag-teal">● cisco-default-inspection</span></td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--text-title);">SRV-APP-PROD-01</strong></td>
+                <td><span class="warm-tag warm-tag-teal">server</span></td>
+                <td><code style="background:var(--bg-card-hover); padding:3px 8px; border-radius:6px; font-size:12px;">linux</code></td>
+                <td style="font-family:var(--font-mono); font-size:13px;">192.168.1.10:22</td>
+                <td><span class="warm-tag warm-tag-teal">● linux-default-inspection</span></td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--text-title);">SW-ACCESS-FLOOR-2</strong></td>
+                <td><span class="warm-tag warm-tag-coral">network</span></td>
+                <td><code style="background:var(--bg-card-hover); padding:3px 8px; border-radius:6px; font-size:12px;">huawei_vrp</code></td>
+                <td style="font-family:var(--font-mono); font-size:13px;">10.10.2.15:22</td>
+                <td><span class="warm-tag warm-tag-neutral">○ [未配置 - 禁用状态采集]</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------------
+         视窗 4: 独立手动终端 (Warm Embedded Console)
+         --------------------------------------------------------------------- -->
+    <section id="view-terminal" class="view-panel">
+      <div class="terminal-layout">
+        <div class="terminal-top">
+          <div>
+            <span>手动回退控制台: <strong style="color:var(--coral-accent);">SW-CORE-01 (10.10.1.1)</strong></span>
+            <span style="color:var(--text-secondary); margin-left:8px; font-weight:normal;">| Cisco IOS CLI (AsyncSSH PTY)</span>
+          </div>
+          <div>
+            <span class="warm-tag warm-tag-teal">● Web-PTY 通道已连接</span>
+          </div>
+        </div>
+
+        <div id="manualTermBody" class="terminal-body">
+          <div style="color:var(--text-secondary); margin-bottom:12px;">
+            [hzrukaze Cockpit] 手动终端主要用于紧急排障与特殊调试。日常维护推荐使用【Agent 协同座舱】进行意图下发与审批编排。<br>
+            --------------------------------------------------------------------------------
+          </div>
+          <div><span style="color:var(--teal-primary); font-weight:700;">admin@sw-core-01#</span> show ip interface brief</div>
+          <pre style="color:var(--text-body); margin:6px 0 12px 0; font-family:var(--font-mono); font-size:13px;">Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     10.10.1.1       YES manual up                    up      
+GigabitEthernet0/1     192.168.10.1    YES manual up                    up      
+Loopback0              1.1.1.1         YES manual up                    up      </pre>
+        </div>
+
+        <div class="terminal-input-bar">
+          <span style="color:var(--teal-primary); font-family:var(--font-mono); font-weight:800;">&gt;</span>
+          <input type="text" id="manualTermInput" class="terminal-cmd-input" placeholder="键入指令后回车...">
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

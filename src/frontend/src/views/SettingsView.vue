@@ -1,0 +1,478 @@
+<template>
+  <div class="h-full flex flex-col p-6 overflow-y-auto">
+    <!-- 顶部标题栏 -->
+    <div class="flex items-center justify-between pb-4 border-b border-[var(--theme-border)] flex-shrink-0">
+      <div>
+        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">系统设置中心</h1>
+      </div>
+
+      <!-- 保存提示状态 -->
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)]"></span>
+          配置已自动持久化
+        </span>
+      </div>
+    </div>
+
+    <!-- 主体区域：分类 Tab + 设置内容面板 -->
+    <div class="mt-6 flex flex-col md:flex-row gap-6 flex-1 min-h-0">
+      <!-- 左侧分类侧栏导航 -->
+      <div class="w-full md:w-56 flex-shrink-0 flex flex-row md:flex-col gap-1.5 p-1.5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm h-fit">
+        <button
+          v-for="tab in settingTabs"
+          :key="tab.id"
+          @click="activeTab = tab.id"
+          class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left"
+          :class="activeTab === tab.id ? 'bg-[var(--theme-primary)] text-white shadow-sm' : 'text-[var(--theme-text-body)] hover:bg-[var(--theme-border-subtle)] hover:text-[var(--theme-text-title)]'"
+        >
+          <span class="w-4 h-4 flex items-center justify-center">
+            <component :is="tab.icon" class="w-4 h-4" />
+          </span>
+          <span class="truncate flex-1">{{ tab.label }}</span>
+        </button>
+      </div>
+
+      <!-- 右侧设置工作台卡片 -->
+      <div class="flex-1 overflow-y-auto pr-1">
+        <!-- 1. 系统设置 (皮肤、运行模式、语言) -->
+        <div v-if="activeTab === 'system'" class="space-y-6">
+          <!-- 界面皮肤外观 -->
+          <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
+            <div class="border-b border-[var(--theme-border)] pb-3">
+              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">界面皮肤与视觉主题</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+              <!-- 1. 暖色仪表盘 -->
+              <div
+                @click="themeStore.applyTheme('warm')"
+                class="relative p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between gap-3 interactive-card"
+                :class="themeStore.currentTheme === 'warm' ? 'border-[var(--theme-primary)] bg-[var(--theme-primary-bg)]/20 shadow-md' : 'border-[var(--theme-border)] hover:border-[var(--theme-border-active)] bg-[var(--theme-bg-card-secondary)]'"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#d4a088] border border-black/10"></span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">暖色仪表盘</span>
+                  </div>
+                  <span v-if="themeStore.currentTheme === 'warm'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">使用中</span>
+                </div>
+                <div class="flex gap-1.5 pt-1">
+                  <span class="w-4 h-4 rounded-full bg-[#d4a088]"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#faf8f5] border border-gray-300"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#4a9d9a]"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#c17767]"></span>
+                </div>
+              </div>
+
+              <!-- 2. 暖色暗色 -->
+              <div
+                @click="themeStore.applyTheme('warm-dark')"
+                class="relative p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between gap-3 interactive-card"
+                :class="themeStore.currentTheme === 'warm-dark' ? 'border-[var(--theme-primary)] bg-[var(--theme-primary-bg)]/20 shadow-md' : 'border-[var(--theme-border)] hover:border-[var(--theme-border-active)] bg-[var(--theme-bg-card-secondary)]'"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#1e1917] border border-[#56aba8]/60"></span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">暖色暗色</span>
+                  </div>
+                  <span v-if="themeStore.currentTheme === 'warm-dark'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">使用中</span>
+                </div>
+                <div class="flex gap-1.5 pt-1">
+                  <span class="w-4 h-4 rounded-full bg-[#1e1917] border border-white/20"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#2a221f] border border-white/10"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#56aba8]"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#d98573]"></span>
+                </div>
+              </div>
+
+              <!-- 3. Notion 极简风 -->
+              <div
+                @click="themeStore.applyTheme('notion')"
+                class="relative p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between gap-3 interactive-card"
+                :class="themeStore.currentTheme === 'notion' ? 'border-[#eb5757] bg-[#fdebec]/30 shadow-md' : 'border-[var(--theme-border)] hover:border-[var(--theme-border-active)] bg-[var(--theme-bg-card-secondary)]'"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#eb5757]"></span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">Notion 极简风</span>
+                  </div>
+                  <span v-if="themeStore.currentTheme === 'notion'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#eb5757] text-white">使用中</span>
+                </div>
+                <div class="flex gap-1.5 pt-1">
+                  <span class="w-4 h-4 rounded-full bg-[#f7f6f3] border border-gray-300"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#ffffff] border border-gray-300"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#eb5757]"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#37352f]"></span>
+                </div>
+              </div>
+
+              <!-- 4. Notion 暗色 -->
+              <div
+                @click="themeStore.applyTheme('notion-dark')"
+                class="relative p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between gap-3 interactive-card"
+                :class="themeStore.currentTheme === 'notion-dark' ? 'border-[#eb5757] bg-[#eb5757]/15 shadow-md' : 'border-[var(--theme-border)] hover:border-[var(--theme-border-active)] bg-[var(--theme-bg-card-secondary)]'"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#191919] border border-[#eb5757]/60"></span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">Notion 暗色</span>
+                  </div>
+                  <span v-if="themeStore.currentTheme === 'notion-dark'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#eb5757] text-white">使用中</span>
+                </div>
+                <div class="flex gap-1.5 pt-1">
+                  <span class="w-4 h-4 rounded-full bg-[#191919] border border-white/20"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#202020] border border-white/10"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#eb5757]"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#ececec]"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 运行服务模式 -->
+          <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
+            <div class="border-b border-[var(--theme-border)] pb-3">
+              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">运行服务模式 (Runtime Engine Mode)</h2>
+              <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
+                控制全站数据来源于真实后端网关还是内存沙盒模拟器
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Live 生产模式 -->
+              <div
+                @click="handleSwitchMode(false)"
+                class="p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col gap-2"
+                :class="!modeStore.isMockMode ? 'border-[var(--theme-primary)] bg-[var(--theme-primary-bg)]/20 shadow-md ring-2 ring-[var(--theme-primary)]/20' : 'border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-primary)]/50'"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[var(--theme-primary)] animate-pulse"></span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">Live 生产后端模式</span>
+                  </div>
+                  <span v-if="!modeStore.isMockMode" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">当前激活</span>
+                </div>
+                <p class="text-xs text-[var(--theme-text-muted)]">
+                  直连 FastAPI、Temporal Saga 工作流引擎与真实 SSH/NETCONF 设备适配器。
+                </p>
+              </div>
+
+              <!-- Mock 仿真模式 -->
+              <div
+                @click="handleSwitchMode(true)"
+                class="p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col gap-2"
+                :class="modeStore.isMockMode ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-bg)]/30 shadow-md ring-2 ring-[var(--theme-accent)]/20' : 'border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-accent)]/50'"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[var(--theme-accent)]"></span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">Mock 离线仿真模式</span>
+                  </div>
+                  <span v-if="modeStore.isMockMode" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-accent)] text-white">当前激活</span>
+                </div>
+                <p class="text-xs text-[var(--theme-text-muted)]">
+                  使用内存仿真器驱动 7 大工作区，支持离线前端演练、流式打字与沙箱门禁体验。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 语言偏好设置 -->
+          <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
+            <h2 class="text-sm font-bold text-[var(--theme-text-title)]">界面语言设置 (Language)</h2>
+            <div class="flex items-center gap-4">
+              <label class="flex items-center gap-2 text-xs text-[var(--theme-text-title)] cursor-pointer">
+                <input type="radio" v-model="settingsStore.language" value="zh-CN" class="text-[var(--theme-primary)] focus:ring-[var(--theme-primary)]" />
+                <span>简体中文 (Chinese Simplified)</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs text-[var(--theme-text-title)] cursor-pointer">
+                <input type="radio" v-model="settingsStore.language" value="en-US" class="text-[var(--theme-primary)] focus:ring-[var(--theme-primary)]" />
+                <span>English (US)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. AI 设置 (API、Skills、MCP) -->
+        <div v-else-if="activeTab === 'ai'" class="space-y-6">
+          <!-- LLM 接口设置 -->
+          <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
+            <div class="border-b border-[var(--theme-border)] pb-3">
+              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">大模型连接端点 (LLM Provider API)</h2>
+              <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
+                配置驱动双 Agent（网络设备专家与服务器主机专家）的核心大模型接口
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">API Endpoint</label>
+                <input
+                  v-model="settingsStore.llmEndpoint"
+                  type="text"
+                  placeholder="https://api.deepseek.com/v1"
+                  class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)] font-mono"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">Model Name</label>
+                <input
+                  v-model="settingsStore.llmModel"
+                  type="text"
+                  placeholder="deepseek-reasoner"
+                  class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)] font-mono"
+                />
+              </div>
+
+              <div class="space-y-1.5 md:col-span-2">
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">API Key</label>
+                <input
+                  v-model="settingsStore.llmApiKey"
+                  type="password"
+                  placeholder="sk-..."
+                  class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)] font-mono"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Skills 技能管理 -->
+          <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
+            <div class="border-b border-[var(--theme-border)] pb-3">
+              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">Agent 专业运维技能库 (Skills Registry)</h2>
+              <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
+                启用或禁用 Agent 在自动化推理过程中允许调用的专业运维技能包
+              </p>
+            </div>
+
+            <div class="space-y-3">
+              <div
+                v-for="skill in settingsStore.skills"
+                :key="skill.id"
+                class="flex items-center justify-between p-3.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-border-active)] transition-colors"
+              >
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ skill.name }}</span>
+                    <span class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]">{{ skill.id }}</span>
+                  </div>
+                  <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">{{ skill.description }}</p>
+                </div>
+
+                <button
+                  @click="settingsStore.toggleSkill(skill.id)"
+                  class="px-3 py-1 rounded-lg text-xs font-bold transition-colors"
+                  :class="skill.enabled ? 'bg-[var(--theme-primary)] text-white' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]'"
+                >
+                  {{ skill.enabled ? '已启用' : '已停用' }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MCP 服务器配置 -->
+          <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
+              <div>
+                <h2 class="text-sm font-bold text-[var(--theme-text-title)]">MCP 外部上下文服务器 (Model Context Protocol)</h2>
+                <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
+                  扩展拓扑发现、监控指标等 MCP Tool 协议连接端点
+                </p>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div
+                v-for="mcp in settingsStore.mcpServers"
+                :key="mcp.id"
+                class="flex items-center justify-between p-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] text-xs"
+              >
+                <div class="flex flex-col">
+                  <span class="font-bold text-[var(--theme-text-title)]">{{ mcp.name }}</span>
+                  <span class="font-mono text-[var(--theme-text-muted)] text-[11px]">{{ mcp.endpoint }}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="inline-flex items-center gap-1 text-[11px] text-[var(--theme-primary)] font-bold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)]"></span>
+                    已连接
+                  </span>
+                  <button
+                    @click="settingsStore.removeMcpServer(mcp.id)"
+                    class="text-[var(--theme-danger)] hover:underline text-xs"
+                  >
+                    移除
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Agent 策略设置 -->
+        <div v-else-if="activeTab === 'strategy'" class="space-y-6">
+          <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-5">
+            <div class="border-b border-[var(--theme-border)] pb-3">
+              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">Agent 协同决策与风控策略</h2>
+              <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
+                设定双 Agent 的推理反思深度、交接协调方式以及生产安全门禁的审批阻断阈值
+              </p>
+            </div>
+
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">多 Agent 协同编排模式</label>
+                <select
+                  v-model="settingsStore.collaborationMode"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none"
+                >
+                  <option value="autonomous">双 Agent 自主对话协商（网络与主机交叉验证，输出联合割接方案）</option>
+                  <option value="interactive">逐步向运维人员确认（每一步骤均需操作员二次复核）</option>
+                </select>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">思维链与反思深度 (Reflection)</label>
+                <select
+                  v-model="settingsStore.reflectionDepth"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none"
+                >
+                  <option value="deep">深度推演 (Deep ReAct: 模拟配置影响，比对拓扑与路由反向补偿)</option>
+                  <option value="standard">标准推演 (Standard: 仅执行基线命令预检与常规规则匹配)</option>
+                  <option value="fast">快速输出 (Fast: 低延迟直出指令草案，适合测试环境)</option>
+                </select>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">安全门禁人工审批触发范围</label>
+                <select
+                  v-model="settingsStore.approvalThreshold"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none"
+                >
+                  <option value="P0_P1">仅 P0_CRITICAL 与 P1_HIGH 风险命令强制挂起审批（推荐）</option>
+                  <option value="ALL">所有下发到真实设备的命令均强制挂起审批</option>
+                  <option value="NONE">免审批自动执行（仅做审计留存，生产环境禁用）</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 其他设置 -->
+        <div v-else class="space-y-6">
+          <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
+            <h2 class="text-sm font-bold text-[var(--theme-text-title)]">系统运行与保留策略</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">设备探针心跳周期 (秒)</label>
+                <input
+                  v-model.number="settingsStore.probeIntervalSeconds"
+                  type="number"
+                  class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none font-mono"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">审计与日志保存天数</label>
+                <input
+                  v-model.number="settingsStore.logRetentionDays"
+                  type="number"
+                  class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none font-mono"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 模式切换浮动反馈 Toast -->
+    <Transition name="fade">
+      <div
+        v-if="toastMessage"
+        class="fixed bottom-8 right-8 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs font-semibold shadow-2xl border backdrop-blur-md transition-all"
+        :class="toastType === 'success' ? 'bg-[var(--theme-primary-bg)] border-[var(--theme-primary-border)] text-[var(--theme-primary)]' : 'bg-[var(--theme-accent-bg)] border-[var(--theme-accent-border)] text-[var(--theme-accent)]'"
+      >
+        <span class="w-2 h-2 rounded-full animate-ping" :class="toastType === 'success' ? 'bg-[var(--theme-primary)]' : 'bg-[var(--theme-accent)]'"></span>
+        <span>{{ toastMessage }}</span>
+      </div>
+    </Transition>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, h } from "vue";
+import { useThemeStore } from "../stores/themeStore";
+import { useModeStore } from "../stores/modeStore";
+import { useSettingsStore } from "../stores/settingsStore";
+
+const themeStore = useThemeStore();
+const modeStore = useModeStore();
+const settingsStore = useSettingsStore();
+
+const activeTab = ref("system");
+const toastMessage = ref("");
+const toastType = ref<"success" | "info">("success");
+let toastTimer: number | null = null;
+
+function showToast(msg: string, type: "success" | "info" = "success") {
+  toastMessage.value = msg;
+  toastType.value = type;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    toastMessage.value = "";
+  }, 3500);
+}
+
+async function handleSwitchMode(isMock: boolean) {
+  await modeStore.setMockMode(isMock);
+  if (isMock) {
+    showToast("已切换为【Mock 离线仿真模式】，使用本地沙盒与虚拟数据演练", "info");
+  } else {
+    showToast("已成功切换为【Live 生产后端模式】，直连 FastAPI 8000 与真实数据库", "success");
+  }
+}
+
+const settingTabs = [
+  {
+    id: "system",
+    label: "系统与外观设置",
+    icon: () =>
+      h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
+        h("circle", { cx: "12", cy: "12", r: "3" }),
+        h("path", { d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" }),
+      ]),
+  },
+  {
+    id: "ai",
+    label: "AI 模型与 Skills 设置",
+    icon: () =>
+      h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
+        h("path", { d: "M12 2a2 2 0 0 1 2 2v2h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4V4a2 2 0 0 1 2-2z" }),
+        h("circle", { cx: "9", cy: "11", r: "1" }),
+        h("circle", { cx: "15", cy: "11", r: "1" }),
+        h("path", { d: "M9 15h6" }),
+      ]),
+  },
+  {
+    id: "strategy",
+    label: "Agent 策略设置",
+    icon: () =>
+      h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
+        h("path", { d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" }),
+      ]),
+  },
+  {
+    id: "other",
+    label: "其他高级设置",
+    icon: () =>
+      h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
+        h("circle", { cx: "12", cy: "12", r: "10" }),
+        h("line", { x1: "12", y1: "16", x2: "12", y2: "12" }),
+        h("line", { x1: "12", y1: "8", x2: "12.01", y2: "8" }),
+      ]),
+  },
+];
+</script>

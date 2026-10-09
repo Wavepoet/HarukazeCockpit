@@ -1,0 +1,669 @@
+@import "./tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Base Shell & Typography
+   ========================================================================== */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--theme-bg-stage);
+  color: var(--theme-text-body);
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
+/* ==========================================================================
+   Cockpit Sidebar & Rails
+   ========================================================================== */
+.cockpit-sidebar {
+  background-color: var(--theme-bg-sidebar);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-right: 1px solid var(--theme-border);
+  box-shadow: var(--theme-shadow);
+  transition: width 320ms cubic-bezier(0.2, 0.9, 0.3, 1), background-color 300ms ease;
+}
+
+.cockpit-sidebar.collapsed {
+  width: 76px !important;
+}
+
+/* 品牌 Logo 悬浮微倾斜与放大 (复刻 WebUI_demo/2 动效) */
+.brand-logo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+  cursor: pointer;
+}
+
+.sidebar-brand:hover .brand-logo-wrap,
+.brand-logo-wrap:hover {
+  transform: rotate(6deg) scale(1.12);
+}
+
+.brand-logo-wrap:active {
+  transform: rotate(-4deg) scale(0.92);
+}
+
+/* 侧边栏折叠按钮 */
+.sidebar-toggle-btn {
+  transition: transform 200ms ease, background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+  will-change: transform;
+  cursor: pointer;
+}
+
+.sidebar-toggle-btn:hover {
+  transform: scale(1.08);
+  color: var(--theme-text-title);
+}
+
+.sidebar-toggle-btn:active {
+  transform: scale(0.92);
+}
+
+/* 核心：侧边栏收缩至窄轨时，按键变为圆形、位于侧边栏右边界线、半突出在外 (WebUI_demo/2 标志性设计) */
+.cockpit-sidebar.collapsed .sidebar-toggle-btn,
+.sidebar-toggle-btn.collapsed-floating-toggle {
+  position: absolute !important;
+  top: 18px !important;
+  right: -13px !important; /* 宽度 26px，-13px 恰好一半在侧边栏内，一半突出在主舞台外 */
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 50% !important;
+  background-color: var(--theme-bg-card) !important;
+  border: 1px solid var(--theme-border) !important;
+  box-shadow: 0 4px 14px rgba(60, 32, 20, 0.16) !important;
+  z-index: 60 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.cockpit-sidebar.collapsed .sidebar-toggle-btn:hover,
+.sidebar-toggle-btn.collapsed-floating-toggle:hover {
+  transform: scale(1.16) !important;
+  box-shadow: 0 6px 18px rgba(60, 32, 20, 0.24) !important;
+  background-color: var(--theme-bg-card-secondary) !important;
+  color: var(--theme-primary) !important;
+}
+
+.cockpit-sidebar.collapsed .sidebar-toggle-btn:active,
+.sidebar-toggle-btn.collapsed-floating-toggle:active {
+  transform: scale(0.92) !important;
+}
+
+/* SRE 运维身份卡片微浮起 */
+.sidebar-profile {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
+  will-change: transform;
+}
+
+.sidebar-profile:hover {
+  transform: translateY(-1.5px);
+  box-shadow: var(--theme-shadow);
+}
+
+/* 导航弹簧滑块 */
+.nav-slider-pill {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  background-color: var(--theme-primary-bg);
+  border: 1px solid var(--theme-primary-border);
+  border-radius: var(--theme-radius-sm);
+  pointer-events: none;
+  z-index: 0;
+  box-shadow: 0 4px 14px rgba(60, 32, 20, 0.05);
+  transition: top 260ms cubic-bezier(0.2, 0.9, 0.3, 1.15), height 200ms ease;
+}
+
+/* 垂直导航项按钮 (WebUI-2 标志性位移微动效) */
+.nav-tab-btn {
+  position: relative;
+  z-index: 2;
+  transition: color 200ms ease-out, transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms ease;
+  will-change: transform, color;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 核心位移交互：当鼠标放在切换页面选项上时，轻微向右位移 4px */
+.cockpit-sidebar:not(.collapsed) .nav-tab-btn:hover {
+  color: var(--theme-text-title);
+  transform: translateX(4px);
+}
+
+/* 当在收缩窄轨态时：轻微向上浮起 1.5px */
+.cockpit-sidebar.collapsed .nav-tab-btn:hover {
+  color: var(--theme-text-title);
+  transform: translateY(-1.5px);
+}
+
+/* 点击按压瞬态微缩放 */
+.nav-tab-btn:active {
+  transform: scale(0.97) !important;
+}
+
+/* 激活态高亮与粗体 */
+.nav-tab-btn.active {
+  color: var(--theme-primary) !important;
+  font-weight: 700;
+}
+
+/* 图标微动效 */
+.nav-tab-btn .nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), stroke 200ms ease;
+  will-change: transform;
+}
+
+.nav-tab-btn:hover .nav-icon {
+  transform: scale(1.12);
+}
+
+.nav-tab-btn.active .nav-icon {
+  transform: scale(1.18);
+  stroke: var(--theme-primary);
+}
+
+/* 折叠窄轨模式下的浮动气泡提示 (Floating Tooltip) */
+.cockpit-sidebar.collapsed .nav-tab-btn::after {
+  content: attr(data-title);
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%) scale(0.9);
+  background-color: var(--theme-text-title);
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: var(--theme-radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  transition: opacity 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 100;
+}
+
+.cockpit-sidebar.collapsed .nav-tab-btn:hover::after {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+
+/* 待审批快捷告警卡片 */
+.pending-alert-badge {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
+  will-change: transform;
+}
+
+.pending-alert-badge:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 16px rgba(193, 119, 103, 0.22);
+}
+
+.pending-alert-badge:active {
+  transform: scale(0.96);
+}
+
+.badge-count {
+  transition: transform 200ms ease;
+}
+
+.pending-alert-badge:hover .badge-count {
+  transform: scale(1.1);
+}
+
+/* 引擎呼吸点动画 (warmDotPulse) */
+.status-dot-pulse {
+  animation: warmDotPulse 2s infinite ease-in-out;
+  display: inline-block;
+}
+
+@keyframes warmDotPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.7;
+  }
+}
+
+/* 自定义纤细滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.22);
+}
+
+/* 终态卡片形变 Morphing */
+.is-morphing {
+  transition: all 280ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  transform: scale(0.98);
+  opacity: 0.85;
+}
+
+/* xterm.js 容器样式适配 */
+.xterm-viewport {
+  background-color: var(--theme-bg-terminal) !important;
+}
+
+/* ==========================================================================
+   WebUI-2 Layout & Components (Centered Chat, Floating Cards, Floating Dock)
+   ========================================================================== */
+.cockpit-stage {
+  flex: 1;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--theme-bg-stage);
+  transition: background-color 300ms ease;
+}
+
+.agent-chat-layout {
+  max-width: 940px;
+  width: 100%;
+  margin: 0 auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 16px;
+}
+
+.chat-stream-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 12px 12px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  scroll-behavior: smooth;
+}
+
+.user-msg-box {
+  margin-left: auto;
+  max-width: 80%;
+  background-color: var(--theme-bg-card);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--theme-radius) var(--theme-radius) 6px var(--theme-radius);
+  box-shadow: var(--theme-shadow);
+  padding: 16px 22px;
+  color: var(--theme-text-title);
+  font-size: 14px;
+  line-height: 1.6;
+  transition: all 250ms ease;
+}
+
+.agent-response-card {
+  width: 100%;
+  background-color: var(--theme-bg-card);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--theme-radius);
+  box-shadow: var(--theme-shadow);
+  padding: 22px 26px;
+  transition: all 250ms ease;
+  position: relative;
+}
+
+.agent-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--theme-border-subtle);
+}
+
+.agent-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.agent-narrative {
+  color: var(--theme-text-body);
+  font-size: 14px;
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+.agent-narrative code {
+  background-color: var(--theme-border-subtle);
+  color: var(--theme-text-title);
+  font-family: monospace;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+/* 标签体系 */
+.warm-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--theme-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.warm-tag-teal {
+  background-color: var(--theme-primary-bg);
+  color: var(--theme-primary);
+}
+
+.warm-tag-golden {
+  background-color: var(--theme-accent-bg);
+  color: #9c6c22;
+}
+
+.warm-tag-coral {
+  background-color: var(--theme-danger-bg);
+  color: var(--theme-danger);
+  border: 1px solid var(--theme-danger-border);
+}
+
+.warm-tag-neutral {
+  background-color: var(--theme-border-subtle);
+  color: var(--theme-text-muted);
+  font-family: monospace;
+  font-size: 12px;
+}
+
+/* 浮动交互舱 (Floating Dock) */
+.chat-dock {
+  background-color: var(--theme-bg-card);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--theme-radius);
+  padding: 14px 20px;
+  box-shadow: var(--theme-shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 250ms ease;
+}
+
+.chat-dock:focus-within {
+  border-color: var(--theme-primary);
+}
+
+.dock-context-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--theme-text-muted);
+}
+
+.dock-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dock-tag {
+  background-color: var(--theme-border-subtle);
+  border: 1px solid var(--theme-border);
+  color: var(--theme-text-body);
+  padding: 3px 10px;
+  border-radius: var(--theme-radius-sm);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.dock-tag:hover {
+  background-color: var(--theme-accent-bg);
+  color: var(--theme-accent);
+  transform: translateY(-1px);
+}
+
+.dock-input-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dock-input {
+  flex: 1;
+  background-color: var(--theme-bg-card-secondary);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--theme-radius-sm);
+  padding: 10px 16px;
+  color: var(--theme-text-title);
+  font-size: 14px;
+  outline: none;
+  transition: all 180ms ease;
+}
+
+.dock-input:focus {
+  border-color: var(--theme-primary);
+}
+
+.dock-send-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--theme-radius-sm);
+  background-color: var(--theme-primary);
+  border: none;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--theme-shadow-sm);
+  transition: all 180ms ease;
+  flex-shrink: 0;
+}
+
+.dock-send-btn:hover {
+  background-color: var(--theme-primary-hover);
+  transform: scale(1.08);
+}
+
+.dock-send-btn:active {
+  transform: scale(0.92);
+}
+
+/* 视图平滑进入与退出动画 (Warm View Transitions) */
+.view-panel {
+  width: 100%;
+  height: 100%;
+}
+
+.warm-view-enter-active {
+  animation: warmViewEntrance 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.warm-view-leave-active {
+  animation: warmViewExit 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes warmViewEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes warmViewExit {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* 消息与卡片级联进入动画 */
+.animate-msg-enter {
+  animation: warmMsgSlideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes warmMsgSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-card-enter {
+  animation: warmCardExpand 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes warmCardExpand {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 通用交互卡片微浮动 (Interactive Card Hover Lift) */
+.interactive-card {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.interactive-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--theme-shadow-lg);
+}
+
+/* 审批动作按钮微交互 */
+.btn-approve {
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  cursor: pointer;
+}
+
+.btn-approve:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--theme-shadow);
+}
+
+.btn-approve:active {
+  transform: scale(0.96);
+}
+
+.btn-reject {
+  transition: transform 160ms ease, background-color 160ms ease;
+  cursor: pointer;
+}
+
+.btn-reject:hover {
+  transform: translateY(-1px);
+}
+
+.btn-reject:active {
+  transform: scale(0.96);
+}
+
+/* ==========================================================================
+   流程步骤节点流水线 (Step Pipeline & Connector Left-to-Right Expansion)
+   ========================================================================== */
+.step-pipeline-connector {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  background-color: var(--theme-border);
+  border-radius: 9999px;
+  overflow: hidden;
+  margin: 0 10px;
+}
+
+.step-connector-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  height: 100%;
+  width: 0%;
+  border-radius: 9999px;
+  transform-origin: left center;
+  animation: connectorExpand 550ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes connectorExpand {
+  0% {
+    width: 0%;
+    opacity: 0.5;
+  }
+  100% {
+    width: 100%;
+    opacity: 1;
+  }
+}
+
+/* 节点入场弹起动效 */
+.node-pop-anim {
+  animation: nodeSuccessBounce 500ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes nodeSuccessBounce {
+  0% { transform: scale(0.7); opacity: 0.6; }
+  60% { transform: scale(1.18); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 正在进行中的活跃节点呼吸脉冲动效 */
+.active-step-pulse {
+  animation: activeStepPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes activeStepPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4), 0 4px 12px rgba(245, 158, 11, 0.35);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.15), 0 6px 18px rgba(245, 158, 11, 0.55);
+    transform: scale(1.08);
+  }
+}
+
+

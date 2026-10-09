@@ -84,3 +84,6 @@ data/snapshots/*
 
 data/reports/*
 !data/reports/.gitkeep
+
+# Process PID files
+*.pid

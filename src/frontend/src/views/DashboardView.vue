@@ -1,0 +1,240 @@
+<template>
+  <div class="h-full flex flex-col p-6 overflow-y-auto">
+    <!-- 顶部标题与模块化操作栏 -->
+    <div class="flex items-center justify-between pb-4 border-b border-[var(--theme-border)] flex-shrink-0">
+      <div>
+        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">模块化监控仪表盘</h1>
+      </div>
+
+      <!-- 模块化仪表管理工具 -->
+      <div class="flex items-center gap-2.5">
+        <button
+          @click="showAddWidgetModal = true"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white shadow-sm flex items-center gap-1.5 transition-all"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>配置添加仪表</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 模块化网格区域 (Modular Widgets Grid) -->
+    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- 指标卡片 1: 双 Agent 编排状态 -->
+      <div class="interactive-card p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between cursor-default">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[var(--theme-text-muted)]">双 Agent 智能体状态</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[var(--theme-primary)] animate-pulse"></span>
+        </div>
+        <div class="my-3 flex items-baseline gap-2">
+          <span class="text-2xl font-bold text-[var(--theme-text-title)]">2 / 2</span>
+          <span class="text-xs font-semibold text-[var(--theme-primary)]">双核在线</span>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-[var(--theme-border-subtle)] text-[11px] text-[var(--theme-text-muted)]">
+          <span>网络设备 Agent: Cisco/VRP</span>
+          <span>主机 Agent: Linux</span>
+        </div>
+      </div>
+
+      <!-- 指标卡片 2: 设备总览与连通率 -->
+      <div class="interactive-card p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between cursor-default">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[var(--theme-text-muted)]">受管设备资产连通率</span>
+          <span class="text-xs font-mono font-bold text-[var(--theme-primary)]">{{ connectionRate }}%</span>
+        </div>
+        <div class="my-3 flex items-baseline gap-2">
+          <span class="text-2xl font-bold text-[var(--theme-text-title)]">{{ deviceStore.devices.length }} 台</span>
+          <span class="text-xs text-[var(--theme-text-muted)]">无客户端 Agentless</span>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-[var(--theme-border-subtle)] text-[11px] text-[var(--theme-text-muted)]">
+          <span>SSH/NETCONF 直连</span>
+          <span>在线设备: {{ onlineDeviceCount }} 台</span>
+        </div>
+      </div>
+
+      <!-- 指标卡片 3: 安全门禁与阻断数 -->
+      <div class="interactive-card p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between cursor-default">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[var(--theme-text-muted)]">安全门禁待审批</span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-danger-bg)] text-[var(--theme-danger)] border border-[var(--theme-danger-border)]">
+            需人工复核
+          </span>
+        </div>
+        <div class="my-3 flex items-baseline gap-2">
+          <span class="text-2xl font-bold text-[var(--theme-danger)]">{{ workflowStore.pendingApprovalsCount }} 单</span>
+          <span class="text-xs text-[var(--theme-text-muted)]">高危防御挂起</span>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-[var(--theme-border-subtle)] text-[11px] text-[var(--theme-text-muted)]">
+          <span>已放行审计: {{ allowedCount }} 次</span>
+          <span>就地阻断: {{ blockedCount }} 次</span>
+        </div>
+      </div>
+
+      <!-- 指标卡片 4: 规则防线流水线 -->
+      <div class="interactive-card p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between cursor-default">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[var(--theme-text-muted)]">安全规则引擎总库</span>
+          <span class="text-xs font-mono font-bold text-[var(--theme-accent)]">Live Guard</span>
+        </div>
+        <div class="my-3 flex items-baseline gap-2">
+          <span class="text-2xl font-bold text-[var(--theme-text-title)]">{{ ruleStore.rules.length }} 条</span>
+          <span class="text-xs text-[var(--theme-text-muted)]">正则与命令白名单</span>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-[var(--theme-border-subtle)] text-[11px] text-[var(--theme-text-muted)]">
+          <span>防漂移校验: 开启</span>
+          <span>自动逆向补偿: 就绪</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中部图表与模块化状态面板 -->
+    <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 min-h-0">
+      <!-- 模块 1: 实时指令执行吞吐波形 -->
+      <div class="lg:col-span-2 p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col">
+        <div class="flex items-center justify-between pb-3 border-b border-[var(--theme-border)]">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[var(--theme-primary)]"></span>
+            <span class="text-sm font-bold text-[var(--theme-text-title)]">命令执行吞吐与实时网络延迟 (Latency / Throughput)</span>
+          </div>
+          <span class="text-xs text-[var(--theme-text-muted)] font-mono">10s 滚动监控</span>
+        </div>
+
+        <div class="flex-1 flex flex-col justify-center items-center py-8">
+          <!-- 模拟柱状图/波形 -->
+          <div class="w-full flex items-end justify-between gap-2 h-44 px-4 pt-4">
+            <div v-for="(val, idx) in throughputBars" :key="idx" class="flex-1 flex flex-col items-center gap-2 group">
+              <div
+                class="w-full rounded-t-lg bg-[var(--theme-primary-bg)] group-hover:bg-[var(--theme-primary)] transition-all border-t border-[var(--theme-primary-border)]"
+                :style="{ height: `${val * 1.4}px` }"
+              ></div>
+              <span class="text-[10px] text-[var(--theme-text-muted)] font-mono">{{ 10 + idx * 5 }}s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 模块 2: 已启用自定义仪表模块列表 -->
+      <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between pb-3 border-b border-[var(--theme-border)]">
+            <span class="text-sm font-bold text-[var(--theme-text-title)]">已装载自定义模块</span>
+            <span class="text-xs font-mono text-[var(--theme-text-muted)]">{{ customWidgets.length }} 个启用</span>
+          </div>
+
+          <div class="mt-4 space-y-3">
+            <div
+              v-for="widget in customWidgets"
+              :key="widget.id"
+              class="p-3 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] flex items-center justify-between"
+            >
+              <div>
+                <div class="text-xs font-bold text-[var(--theme-text-title)]">{{ widget.title }}</div>
+                <div class="text-[11px] text-[var(--theme-text-muted)] mt-0.5">{{ widget.desc }}</div>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded font-mono bg-[var(--theme-primary-bg)] text-[var(--theme-primary)]">
+                Active
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3 rounded-xl bg-[var(--theme-border-subtle)] text-[11px] text-[var(--theme-text-muted)] leading-relaxed">
+          * 仪表盘支持动态模块化挂载：在设置或代码扩展插件后，可随时向此界面注册自定义设备监控图表。
+        </div>
+      </div>
+    </div>
+
+    <!-- 添加仪表弹窗 Modal (简易轻量交互) -->
+    <div
+      v-if="showAddWidgetModal"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+    >
+      <div class="w-full max-w-md p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-2xl space-y-4 animate-card-enter">
+        <div class="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
+          <h3 class="text-sm font-bold text-[var(--theme-text-title)]">配置添加新仪表模块</h3>
+          <button @click="showAddWidgetModal = false" class="text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] text-sm">✕</button>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="font-semibold text-[var(--theme-text-title)]">模块名称</label>
+            <input v-model="newWidgetTitle" type="text" placeholder="如：核心交换机光衰监控" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none" />
+          </div>
+          <div>
+            <label class="font-semibold text-[var(--theme-text-title)]">功能描述</label>
+            <input v-model="newWidgetDesc" type="text" placeholder="如：轮询 10G 上联光模块收发光功率" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--theme-border)]">
+          <button @click="showAddWidgetModal = false" class="btn-reject text-xs py-1.5 px-3">取消</button>
+          <button @click="handleAddWidget" class="btn-approve text-xs py-1.5 px-4">确认装载</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted } from "vue";
+import { useDeviceStore } from "../stores/deviceStore";
+import { useWorkflowStore } from "../stores/workflowStore";
+import { useAuditStore } from "../stores/auditStore";
+import { useRuleStore } from "../stores/ruleStore";
+
+const deviceStore = useDeviceStore();
+const workflowStore = useWorkflowStore();
+const auditStore = useAuditStore();
+const ruleStore = useRuleStore();
+
+onMounted(() => {
+  deviceStore.fetchDevices();
+  workflowStore.fetchRuns();
+  auditStore.fetchLogs();
+  ruleStore.fetchRules();
+});
+
+const onlineDeviceCount = computed(() => {
+  return deviceStore.devices.filter((d) => d.status === "online").length;
+});
+
+const connectionRate = computed(() => {
+  if (deviceStore.devices.length === 0) return 100;
+  return Math.round((onlineDeviceCount.value / deviceStore.devices.length) * 100);
+});
+
+const allowedCount = computed(() => {
+  return auditStore.logs.filter((l) => l.verdict === "ALLOW").length;
+});
+
+const blockedCount = computed(() => {
+  return auditStore.logs.filter((l) => l.verdict === "BLOCK").length;
+});
+
+const throughputBars = ref([42, 68, 55, 89, 72, 94, 63, 85, 102, 78, 91, 115]);
+
+const customWidgets = ref([
+  { id: "w-bgp-flap", title: "BGP 邻居震荡抑制监测", desc: "实时捕获 AS 65001 拓扑变化" },
+  { id: "w-cpu-cluster", title: "Linux 集群沙箱负载矩阵", desc: "Docker UDS 沙箱微容器资源开销" },
+  { id: "w-diff-ratio", title: "配置漂移核查偏差比率", desc: "Baseline 快照基线哈希一致性" },
+]);
+
+const showAddWidgetModal = ref(false);
+const newWidgetTitle = ref("");
+const newWidgetDesc = ref("");
+
+function handleAddWidget() {
+  if (!newWidgetTitle.value.trim()) return;
+  customWidgets.value.push({
+    id: `w-${Date.now()}`,
+    title: newWidgetTitle.value.trim(),
+    desc: newWidgetDesc.value.trim() || "自定义模块指标展示",
+  });
+  newWidgetTitle.value = "";
+  newWidgetDesc.value = "";
+  showAddWidgetModal.value = false;
+}
+</script>

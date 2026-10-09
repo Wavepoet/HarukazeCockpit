@@ -96,11 +96,15 @@ CREATE INDEX IF NOT EXISTS ix_command_audit_logs_device_id ON command_audit_logs
 CREATE INDEX IF NOT EXISTS ix_command_audit_logs_operator ON command_audit_logs (operator);
 CREATE INDEX IF NOT EXISTS ix_command_audit_logs_matched_rule_id ON command_audit_logs (matched_rule_id);
 
--- 6. 权限赋予 (确保业务用户 hzrukaze 具备所有新建表与序列的全量操作权限)
+-- 6. 权限赋予 (确保业务用户 hzrukaze 具备所有新建表与序列的全量操作权限及所有权)
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO hzrukaze;
 GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO hzrukaze;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL PRIVILEGES ON TABLES TO hzrukaze;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL PRIVILEGES ON SEQUENCES TO hzrukaze;
+ALTER TABLE IF EXISTS device_assets OWNER TO hzrukaze;
+ALTER TABLE IF EXISTS security_rules OWNER TO hzrukaze;
+ALTER TABLE IF EXISTS command_audit_logs OWNER TO hzrukaze;
+ALTER TABLE IF EXISTS alembic_version OWNER TO hzrukaze;
 
 -- 7. 预置初始基线安全规则 (Linux 与网络设备核心防线)
 INSERT INTO security_rules (rule_id, layer, name, target_category, target_platforms, env_scope, pattern_type, pattern, action, risk_level, enabled, reason)

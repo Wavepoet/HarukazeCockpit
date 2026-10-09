@@ -1,0 +1,283 @@
+/* ==========================================================================
+   hzrukazeCockpit Design System Tokens
+   Dual-Skin Token Dictionary: Warm Dashboard (Default) & Notion Minimalist
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 默认皮肤: Warm Dashboard (WebUI_demo/2 暖色赤陶 + 奶油白 + 珊瑚/青绿/金黄)
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme="warm"] {
+  /* 舞台与大底色 */
+  --theme-bg-stage: #d4a088;
+  --theme-bg-stage-gradient: linear-gradient(135deg, #d4a088 0%, #ca9078 100%);
+  --theme-bg-card: #faf8f5;
+  --theme-bg-card-secondary: #ffffff;
+  --theme-bg-sidebar: rgba(255, 255, 255, 0.88);
+  --theme-bg-sidebar-collapsed: rgba(255, 255, 255, 0.94);
+  --theme-bg-terminal: #1c1917;
+  --theme-bg-terminal-header: #292524;
+  --theme-border-terminal: #44403c;
+
+  /* 文字排印 */
+  --theme-text-title: #2d3748;
+  --theme-text-body: #4a5568;
+  --theme-text-muted: #718096;
+  --theme-text-code: #e2e8f0;
+
+  /* 语义色彩 */
+  --theme-primary: #4a9d9a;       /* 青绿：核心成功、在线、放行 */
+  --theme-primary-hover: #3d8885;
+  --theme-primary-bg: #e6f4f3;
+  --theme-primary-border: #99d2d0;
+
+  --theme-accent: #e8b86d;        /* 金黄：调度中、协同、网络Agent */
+  --theme-accent-hover: #d9a557;
+  --theme-accent-bg: #fcf4e8;
+  --theme-accent-border: #f5d49a;
+
+  --theme-danger: #c17767;        /* 珊瑚红：Logo、门禁阻断、高危 */
+  --theme-danger-hover: #b06555;
+  --theme-danger-bg: #faeae7;
+  --theme-danger-border: #e6a99c;
+
+  --theme-success: #4a9d9a;
+
+  /* 边框与阴影 */
+  --theme-border: rgba(0, 0, 0, 0.07);
+  --theme-border-subtle: rgba(0, 0, 0, 0.04);
+  --theme-border-active: #4a9d9a;
+  --theme-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  --theme-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.04);
+  --theme-shadow-lg: 0 20px 30px -10px rgba(0, 0, 0, 0.12);
+
+  /* 形状与圆角 */
+  --theme-radius: 20px;
+  --theme-radius-sm: 12px;
+  --theme-radius-badge: 9999px;
+
+  /* 品牌标记颜色 */
+  --theme-logo-color: #c17767;
+}
+
+/* --------------------------------------------------------------------------
+   2. 备选皮肤: Notion Minimalist (WebUI_demo/1 极简灰白 + 品牌赤红)
+   -------------------------------------------------------------------------- */
+[data-theme="notion"] {
+  /* 舞台与大底色 */
+  --theme-bg-stage: #f7f6f3;
+  --theme-bg-stage-gradient: #f7f6f3;
+  --theme-bg-card: #ffffff;
+  --theme-bg-card-secondary: #fdfdfd;
+  --theme-bg-sidebar: rgba(255, 255, 255, 0.96);
+  --theme-bg-sidebar-collapsed: rgba(255, 255, 255, 0.98);
+  --theme-bg-terminal: #18181b;
+  --theme-bg-terminal-header: #27272a;
+  --theme-border-terminal: #3f3f46;
+
+  /* 文字排印 */
+  --theme-text-title: #37352f;
+  --theme-text-body: #4a4843;
+  --theme-text-muted: #9ca3af;
+  --theme-text-code: #f3f4f6;
+
+  /* 语义色彩 (Notion Signature Red) */
+  --theme-primary: #eb5757;       /* Notion 标志赤红 */
+  --theme-primary-hover: #d94848;
+  --theme-primary-bg: #fdebec;
+  --theme-primary-border: #fca5a5;
+
+  --theme-accent: #dfab01;        /* 琥珀黄 */
+  --theme-accent-hover: #c99a00;
+  --theme-accent-bg: #fbf3db;
+  --theme-accent-border: #f8e3a1;
+
+  --theme-danger: #eb5757;        /* 赤红告警 */
+  --theme-danger-hover: #c73838;
+  --theme-danger-bg: #fdebec;
+  --theme-danger-border: #fca5a5;
+
+  --theme-success: #0f7b6c;       /* 墨绿 */
+
+  /* 边框与阴影 (微妙克制边框与柔和浮动阴影) */
+  --theme-border: #e5e7eb;
+  --theme-border-subtle: #f0f0ef;
+  --theme-border-active: #eb5757;
+  --theme-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+  --theme-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.04);
+  --theme-shadow-lg: 0 20px 30px -10px rgba(0, 0, 0, 0.08);
+
+  /* 形状与圆角 */
+  --theme-radius: 20px;
+  --theme-radius-sm: 12px;
+  --theme-radius-badge: 9999px;
+
+  /* 品牌标记颜色 */
+  --theme-logo-color: #eb5757;
+}
+
+/* --------------------------------------------------------------------------
+   3. 暗色皮肤 1: Warm Dark (暖色暗色 - 浓醇暖调深褐舞台 + 暖赤陶浮动卡片 + 青绿/金黄点缀)
+   -------------------------------------------------------------------------- */
+[data-theme="warm-dark"] {
+  /* 舞台与大底色 */
+  --theme-bg-stage: #1e1917;
+  --theme-bg-stage-gradient: linear-gradient(135deg, #241d1a 0%, #191412 100%);
+  --theme-bg-card: #2a221f;
+  --theme-bg-card-secondary: #332a26;
+  --theme-bg-sidebar: rgba(34, 27, 24, 0.92);
+  --theme-bg-sidebar-collapsed: rgba(34, 27, 24, 0.96);
+  --theme-bg-terminal: #141110;
+  --theme-bg-terminal-header: #1c1816;
+  --theme-border-terminal: #382f2a;
+
+  /* 文字排印 */
+  --theme-text-title: #f5eee9;
+  --theme-text-body: #d7ccc4;
+  --theme-text-muted: #9c8f85;
+  --theme-text-code: #f5eee9;
+
+  /* 语义色彩 */
+  --theme-primary: #56aba8;       /* 柔亮青绿 */
+  --theme-primary-hover: #6ec2bf;
+  --theme-primary-bg: rgba(86, 171, 168, 0.16);
+  --theme-primary-border: rgba(86, 171, 168, 0.35);
+
+  --theme-accent: #f2c57c;        /* 柔暖金黄 */
+  --theme-accent-hover: #ffd699;
+  --theme-accent-bg: rgba(242, 197, 124, 0.16);
+  --theme-accent-border: rgba(242, 197, 124, 0.35);
+
+  --theme-danger: #d98573;        /* 柔暖珊瑚红 */
+  --theme-danger-hover: #e89987;
+  --theme-danger-bg: rgba(217, 133, 115, 0.16);
+  --theme-danger-border: rgba(217, 133, 115, 0.35);
+
+  --theme-success: #56aba8;
+
+  /* 边框与阴影 */
+  --theme-border: rgba(255, 255, 255, 0.08);
+  --theme-border-subtle: rgba(255, 255, 255, 0.04);
+  --theme-border-active: #56aba8;
+  --theme-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45), 0 8px 10px -6px rgba(0, 0, 0, 0.35);
+  --theme-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+  --theme-shadow-lg: 0 20px 30px -10px rgba(0, 0, 0, 0.55);
+
+  /* 形状与圆角 */
+  --theme-radius: 20px;
+  --theme-radius-sm: 12px;
+  --theme-radius-badge: 9999px;
+
+  /* 品牌标记颜色 */
+  --theme-logo-color: #d98573;
+}
+
+/* --------------------------------------------------------------------------
+   4. 暗色皮肤 2: Notion Dark (Notion 暗色 - 纯粹暗曜黑舞台 + 深灰卡片 + 标志赤红)
+   -------------------------------------------------------------------------- */
+[data-theme="notion-dark"] {
+  /* 舞台与大底色 */
+  --theme-bg-stage: #191919;
+  --theme-bg-stage-gradient: #191919;
+  --theme-bg-card: #202020;
+  --theme-bg-card-secondary: #272727;
+  --theme-bg-sidebar: rgba(30, 30, 30, 0.94);
+  --theme-bg-sidebar-collapsed: rgba(30, 30, 30, 0.98);
+  --theme-bg-terminal: #121212;
+  --theme-bg-terminal-header: #1a1a1a;
+  --theme-border-terminal: #2e2e2e;
+
+  /* 文字排印 */
+  --theme-text-title: #ececec;
+  --theme-text-body: #d4d4d4;
+  --theme-text-muted: #8a8a8a;
+  --theme-text-code: #f4f4f5;
+
+  /* 语义色彩 */
+  --theme-primary: #eb5757;       /* Notion 标志赤红 */
+  --theme-primary-hover: #f87171;
+  --theme-primary-bg: rgba(235, 87, 87, 0.16);
+  --theme-primary-border: rgba(235, 87, 87, 0.35);
+
+  --theme-accent: #eab308;        /* 琥珀黄 */
+  --theme-accent-hover: #facc15;
+  --theme-accent-bg: rgba(234, 179, 8, 0.16);
+  --theme-accent-border: rgba(234, 179, 8, 0.35);
+
+  --theme-danger: #eb5757;        /* 赤红告警 */
+  --theme-danger-hover: #f87171;
+  --theme-danger-bg: rgba(235, 87, 87, 0.16);
+  --theme-danger-border: rgba(235, 87, 87, 0.35);
+
+  --theme-success: #10b981;
+
+  /* 边框与阴影 */
+  --theme-border: rgba(255, 255, 255, 0.08);
+  --theme-border-subtle: rgba(255, 255, 255, 0.04);
+  --theme-border-active: #eb5757;
+  --theme-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+  --theme-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
+  --theme-shadow-lg: 0 20px 30px -10px rgba(0, 0, 0, 0.65);
+
+  /* 形状与圆角 */
+  --theme-radius: 20px;
+  --theme-radius-sm: 12px;
+  --theme-radius-badge: 9999px;
+
+  /* 品牌标记颜色 */
+  --theme-logo-color: #eb5757;
+}
+
+/* --------------------------------------------------------------------------
+   5. 全局核心动效与微交互 Keyframes
+   -------------------------------------------------------------------------- */
+@keyframes decisionPop {
+  0% { transform: scale(0.96); opacity: 0; }
+  60% { transform: scale(1.02); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes cardEnter {
+  0% { transform: translateY(12px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes msgEnter {
+  0% { transform: translateY(8px) scale(0.98); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes badgePopOut {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(1.08); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.animate-decision-pop {
+  animation: decisionPop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+}
+
+.animate-card-enter {
+  animation: cardEnter 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-msg-enter {
+  animation: msgEnter 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.badge-pop-out {
+  animation: badgePopOut 260ms ease-in forwards;
+}
+
+.pulse-glow {
+  animation: pulseGlow 2s infinite ease-in-out;
+}
