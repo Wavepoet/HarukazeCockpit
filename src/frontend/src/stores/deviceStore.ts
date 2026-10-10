@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { api } from "../api/client";
-import type { DeviceItem } from "../services/mockData";
+import type { DeviceItem } from "../types/models";
 
 export const useDeviceStore = defineStore("device", () => {
   const devices = ref<DeviceItem[]>([]);

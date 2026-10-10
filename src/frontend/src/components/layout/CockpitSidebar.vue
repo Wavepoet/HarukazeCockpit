@@ -118,30 +118,28 @@
       <!-- 引擎状态监控指示器 -->
       <div v-if="!isCollapsed" class="flex flex-col gap-1 text-[10px] text-[var(--theme-text-muted)] font-mono">
         <div class="flex items-center justify-between">
-          <span>双 Agent 协同状态:</span>
-          <span class="text-[var(--theme-primary)] font-bold">ONLINE</span>
+          <span>{{ settingsStore.agentMode === 'single' ? '全栈 Agent 状态:' : '双 Agent 协同状态:' }}</span>
+          <span class="text-[var(--theme-primary)] font-bold">
+            {{ settingsStore.agentMode === 'single' ? 'ONLINE 单核全栈' : 'ONLINE 双核协同' }}
+          </span>
         </div>
         <div
-          @click="handleQuickToggleMode"
-          class="flex items-center justify-between p-2 -mx-1 rounded-xl border cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.98] select-none shadow-sm"
-          :class="modeStore.isMockMode ? 'bg-[var(--theme-accent-bg)]/40 border-[var(--theme-accent-border)]' : 'bg-[var(--theme-primary-bg)]/30 border-[var(--theme-primary-border)]'"
-          :title="modeStore.isMockMode ? '当前为 Mock 离线仿真，点击立即直连 LIVE 生产后端' : '当前为 LIVE 生产直连，点击切换至 Mock 仿真'"
+          class="flex items-center justify-between p-2 -mx-1 rounded-xl border select-none shadow-sm transition-all"
+          :class="modeStore.backendOnline ? 'bg-[var(--theme-primary-bg)]/30 border-[var(--theme-primary-border)]' : 'bg-[var(--theme-danger-bg)]/30 border-[var(--theme-danger-border)]'"
         >
           <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full" :class="modeStore.isMockMode ? 'bg-[var(--theme-accent)]' : 'bg-[var(--theme-primary)] animate-pulse'"></span>
-            <span class="font-bold text-[11px]" :class="modeStore.isMockMode ? 'text-[var(--theme-accent)]' : 'text-[var(--theme-primary)]'">
-              {{ modeStore.isMockMode ? 'MOCK 离线' : 'LIVE 生产' }}
+            <span class="w-2 h-2 rounded-full" :class="modeStore.backendOnline ? 'bg-[var(--theme-primary)] animate-pulse' : 'bg-[var(--theme-danger)]'"></span>
+            <span class="font-bold text-[11px]" :class="modeStore.backendOnline ? 'text-[var(--theme-primary)]' : 'text-[var(--theme-danger)]'">
+              {{ modeStore.backendOnline ? 'LIVE 生产' : '网关离线' }}
             </span>
           </div>
-          <span class="text-[9px] px-1.5 py-0.5 rounded font-bold transition-colors" :class="modeStore.isMockMode ? 'bg-[var(--theme-accent)] text-white' : 'bg-[var(--theme-primary)] text-white'">
-            点击切换
+          <span class="text-[9px] px-1.5 py-0.5 rounded font-mono font-bold" :class="modeStore.backendOnline ? 'bg-[var(--theme-primary)] text-white' : 'bg-[var(--theme-danger)] text-white'">
+            {{ modeStore.backendOnline ? ':8000' : 'OFFLINE' }}
           </span>
         </div>
         <div class="flex items-center justify-between">
           <span>Temporal 引擎:</span>
-          <span :class="modeStore.isMockMode ? 'text-[var(--theme-accent)]' : 'text-[var(--theme-primary)]'">
-            {{ modeStore.isMockMode ? 'VIRTUAL' : ':7233' }}
-          </span>
+          <span class="text-[var(--theme-primary)]">:7233</span>
         </div>
       </div>
 
@@ -166,14 +164,12 @@ import { ref, computed, onMounted, nextTick, watch, h } from "vue";
 import { useThemeStore } from "../../stores/themeStore";
 import { useModeStore } from "../../stores/modeStore";
 import { useWorkflowStore } from "../../stores/workflowStore";
+import { useSettingsStore } from "../../stores/settingsStore";
 
 const themeStore = useThemeStore();
 const modeStore = useModeStore();
 const workflowStore = useWorkflowStore();
-
-async function handleQuickToggleMode() {
-  await modeStore.toggleMode();
-}
+const settingsStore = useSettingsStore();
 
 const themeLabel = computed(() => {
   switch (themeStore.currentTheme) {

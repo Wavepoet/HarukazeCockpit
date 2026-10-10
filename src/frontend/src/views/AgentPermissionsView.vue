@@ -70,7 +70,12 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--theme-border-subtle)]">
-              <tr v-for="item in permissionMatrix" :key="item.deviceId" class="hover:bg-[var(--theme-border-subtle)]/40 transition-colors">
+              <tr v-if="permissionMatrix.length === 0">
+                <td colspan="5" class="py-8 text-center text-xs text-[var(--theme-text-muted)]">
+                  暂无已连接设备资产，请在「设备链接配置」中添加或接入资产。
+                </td>
+              </tr>
+              <tr v-else v-for="item in permissionMatrix" :key="item.deviceId" class="hover:bg-[var(--theme-border-subtle)]/40 transition-colors">
                 <td class="py-3.5 px-3">
                   <div class="font-bold text-[var(--theme-text-title)]">{{ item.deviceName }}</div>
                   <div class="text-[10px] text-[var(--theme-text-muted)] font-mono">{{ item.ip }}</div>
@@ -109,10 +114,8 @@
 <script setup lang="ts">
 import { ref, watch, onMounted } from "vue";
 import { useDeviceStore } from "../stores/deviceStore";
-import { useModeStore } from "../stores/modeStore";
 
 const deviceStore = useDeviceStore();
-const modeStore = useModeStore();
 
 interface MatrixItem {
   deviceId: string;
@@ -127,28 +130,7 @@ const permissionMatrix = ref<MatrixItem[]>([]);
 
 function syncMatrix() {
   if (deviceStore.devices.length === 0) {
-    if (modeStore.isMockMode) {
-      permissionMatrix.value = [
-        {
-          deviceId: "dev-01",
-          deviceName: "SW-CORE-01",
-          platform: "cisco_ios",
-          ip: "10.10.1.1:22",
-          netAgentPerm: "FULL_CONFIG",
-          srvAgentPerm: "FORBIDDEN",
-        },
-        {
-          deviceId: "dev-02",
-          deviceName: "SRV-APP-PROD-01",
-          platform: "linux",
-          ip: "192.168.1.10:22",
-          netAgentPerm: "FORBIDDEN",
-          srvAgentPerm: "FULL_SUDO",
-        },
-      ];
-    } else {
-      permissionMatrix.value = [];
-    }
+    permissionMatrix.value = [];
     return;
   }
 
@@ -173,5 +155,4 @@ onMounted(async () => {
 });
 
 watch(() => deviceStore.devices, syncMatrix, { deep: true });
-watch(() => modeStore.isMockMode, syncMatrix);
 </script>

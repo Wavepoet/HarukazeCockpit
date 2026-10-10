@@ -87,7 +87,7 @@
                     :class="dev.status === 'online' ? 'bg-[var(--theme-primary-bg)] text-[var(--theme-primary)]' : 'bg-[var(--theme-danger-bg)] text-[var(--theme-danger)]'"
                   >
                     <span class="w-1.5 h-1.5 rounded-full" :class="dev.status === 'online' ? 'bg-[var(--theme-primary)]' : 'bg-[var(--theme-danger)]'"></span>
-                    {{ dev.status === 'online' ? '正常连接 (18ms)' : '离线/异常' }}
+                    {{ dev.status === 'online' ? (testedLatencies[dev.id] ? `正常连接 (${testedLatencies[dev.id]}ms)` : '正常在线 (就绪)') : '离线/异常' }}
                   </span>
                 </td>
                 <td class="py-3.5 px-3 text-right">
@@ -197,12 +197,10 @@
 import { ref, inject, onMounted } from "vue";
 import { useDeviceStore } from "../stores/deviceStore";
 import { useTerminalStore } from "../stores/terminalStore";
-import { useModeStore } from "../stores/modeStore";
-import type { DeviceItem } from "../services/mockData";
+import type { DeviceItem } from "../types/models";
 
 const deviceStore = useDeviceStore();
 const terminalStore = useTerminalStore();
-const modeStore = useModeStore();
 const navigateToView = inject<((view: string) => void)>("navigateToView");
 
 const toastMsg = ref("");
@@ -229,6 +227,7 @@ const showCreateModal = ref(false);
 const isTestingAll = ref(false);
 const isSubmitting = ref(false);
 const testingDeviceId = ref<string | null>(null);
+const testedLatencies = ref<Record<string, number>>({});
 
 const newDevice = ref({
   name: "",
@@ -245,6 +244,7 @@ async function testSingleConnection(dev: DeviceItem) {
   try {
     const res = await deviceStore.testConnection(dev.id);
     if (res.success) {
+      testedLatencies.value[dev.id] = res.latency_ms;
       showToast(`[握手成功] ${dev.name} (${dev.host}:${dev.port}) 响应正常，延迟 ${res.latency_ms}ms。`);
       dev.status = "online";
     } else {
@@ -268,6 +268,7 @@ async function testAllConnections() {
       try {
         const res = await deviceStore.testConnection(dev.id);
         if (res.success) {
+          testedLatencies.value[dev.id] = res.latency_ms;
           passed++;
           dev.status = "online";
         } else {
@@ -287,46 +288,37 @@ async function handleCreateDevice() {
   if (!newDevice.value.name.trim()) return;
   isSubmitting.value = true;
   try {
-    if (!modeStore.isMockMode) {
-      const res = await fetch("/api/v1/devices", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: newDevice.value.name.trim(),
-          ip_address: newDevice.value.ip,
-          port: newDevice.value.port,
-          category: newDevice.value.type,
-          platform: newDevice.value.platform,
-          auth_type: "password",
-          credential_ref: `secret/devices/${newDevice.value.name.trim()}`,
-          description: "用户通过驾驶舱登记的受管资产",
-          extra_metadata: { env: "prod" },
-        }),
-      });
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson.detail || `HTTP ${res.status}`);
-      }
-      await deviceStore.fetchDevices();
-      showToast(`设备 ${newDevice.value.name} 已成功持久化至 PostgreSQL！`);
-    } else {
-      deviceStore.devices.push({
-        id: `dev-${Date.now()}`,
+    const res = await fetch("/api/v1/devices", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
         name: newDevice.value.name.trim(),
-        device_type: newDevice.value.platform,
-        host: newDevice.value.ip,
+        ip_address: newDevice.value.ip,
         port: newDevice.value.port,
-        status: "online",
-        cpu_percent: 14,
-        memory_percent: 28,
-        bgp_state: "Established (2 peers)",
-        last_snapshot_at: new Date().toISOString(),
-        snapshot_hash: "sha256:e3b0c44...",
-        description: "用户手动登记的受管资产",
-      });
-      showToast(`设备 ${newDevice.value.name} 已添加至本地模拟器`);
+        category: newDevice.value.type,
+        platform: newDevice.value.platform,
+        auth_type: "password",
+        credential_ref: `secret/devices/${newDevice.value.name.trim()}`,
+        description: "用户通过驾驶舱登记的受管资产",
+        extra_metadata: { env: "prod" },
+      }),
+    });
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => ({}));
+      throw new Error(errJson.detail || `HTTP ${res.status}`);
     }
+    await deviceStore.fetchDevices();
+    showToast(`设备 ${newDevice.value.name} 已成功持久化至 PostgreSQL！`);
     showCreateModal.value = false;
+    newDevice.value = {
+      name: "",
+      type: "network",
+      platform: "cisco_ios",
+      ip: "192.168.10.10",
+      port: 22,
+      username: "admin",
+      password: "",
+    };
   } catch (err: any) {
     showToast(`添加设备失败: ${err.message || err}`);
   } finally {

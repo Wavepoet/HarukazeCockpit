@@ -31,18 +31,26 @@
     <div class="mt-6 flex-1 min-h-0 overflow-y-auto pr-1">
       <!-- 1. 流程界面 (Temporal Saga 工作流执行流水) -->
       <div v-if="activeSubTab === 'workflow'" :key="activeSubTab" class="space-y-6">
-        <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-6">
+        <div v-if="!activeRun" class="p-12 text-center rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-muted)] text-xs space-y-2">
+          <div class="w-10 h-10 rounded-full bg-[var(--theme-border-subtle)] mx-auto flex items-center justify-center text-[var(--theme-text-title)] font-bold mb-2">
+            ✓
+          </div>
+          <div class="font-bold text-sm text-[var(--theme-text-title)]">当前无正在执行的工单任务</div>
+          <p class="text-[11px] max-w-md mx-auto">生产系统运行平稳。当在交互舱或 API 触发网络/主机变更工作流时，此处将实时展示 Temporal Saga 分布式事务执行流水线。</p>
+        </div>
+
+        <div v-else class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-6">
           <div class="flex items-center justify-between">
             <div>
               <span class="text-xs font-mono px-2.5 py-1 rounded bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]">
-                Trace: {{ activeRun?.trace_id || (modeStore.isMockMode ? 'tr-8821-bgp' : 'wf-cisco-bgp-8821') }}
+                Trace: {{ activeRun.trace_id }}
               </span>
               <h2 class="text-base font-bold text-[var(--theme-text-title)] mt-2">
-                {{ activeRun?.name || (modeStore.isMockMode ? 'DeviceChangeWorkflow (Temporal ID: wf-sw-bgp-8821)' : '生产工单: wf-cisco-bgp-8821 (demo-cisco-core-01)') }}
+                {{ activeRun.name }}
               </h2>
             </div>
             <span class="warm-tag warm-tag-teal">
-              ● SSE 同步中 ({{ activeRun?.status || 'SUSPENDED_APPROVAL' }})
+              ● SSE 同步中 ({{ activeRun.status }})
             </span>
           </div>
 
@@ -102,7 +110,7 @@
               分布式 Saga 事务与状态锁定记录
             </div>
             <div class="text-[var(--theme-text-muted)] leading-relaxed">
-              当前任务已于预检阶段锁定配置指纹 <code>{{ (activeRun as any)?.snapshot_diff_ref || (modeStore.isMockMode ? 'sha256:7d4a1b092c4...' : 'sha256:7f8e12a9b391c4d8e0fa') }}</code>。若后续下发产生网络震荡，Temporal 补偿工作流将立即接管并触发级联回退。
+              当前任务已于预检阶段锁定配置指纹 <code>{{ (activeRun as any)?.snapshot_diff_ref || ((activeRun as any)?.trace_id ? 'sha256:' + (activeRun as any).trace_id.substring(0, 16) : '基线配置已锁定') }}</code>。若后续下发产生网络震荡，Temporal 补偿工作流将立即接管并触发级联回退。
             </div>
           </div>
         </div>
@@ -110,7 +118,16 @@
 
       <!-- 2. 警告界面 (实时异常与高危阻断事件聚合) -->
       <div v-else-if="activeSubTab === 'alerts'" class="space-y-4">
+        <div v-if="securityAlerts.length === 0" class="p-12 text-center rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-muted)] text-xs space-y-2">
+          <div class="w-10 h-10 rounded-full bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] mx-auto flex items-center justify-center font-bold mb-2">
+            ✓
+          </div>
+          <div class="font-bold text-sm text-[var(--theme-text-title)]">系统运行平稳，无安全告警</div>
+          <p class="text-[11px] max-w-md mx-auto">当前未检测到生产安全阻断或高危警告事件。所有操作均处于安全基线以内。</p>
+        </div>
+
         <div
+          v-else
           v-for="alert in securityAlerts"
           :key="alert.id"
           class="p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
@@ -161,7 +178,7 @@
                 目标设备: {{ run.target_device }} | 匹配规则: {{ run.pending_approval?.matched_rule || 'CMD-NET-003' }}
               </div>
             </div>
-            <div class="text-xs font-mono text-[var(--theme-text-muted)]">挂起耗时: 12m 45s</div>
+            <div class="text-xs font-mono text-[var(--theme-text-muted)]">挂起时间: {{ run.pending_approval?.requested_at || '刚刚' }}</div>
           </div>
 
           <!-- 待执行命令草案 (支持操作员人工查看与参数修改) -->
@@ -206,11 +223,10 @@
 import { ref, computed, onMounted, watch } from "vue";
 import { useWorkflowStore } from "../stores/workflowStore";
 import { useAuditStore } from "../stores/auditStore";
-import { useModeStore } from "../stores/modeStore";
+import type { WorkflowRunItem } from "../types/models";
 
 const workflowStore = useWorkflowStore();
 const auditStore = useAuditStore();
-const modeStore = useModeStore();
 const activeSubTab = ref("workflow");
 
 onMounted(() => {
@@ -218,38 +234,14 @@ onMounted(() => {
   auditStore.fetchLogs();
 });
 
-const defaultMockAlerts = [
-  {
-    id: "alt-01",
-    level: "P0",
-    ruleName: "核心路由清空阻断规则 [CMD-NET-003]",
-    target: "SW-CORE-01 (10.10.1.1)",
-    matchedCommand: "no router bgp 65001",
-    detail: "尝试直接下发清空整机 BGP 进程指令，被安全引擎前置阻断拦截，未触及设备。",
-    timestamp: "10:14:22",
-  },
-  {
-    id: "alt-02",
-    level: "P1",
-    ruleName: "Linux 敏感目录强行写入阻断",
-    target: "SRV-APP-PROD-01 (192.168.1.10)",
-    matchedCommand: "chmod -R 777 /etc/pam.d/",
-    detail: "检测到可能导致鉴权失效的全局权限变更尝试，已被拦截记录在案。",
-    timestamp: "09:32:05",
-  },
-];
-
 const securityAlerts = computed(() => {
-  if (modeStore.isMockMode) {
-    return defaultMockAlerts;
-  }
   const blocked = auditStore.logs.filter((l) => l.verdict === "BLOCK" || l.verdict === "REQUIRE_APPROVAL");
   if (blocked.length === 0) return [];
   return blocked.map((l) => ({
     id: `alt-${l.id}`,
     level: l.verdict === "BLOCK" ? "P0" : "P1",
     ruleName: (l as any).matched_rule || (l.verdict === "BLOCK" ? "高危指令阻断规则" : "高危变更审批防线"),
-    target: l.device_name || "demo-cisco-core-01",
+    target: l.device_name || "Device",
     matchedCommand: l.command,
     detail: `由操作员 ${l.operator} 下发的高危操作，经安全防线实时判定为 ${l.verdict}。`,
     timestamp: l.timestamp,
@@ -264,16 +256,8 @@ const subTabs = computed(() => [
 
 const activeRun = computed(() => workflowStore.activeRun);
 
-const defaultSteps = [
-  { id: "s1", name: "状态快照采集", status: "completed", duration: "0.8s", detail: "Done" },
-  { id: "s2", name: "规则安全预检", status: "completed", duration: "0.3s", detail: "Pass" },
-  { id: "s3", name: "人工审批挂起", status: "running", duration: "Waiting", detail: "Gate" },
-  { id: "s4", name: "设备指令下发", status: "pending", duration: "", detail: "" },
-  { id: "s5", name: "Saga 验收核验", status: "pending", duration: "", detail: "" },
-];
-
 const activeRunSteps = computed(() => {
-  return activeRun.value?.steps || defaultSteps;
+  return activeRun.value?.steps || [];
 });
 
 const pendingRuns = computed(() => {
@@ -282,14 +266,12 @@ const pendingRuns = computed(() => {
   );
 });
 
-const editableCommands = ref<Record<string, string>>({
-  "run-001": "router bgp 65001\n neighbor 10.10.1.2 route-map PREF_PRIMARY in\nroute-map PREF_PRIMARY permit 10\n set local-preference 200",
-});
+const editableCommands = ref<Record<string, string>>({});
 
 watch(
   pendingRuns,
-  (runs) => {
-    runs.forEach((r) => {
+  (runs: WorkflowRunItem[]) => {
+    runs.forEach((r: WorkflowRunItem) => {
       if (!editableCommands.value[r.id] && r.pending_approval?.command) {
         editableCommands.value[r.id] = r.pending_approval.command;
       }

@@ -6,7 +6,7 @@ Provides a production-grade Web Cockpit frontend interface for SRE and network e
 ## Requirements
 
 ### Requirement: Cockpit Shell Layout and Rail Navigation
-The system SHALL provide a persistent responsive desktop shell consisting of a collapsible left sidebar rail and a main workspace stage. The sidebar SHALL include the brand logo, SRE operator profile, a spring-animated navigation slider pill (`nav-slider-pill`) tracking the active view across 7 primary workspaces defined in `web前端页面.dio` (Dashboard, Agent Cockpit, Agent Monitor, Connection Config, Agent Permissions, Logs & Reports, Settings), an inline pending approval badge counter, and engine health status indicators. The sidebar and main stage SHALL NOT place theme or runtime mode switchers directly on the sidebar footer or home stage, delegating all configurations to the Settings workspace. The sidebar SHALL automatically collapse to an icon rail on viewports 1024px or narrower while supporting manual toggle override with floating tooltip descriptions.
+The system SHALL provide a persistent responsive desktop shell consisting of a collapsible left sidebar rail and a main workspace stage. The sidebar SHALL include the brand logo, SRE operator profile, a spring-animated navigation slider pill (`nav-slider-pill`) tracking the active view across 7 primary workspaces defined in `web前端页面.dio` (Dashboard, Agent Cockpit, Agent Monitor, Connection Config, Agent Permissions, Logs & Reports, Settings), an inline pending approval badge counter, and engine health status indicators. The sidebar SHALL dynamically display the agent runtime state reflecting the configured `agentMode` from `settingsStore` (`ONLINE 单核全栈` in Single Agent mode, `ONLINE 双核协同` in Dual Agent mode). The sidebar and main stage SHALL NOT place theme or runtime mode switchers directly on the sidebar footer or home stage, delegating all configurations to the Settings workspace. The sidebar SHALL automatically collapse to an icon rail on viewports 1024px or narrower while supporting manual toggle override with floating tooltip descriptions.
 
 #### Scenario: Navigating between workspaces
 - **WHEN** user clicks on any of the 7 navigation tab buttons in the sidebar
@@ -15,6 +15,10 @@ The system SHALL provide a persistent responsive desktop shell consisting of a c
 #### Scenario: Responsive viewport collapse
 - **WHEN** the browser viewport width decreases to 1024px or below without explicit manual toggle
 - **THEN** the sidebar collapses into a 76px compact rail, hiding text labels and displaying floating tooltips on hover
+
+#### Scenario: Displaying dynamic agent status in sidebar
+- **WHEN** user views the sidebar under Single Agent mode or Dual Agent mode
+- **THEN** the sidebar displays the corresponding status label matching `settingsStore.agentMode` without hardcoding "双 Agent"
 
 ### Requirement: Dual Skin System with Shared Layout
 The system SHALL support dynamic zero-reload skin switching between Warm Dashboard (`warm`, default) and Notion Minimalist (`notion`) via CSS variable tokens injected on the root element, configurable exclusively within the Settings workspace. Both skins SHALL strictly share the identical structural layout, large card radius (`--radius-2xl`), floating input dock, and frosted sidebar styling from `WebUI_demo/2`, changing only background palettes, card surfaces, borders, font alignments, and semantic accent colors without altering spatial geometry.
@@ -28,7 +32,15 @@ The system SHALL support dynamic zero-reload skin switching between Warm Dashboa
 - **THEN** the system reads the persisted preference from local storage and restores the chosen skin immediately during initialization
 
 ### Requirement: Agent Collaborative Cockpit and Gate Morphing
-The system SHALL provide an Agent Collaboration workspace featuring a natural language intent input dock, dynamic dual-agent message feeds (distinguishing Network Agent and Host Agent), code preview blocks with SHA-256 digests, typing indicator waves, and inline production security gate cards. When a gate card is presented, the system SHALL support one-click Approve or Reject actions, dynamically morphing the card into a confirmed success or blocked alert state and synchronizing the pending count in the sidebar.
+The system SHALL provide an AI SRE Cockpit workspace featuring a natural language intent input dock, dynamic agent message feeds supporting both Single Agent mode (unified full-stack SRE persona) and Dual Agent mode (distinguishing Network Agent and Host Agent), code preview blocks with SHA-256 digests, typing indicator waves, and inline production security gate cards. The cockpit client SHALL stream tokens in real time from the backend `POST /api/v1/agent/chat` SSE endpoint. When a gate card is presented, the system SHALL support one-click Approve or Reject actions, dynamically morphing the card into a confirmed success or blocked alert state and synchronizing the pending count in the sidebar. When no conversation messages exist, the workspace SHALL render an idle readiness state featuring the official hzrukaze brand geometric logo and quick action intent tags adapted to the active agent mode without synthetic pre-filled conversation history.
+
+#### Scenario: Displaying idle state in Live mode
+- **WHEN** user enters the Agent Cockpit workspace with no prior messages
+- **THEN** the workspace renders the official hzrukaze geometric cube brand logo, displays neutral "AI 运维交互座舱就绪" guidance, and displays quick intent chips matching the active agent mode without hardcoding "双 Agent"
+
+#### Scenario: Streaming live LLM response
+- **WHEN** user dispatches a message in the Cockpit dock
+- **THEN** the client subscribes to the backend `/api/v1/agent/chat` SSE stream and renders tokens progressively with typing wave indicators until completion
 
 #### Scenario: Approving high-risk change gate
 - **WHEN** user clicks "Approve and Release" on an inline security gate card
@@ -90,14 +102,14 @@ The system SHALL provide an audit logs view displaying all recorded device inter
 - **THEN** the audit table filters exclusively for commands arbitrated as `BLOCK`, displaying matched rule details and blocking timestamps
 
 ### Requirement: Dual-Mode Transport Engine (Live and Mock)
-The system SHALL provide a global transport layer supporting both Live mode (connected to FastAPI REST endpoints, SSE streams, and WebSocket gateways) and Mock mode (in-memory mock generator with simulated delays, typing wave streams, and local echo terminal). When toggling from Mock to Live mode, the system SHALL automatically trigger reactive store rehydration across all active Pinia stores (`deviceStore`, `workflowStore`, `ruleStore`, `auditStore`), purge stale mock collections from memory, and query live backend endpoints. In Live mode, the frontend API client SHALL strictly return genuine backend responses without silently substituting mock data fixtures (`MOCK_WORKFLOWS`, `MOCK_AUDIT_LOGS`, `MOCK_DEVICES`) when collections are empty, displaying clear empty states instead. Operators SHALL toggle modes exclusively within the Settings workspace under System Settings or have Mock mode automatically activate when backend health probes fail.
+The system SHALL provide a pure Live transport layer connecting directly to FastAPI REST endpoints, SSE streams, and WebSocket gateways, with zero synthetic mock modes, zero in-memory fallback simulators, and zero artificial delays. The API client SHALL strictly dispatch real network requests and return genuine backend responses without substituting mock fixtures, displaying clear empty states when collections are empty. The application SHALL NOT offer any user-facing Mock mode toggles or in-browser simulated terminal loops.
 
 #### Scenario: Operating in offline Mock mode
-- **WHEN** the application runs with Mock mode enabled via the Settings workspace
-- **THEN** all 7 workspaces operate with realistic mock data, chat replies simulate streaming delays, PTY terminal echoes mock device shells with live defusal on high-risk commands, and approval flows update mock state without requiring backend network services
+- **WHEN** user accesses the application
+- **THEN** the system operates exclusively via live backend connections and does not activate mock mode simulators, mock timers, or loopback echoes
 
 #### Scenario: Operating in Live mode with real backend services
-- **WHEN** user enables Live mode and backend health check succeeds at `/api/v1/health`
+- **WHEN** user connects to backend services and health check succeeds at `/api/v1/health`
 - **THEN** device and rule stores fetch paginated payloads from `/api/v1/devices` and `/api/v1/rules`, extracting `items` into reactive collections without type errors
 
 #### Scenario: Submitting approval decisions in Live mode
@@ -105,19 +117,31 @@ The system SHALL provide a global transport layer supporting both Live mode (con
 - **THEN** the client sends a `POST` request to `/api/v1/approvals/{trace_id}/decision` containing the corresponding decision verdict (`APPROVED` or `REJECTED`) and updates workflow status accordingly
 
 #### Scenario: Reactive store rehydration on mode toggle
-- **WHEN** operator toggles the runtime engine mode in Settings from Mock to Live
-- **THEN** `modeStore` invalidates existing in-memory data, triggers parallel `fetch` operations on `deviceStore`, `workflowStore`, `ruleStore`, and `auditStore`, and notifies operator via toast notification
+- **WHEN** user triggers a store refresh or reconnection probe
+- **THEN** the application invalidates existing in-memory data, triggers parallel `fetch` operations on `deviceStore`, `workflowStore`, `ruleStore`, and `auditStore`, and queries live backend endpoints
 
 #### Scenario: Truthful representation of empty collections in Live mode
 - **WHEN** backend endpoints return an empty collection (`items: []`) in Live mode
 - **THEN** the API client resolves the empty array directly and the views render a truthful empty state without falling back to mock fixtures
 
 ### Requirement: Modular Extensible Dashboard
-The system SHALL provide a modular dashboard workspace (`DashboardView`) presenting system health telemetry, active agent status, device inventory counts, pending security approvals, and real-time command execution throughput. The dashboard SHALL support modular widget placement and provide an extensible slot architecture allowing custom widgets to be declared and rendered.
+The system SHALL provide a modular dashboard workspace (`DashboardView`) presenting system health telemetry, active agent status reflecting the configured `agentMode` (1/1 unified agent in Single Agent mode vs 2/2 dual agents in Dual Agent mode), device inventory counts, pending security approvals, and real-time command execution throughput. The dashboard SHALL support modular widget placement and provide an extensible slot architecture allowing custom widgets to be declared and rendered. In Live mode, command execution throughput and network latency monitors SHALL strictly derive from real audit log records, rendering an idle state ("待命就绪 0 ops/s") when no commands have been dispatched, and custom widgets SHALL only display operator-configured cards without synthetic defaults.
 
 #### Scenario: Viewing default telemetry widgets
 - **WHEN** user navigates to the Dashboard workspace
-- **THEN** the dashboard renders modular cards for Dual-Agent status, connected devices, pending gate approvals, and command execution rate with animated sparklines and stat pills
+- **THEN** the dashboard renders modular cards for active agent status (adapting to single or dual agent mode), connected devices, pending gate approvals, and command execution rate with animated sparklines and stat pills
+
+#### Scenario: Viewing dynamic agent telemetry in Single Agent mode
+- **WHEN** user navigates to the Dashboard workspace with `agentMode` set to `single`
+- **THEN** the dashboard renders the agent status card displaying `1 / 1 (全栈运维智能体 在线)`
+
+#### Scenario: Viewing dynamic agent telemetry in Dual Agent mode
+- **WHEN** user navigates to the Dashboard workspace with `agentMode` set to `dual`
+- **THEN** the dashboard renders the agent status card displaying `2 / 2 (双 Agent 协同 在线)`
+
+#### Scenario: Live mode idle throughput state
+- **WHEN** user views the Dashboard workspace in Live mode with zero command execution audit records
+- **THEN** the throughput and latency monitor renders an idle readiness card ("暂无实时命令吞吐与网络延迟数据") with status "待命就绪 (0 ops/s | 延迟: 0ms)", without hardcoded throughput bars or synthetic latency values
 
 ### Requirement: Agent Monitoring and Human Approval View
 The system SHALL provide an Agent Monitoring workspace (`AgentMonitorView`) incorporating three interconnected sections: Workflow Process View (visualizing Temporal Saga execution timelines), Warning & Alert View (displaying real-time security blocks and threshold alerts), and Manual Modification / Approval Review View (supporting parameter inspection, manual overrides, and approval signals).
@@ -127,11 +151,11 @@ The system SHALL provide an Agent Monitoring workspace (`AgentMonitorView`) inco
 - **THEN** the system displays the proposed command script, diff against baseline configuration, and provides inputs for parameter overrides prior to submitting the approval signal
 
 ### Requirement: Device Connection Configuration and Health Probing
-The system SHALL provide a Connection Configuration workspace (`ConnectionConfigView`) allowing operators to register new device connection profiles (SSH/NETCONF credentials, port, platform type), view connected devices fetched reactively on component mount, and execute instant connection probes against backend endpoints in Live mode or local simulators in Mock mode.
+The system SHALL provide a Connection Configuration workspace (`ConnectionConfigView`) allowing operators to register new device connection profiles (SSH/NETCONF credentials, port, platform type), view connected devices fetched reactively on component mount, and execute instant connection probes directly against backend endpoints.
 
 #### Scenario: Testing device connectivity
 - **WHEN** user clicks "Test Connection" on any registered device card or table row
-- **THEN** the system issues a `POST` request to `/api/v1/devices/{id}/test-connection` in Live mode (or simulates network probe in Mock mode) and displays actual latency, handshake verification status, and authentication verdict
+- **THEN** the system issues a `POST` request to `/api/v1/devices/{id}/test-connection` and displays actual latency, handshake verification status, and authentication verdict
 
 #### Scenario: Creating device asset in Live mode
 - **WHEN** user submits a new device form in Live mode
@@ -156,8 +180,12 @@ The system SHALL provide a unified Logs and Reports Repository workspace (`LogsR
 - **THEN** the Log Repository section populates with real audit log records fetched from `auditStore` displaying actual executed commands, operators, and defense judgment actions (`ALLOW` or `BLOCK`)
 
 ### Requirement: Centralized Settings Management
-The system SHALL provide a comprehensive Settings workspace (`SettingsView`) structured into System Settings (skin selection, Mock/Live mode toggle, language preference), AI Settings (LLM API endpoint, API key, model selection, skill switches, MCP servers), Agent Strategy Settings (collaboration mode, reflection depth, risk approval thresholds), and Other Settings (monitoring probe interval, log retention).
+The system SHALL provide a comprehensive Settings workspace (`SettingsView`) structured into System Settings (skin selection, language preference), AI Settings (LLM API endpoint, API key, model selection, skill switches, MCP servers), Agent Strategy Settings (Agent architecture mode selection between Single Agent and Dual Agent, collaboration mode, reflection depth, risk approval thresholds), and Other Settings (monitoring probe interval, log retention), without any mock runtime toggles.
+
+#### Scenario: Switching Agent Architecture Mode
+- **WHEN** user selects Single Agent mode or Dual Agent mode in the Settings workspace
+- **THEN** `settingsStore.agentMode` updates reactively and persists to `localStorage`, and the sidebar, dashboard, and cockpit dynamically re-render their labels and telemetry cards
 
 #### Scenario: Configuring LLM API and skills in Settings
 - **WHEN** user updates the LLM API endpoint, model name, and toggles custom skills in the AI Settings tab
-- **THEN** the settings store persists the configuration and updates agent invocation payloads without requiring page reload
+- **THEN** the settings store persists the configuration and passes updated values to backend chat requests without requiring page reload

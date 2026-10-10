@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { api, type DryRunResponse } from "../api/client";
-import type { SecurityRuleItem } from "../services/mockData";
+import type { SecurityRuleItem } from "../types/models";
 
 export const useRuleStore = defineStore("rule", () => {
   const rules = ref<SecurityRuleItem[]>([]);

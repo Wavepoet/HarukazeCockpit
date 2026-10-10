@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { api } from "../api/client";
-import type { AuditRecordItem } from "../services/mockData";
+import type { AuditRecordItem } from "../types/models";
 
 export const useAuditStore = defineStore("audit", () => {
   const logs = ref<AuditRecordItem[]>([]);

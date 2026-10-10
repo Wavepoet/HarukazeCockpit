@@ -149,7 +149,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { useAuditStore } from "../stores/auditStore";
-import type { AuditRecordItem } from "../services/mockData";
+import type { AuditRecordItem } from "../types/models";
 
 const auditStore = useAuditStore();
 const selectedLog = ref<AuditRecordItem | null>(null);

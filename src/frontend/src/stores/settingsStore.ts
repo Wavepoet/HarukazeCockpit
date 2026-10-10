@@ -18,7 +18,7 @@ export interface McpServerItem {
 export const useSettingsStore = defineStore("settings", () => {
   // 1. AI 设置
   const llmEndpoint = ref(localStorage.getItem("hz_llm_endpoint") || "https://api.deepseek.com/v1");
-  const llmApiKey = ref(localStorage.getItem("hz_llm_key") || "sk-demo-hzrukaze-ops-2026");
+  const llmApiKey = ref(localStorage.getItem("hz_llm_key") || "");
   const llmModel = ref(localStorage.getItem("hz_llm_model") || "deepseek-reasoner");
 
   const skills = ref<SkillItem[]>([
@@ -48,22 +48,12 @@ export const useSettingsStore = defineStore("settings", () => {
     },
   ]);
 
-  const mcpServers = ref<McpServerItem[]>([
-    {
-      id: "mcp-network-topology",
-      name: "Network Topology MCP Server",
-      endpoint: "http://127.0.0.1:8100/mcp",
-      status: "connected",
-    },
-    {
-      id: "mcp-prometheus-metrics",
-      name: "Prometheus Telemetry MCP Server",
-      endpoint: "http://127.0.0.1:8200/mcp",
-      status: "connected",
-    },
-  ]);
+  const mcpServers = ref<McpServerItem[]>([]);
 
   // 2. Agent 策略设置
+  const agentMode = ref<"single" | "dual">(
+    (localStorage.getItem("hz_agent_mode") as any) || "single"
+  );
   const collaborationMode = ref<"autonomous" | "interactive">(
     (localStorage.getItem("hz_collab_mode") as any) || "autonomous"
   );
@@ -86,7 +76,8 @@ export const useSettingsStore = defineStore("settings", () => {
     localStorage.setItem("hz_llm_model", llmModel.value);
   });
 
-  watch([collaborationMode, reflectionDepth, approvalThreshold], () => {
+  watch([agentMode, collaborationMode, reflectionDepth, approvalThreshold], () => {
+    localStorage.setItem("hz_agent_mode", agentMode.value);
     localStorage.setItem("hz_collab_mode", collaborationMode.value);
     localStorage.setItem("hz_reflection_depth", reflectionDepth.value);
     localStorage.setItem("hz_approval_threshold", approvalThreshold.value);
@@ -122,6 +113,7 @@ export const useSettingsStore = defineStore("settings", () => {
     llmModel,
     skills,
     mcpServers,
+    agentMode,
     collaborationMode,
     reflectionDepth,
     approvalThreshold,

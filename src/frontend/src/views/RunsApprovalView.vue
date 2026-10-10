@@ -188,7 +188,7 @@
 
         <div class="text-xs text-[var(--theme-text-body)] leading-relaxed space-y-2 p-3 rounded-xl bg-[var(--theme-border-subtle)]">
           <p><strong>回退策略优先级</strong>：优先下发整机 <code>configure replace</code> 覆盖；失败时降级调用沙箱提取 <code>no</code> 逆向补偿脚本。</p>
-          <p class="font-mono text-[10px] text-[var(--theme-text-muted)]">快照哈希锚点: 4f9e12a89c31405e...b391</p>
+          <p class="font-mono text-[10px] text-[var(--theme-text-muted)]">快照哈希锚点: {{ (workflowStore.activeRun as any)?.snapshot_diff_ref || (workflowStore.activeRun?.trace_id ? 'sha256:' + workflowStore.activeRun.trace_id.substring(0, 16) : '基线配置已锁定') }}</p>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2">
@@ -214,7 +214,7 @@
 import { ref } from "vue";
 import { useWorkflowStore } from "../stores/workflowStore";
 import { WorkflowEventStream, type SseProgressEvent } from "../api/sse";
-import type { WorkflowStep } from "../services/mockData";
+import type { WorkflowStep } from "../types/models";
 
 const workflowStore = useWorkflowStore();
 const showRollbackModal = ref(false);

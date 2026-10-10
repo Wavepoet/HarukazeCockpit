@@ -190,7 +190,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useRuleStore } from "../stores/ruleStore";
-import type { SecurityRuleItem } from "../services/mockData";
+import type { SecurityRuleItem } from "../types/models";
 
 const ruleStore = useRuleStore();
 const filterType = ref("all");

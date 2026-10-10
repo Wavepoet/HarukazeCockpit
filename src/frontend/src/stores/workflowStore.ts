@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { api } from "../api/client";
-import type { WorkflowRunItem } from "../services/mockData";
+import type { WorkflowRunItem } from "../types/models";
 
 export const useWorkflowStore = defineStore("workflow", () => {
   const runs = ref<WorkflowRunItem[]>([]);

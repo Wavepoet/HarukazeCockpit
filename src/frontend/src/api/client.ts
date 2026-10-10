@@ -1,44 +1,17 @@
-import { useModeStore } from "../stores/modeStore";
-import {
-  MOCK_DEVICES,
-  MOCK_RULES,
-  MOCK_WORKFLOWS,
-  MOCK_AUDIT_LOGS,
-  type DeviceItem,
-  type SecurityRuleItem,
-  type WorkflowRunItem,
-  type AuditRecordItem,
-} from "../services/mockData";
+import type {
+  DeviceItem,
+  SecurityRuleItem,
+  WorkflowRunItem,
+  AuditRecordItem,
+  DryRunCommandResult,
+  DryRunResponse,
+} from "../types/models";
 
-export interface DryRunCommandResult {
-  command: string;
-  verdict: "ALLOW" | "REQUIRE_APPROVAL" | "BLOCK";
-  matched_rule_id?: string;
-  risk_level: string;
-}
-
-export interface DryRunResponse {
-  overall_verdict: "ALLOW" | "REQUIRE_APPROVAL" | "BLOCK";
-  highest_risk_level: string;
-  results: DryRunCommandResult[];
-}
+export type { DryRunCommandResult, DryRunResponse };
 
 class ApiClient {
-  private get isMock(): boolean {
-    try {
-      const modeStore = useModeStore();
-      return modeStore.isMockMode;
-    } catch {
-      return true;
-    }
-  }
-
   // 1. 设备与资产
   async getDevices(): Promise<DeviceItem[]> {
-    if (this.isMock) {
-      await this.sleep(120);
-      return [...MOCK_DEVICES];
-    }
     const res = await fetch("/api/v1/devices");
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch devices`);
     const data = await res.json();
@@ -54,53 +27,29 @@ class ApiClient {
       host: d.ip_address || d.host || "127.0.0.1",
       port: d.port || 22,
       status: (d.status === "online" ? "online" : d.status === "warning" ? "warning" : "offline") as any,
-      cpu_percent: d.extra_metadata?.cpu_percent ?? 25,
-      memory_percent: d.extra_metadata?.memory_percent ?? 40,
-      bgp_state: d.extra_metadata?.bgp_state ?? "Established (BGP Peers)",
-      last_snapshot_at: d.updated_at ? new Date(d.updated_at).toLocaleString() : "Never",
-      snapshot_hash: d.extra_metadata?.snapshot_hash ?? "sha256:4f9e12a8...b391",
+      cpu_percent: d.extra_metadata?.cpu_percent ?? 0,
+      memory_percent: d.extra_metadata?.memory_percent ?? 0,
+      bgp_state: d.extra_metadata?.bgp_state ?? "就绪",
+      last_snapshot_at: d.updated_at ? new Date(d.updated_at).toLocaleString() : "暂无",
+      snapshot_hash: d.extra_metadata?.snapshot_hash ?? "-",
       description: d.description || "",
     }));
   }
 
   async testConnection(deviceId: string): Promise<{ success: boolean; latency_ms: number; message: string }> {
-    if (this.isMock) {
-      await this.sleep(300);
-      return { success: true, latency_ms: Math.floor(Math.random() * 15) + 8, message: "SSH handshake & AAA verification passed" };
-    }
     const res = await fetch(`/api/v1/devices/${deviceId}/test-connection`, { method: "POST" });
     if (!res.ok) throw new Error(`HTTP ${res.status}: Connection probe failed`);
     return res.json();
   }
 
   async triggerSnapshot(deviceId: string): Promise<{ success: boolean; hash: string; timestamp: string }> {
-    if (this.isMock) {
-      await this.sleep(450);
-      return {
-        success: true,
-        hash: "sha256:7f8e12a9" + Math.random().toString(16).substring(2, 8),
-        timestamp: new Date().toLocaleTimeString(),
-      };
-    }
-    try {
-      const res = await fetch(`/api/v1/devices/${deviceId}/snapshot`, { method: "POST" });
-      if (res.ok) return await res.json();
-    } catch {
-      // fallback to mock signature if snapshot worker not configured
-    }
-    return {
-      success: true,
-      hash: "sha256:7f8e12a9" + Math.random().toString(16).substring(2, 8),
-      timestamp: new Date().toLocaleTimeString(),
-    };
+    const res = await fetch(`/api/v1/devices/${deviceId}/snapshot`, { method: "POST" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}: Snapshot failed`);
+    return await res.json();
   }
 
   // 2. 规则引擎
   async getRules(): Promise<SecurityRuleItem[]> {
-    if (this.isMock) {
-      await this.sleep(100);
-      return [...MOCK_RULES];
-    }
     const res = await fetch("/api/v1/rules");
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch rules`);
     const data = await res.json();
@@ -119,10 +68,6 @@ class ApiClient {
   }
 
   async syncRules(direction: "db_to_yaml" | "yaml_to_db"): Promise<{ success: boolean; count: number; message: string }> {
-    if (this.isMock) {
-      await this.sleep(400);
-      return { success: true, count: MOCK_RULES.length, message: `双向同步完成: ${direction} 成功刷新` };
-    }
     const res = await fetch(`/api/v1/rules/sync?direction=${encodeURIComponent(direction)}`, {
       method: "POST",
     });
@@ -136,32 +81,6 @@ class ApiClient {
   }
 
   async dryRun(commands: string[]): Promise<DryRunResponse> {
-    if (this.isMock) {
-      await this.sleep(250);
-      let highestRisk: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL" = "LOW";
-      let overallVerdict: "ALLOW" | "REQUIRE_APPROVAL" | "BLOCK" = "ALLOW";
-
-      const results: DryRunCommandResult[] = commands.map((cmd) => {
-        const trimmed = cmd.trim();
-        if (/rm\s+(-rf|-r)\s+[/~]/i.test(trimmed) || /write\s+erase/i.test(trimmed)) {
-          highestRisk = "CRITICAL";
-          overallVerdict = "BLOCK";
-          return { command: cmd, verdict: "BLOCK", matched_rule_id: "CMD_BLOCK_DESTRUCTIVE", risk_level: "CRITICAL" };
-        }
-        if (/router\s+bgp/i.test(trimmed) || /iptables\s+-F/i.test(trimmed)) {
-          if (overallVerdict !== "BLOCK") overallVerdict = "REQUIRE_APPROVAL";
-          if (highestRisk !== "CRITICAL") highestRisk = "HIGH";
-          return { command: cmd, verdict: "REQUIRE_APPROVAL", matched_rule_id: "CMD_APPROVAL_HIGH_RISK", risk_level: "HIGH" };
-        }
-        return { command: cmd, verdict: "ALLOW", risk_level: "LOW" };
-      });
-
-      return {
-        overall_verdict: overallVerdict,
-        highest_risk_level: highestRisk,
-        results,
-      };
-    }
     const res = await fetch("/api/v1/rules/dry-run", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -183,10 +102,6 @@ class ApiClient {
 
   // 3. 执行流与审批
   async getRuns(): Promise<WorkflowRunItem[]> {
-    if (this.isMock) {
-      await this.sleep(120);
-      return [...MOCK_WORKFLOWS];
-    }
     const res = await fetch("/api/v1/runs");
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch runs`);
     const data = await res.json();
@@ -201,12 +116,11 @@ class ApiClient {
       };
       const runStatus = statusMap[r.status] || "RUNNING";
       const p = r.progress || 0;
-      const deviceName = r.device_id === 2 ? "demo-cisco-core-01" : r.device_id === 1 ? "demo-linux-edge-01" : `Device #${r.device_id}`;
       return {
         id: r.trace_id,
         trace_id: r.trace_id,
         name: r.error_summary ? `生产工单: ${r.trace_id}` : `工单变更 #${r.trace_id.substring(0, 8)}`,
-        target_device: deviceName,
+        target_device: `Device #${r.device_id}`,
         operator: r.operator,
         created_at: new Date(r.created_at).toLocaleString(),
         status: runStatus,
@@ -219,10 +133,10 @@ class ApiClient {
         ],
         pending_approval: r.status === "AWAITING_APPROVAL" ? {
           approval_id: r.trace_id,
-          command: "neighbor 10.10.1.2 route-map PREF_PRIMARY in",
-          risk_level: "HIGH",
-          matched_rule: "CMD_APPROVAL_HIGH_RISK",
-          reason: r.error_summary || "变更涉及高危 BGP 路由扩散下发",
+          command: r.pending_command || "待审批高危配置变更",
+          risk_level: r.pending_risk || "HIGH",
+          matched_rule: r.matched_rule || "CMD_APPROVAL_HIGH_RISK",
+          reason: r.error_summary || "变更触发高危规则审批门禁",
           requested_at: new Date(r.updated_at || r.created_at).toLocaleTimeString(),
         } : undefined,
       };
@@ -230,10 +144,6 @@ class ApiClient {
   }
 
   async approveGate(approvalId: string): Promise<{ success: boolean; message: string }> {
-    if (this.isMock) {
-      await this.sleep(300);
-      return { success: true, message: `门禁工单 ${approvalId} 已核准放行` };
-    }
     const res = await fetch(`/api/v1/approvals/${approvalId}/decision`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -248,10 +158,6 @@ class ApiClient {
   }
 
   async rejectGate(approvalId: string): Promise<{ success: boolean; message: string }> {
-    if (this.isMock) {
-      await this.sleep(300);
-      return { success: true, message: `门禁工单 ${approvalId} 已驳回` };
-    }
     const res = await fetch(`/api/v1/approvals/${approvalId}/decision`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -266,10 +172,6 @@ class ApiClient {
   }
 
   async confirmRollback(runId: string): Promise<{ success: boolean; message: string }> {
-    if (this.isMock) {
-      await this.sleep(350);
-      return { success: true, message: `已确认启动级联逆向回滚` };
-    }
     const res = await fetch(`/api/v1/runs/${runId}/rollback-confirm`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -285,10 +187,6 @@ class ApiClient {
 
   // 4. 审计日志
   async getAuditLogs(): Promise<AuditRecordItem[]> {
-    if (this.isMock) {
-      await this.sleep(100);
-      return [...MOCK_AUDIT_LOGS];
-    }
     const res = await fetch("/api/v1/audit-logs");
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch audit logs`);
     const data = await res.json();
@@ -297,7 +195,7 @@ class ApiClient {
       id: String(log.id),
       timestamp: log.created_at ? new Date(log.created_at).toLocaleString() : new Date().toLocaleString(),
       operator: log.operator,
-      device_name: log.device_id === 2 ? "demo-cisco-core-01" : log.device_id === 1 ? "demo-linux-edge-01" : (log.device_id ? `Device #${log.device_id}` : "Cluster"),
+      device_name: log.device_id ? `Device #${log.device_id}` : "Cluster",
       command: log.command,
       verdict: (log.judgment_action || "ALLOW") as any,
       risk_level: log.judgment_action === "BLOCK" ? "CRITICAL" : log.judgment_action === "REQUIRE_APPROVAL" ? "HIGH" : "LOW",
@@ -307,9 +205,107 @@ class ApiClient {
     }));
   }
 
-  private sleep(ms: number) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+  // 5. AI Agent 流式对话
+  async streamAgentChat(
+    payload: AgentChatPayload,
+    callbacks: AgentStreamCallbacks,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    const res = await fetch("/api/v1/agent/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal,
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      const err = new Error(`HTTP ${res.status}: ${errText}`);
+      callbacks.onError?.(err);
+      throw err;
+    }
+
+    if (!res.body) {
+      const err = new Error("Response body is null");
+      callbacks.onError?.(err);
+      throw err;
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buffer = "";
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+
+        let currentEvent = "";
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) {
+            currentEvent = "";
+            continue;
+          }
+          if (trimmed.startsWith("event:")) {
+            currentEvent = trimmed.slice(6).trim();
+          } else if (trimmed.startsWith("data:")) {
+            const dataStr = trimmed.slice(5).trim();
+            try {
+              const dataObj = JSON.parse(dataStr);
+              if (currentEvent === "meta") {
+                callbacks.onMeta?.(dataObj);
+              } else if (currentEvent === "delta") {
+                callbacks.onDelta?.(dataObj.content || "");
+              } else if (currentEvent === "gate") {
+                callbacks.onGate?.(dataObj);
+              } else if (currentEvent === "done") {
+                callbacks.onDone?.(dataObj);
+              }
+            } catch {
+              // Ignore non-json or incomplete chunk
+            }
+          }
+        }
+      }
+    } catch (err: any) {
+      if (err.name === "AbortError") {
+        return;
+      }
+      callbacks.onError?.(err);
+      throw err;
+    }
   }
+}
+
+export interface AgentChatPayload {
+  message: string;
+  agent_mode?: "single" | "dual";
+  target_device_id?: number | string | null;
+  history?: Array<{ role: string; content: string }>;
+  llm_config?: {
+    endpoint?: string;
+    api_key?: string;
+    model?: string;
+  };
+}
+
+export interface AgentStreamCallbacks {
+  onMeta?: (meta: { agent_role: string; agent_name: string; target_device?: string }) => void;
+  onDelta?: (delta: string) => void;
+  onGate?: (gate: {
+    gate_id: string;
+    verdict: "ALLOW" | "REQUIRE_APPROVAL" | "BLOCK";
+    risk_level: string;
+    matched_rule: string;
+    command: string;
+  }) => void;
+  onDone?: (done: { finish_reason: string; error_message?: string }) => void;
+  onError?: (err: Error) => void;
 }
 
 export const api = new ApiClient();

@@ -130,50 +130,42 @@
             </div>
           </div>
 
-          <!-- 运行服务模式 -->
+          <!-- 运行服务与网关状态 -->
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
-            <div class="border-b border-[var(--theme-border)] pb-3">
-              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">运行服务模式 (Runtime Engine Mode)</h2>
-              <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-                控制全站数据来源于真实后端网关还是内存沙盒模拟器
-              </p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <!-- Live 生产模式 -->
-              <div
-                @click="handleSwitchMode(false)"
-                class="p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col gap-2"
-                :class="!modeStore.isMockMode ? 'border-[var(--theme-primary)] bg-[var(--theme-primary-bg)]/20 shadow-md ring-2 ring-[var(--theme-primary)]/20' : 'border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-primary)]/50'"
-              >
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[var(--theme-primary)] animate-pulse"></span>
-                    <span class="text-xs font-bold text-[var(--theme-text-title)]">Live 生产后端模式</span>
-                  </div>
-                  <span v-if="!modeStore.isMockMode" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">当前激活</span>
-                </div>
-                <p class="text-xs text-[var(--theme-text-muted)]">
-                  直连 FastAPI、Temporal Saga 工作流引擎与真实 SSH/NETCONF 设备适配器。
+            <div class="border-b border-[var(--theme-border)] pb-3 flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-[var(--theme-text-title)]">后端网关与运行状态 (Gateway Connectivity)</h2>
+                <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
+                  系统采用纯净 Live 直连架构，数据实时同步于后端服务与真实设备
                 </p>
               </div>
-
-              <!-- Mock 仿真模式 -->
-              <div
-                @click="handleSwitchMode(true)"
-                class="p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col gap-2"
-                :class="modeStore.isMockMode ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-bg)]/30 shadow-md ring-2 ring-[var(--theme-accent)]/20' : 'border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-accent)]/50'"
+              <button
+                @click="handleProbe"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--theme-border-subtle)] hover:bg-[var(--theme-border)] text-[var(--theme-text-title)] border border-[var(--theme-border)] transition-colors flex items-center gap-1.5"
               >
-                <div class="flex items-center justify-between">
+                <span>重新探测健康状态</span>
+              </button>
+            </div>
+
+            <div class="p-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-3 h-3 rounded-full" :class="modeStore.backendOnline ? 'bg-[var(--theme-primary)] animate-pulse' : 'bg-[var(--theme-danger)]'"></span>
+                <div class="flex flex-col">
                   <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[var(--theme-accent)]"></span>
-                    <span class="text-xs font-bold text-[var(--theme-text-title)]">Mock 离线仿真模式</span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">
+                      {{ modeStore.backendOnline ? 'FastAPI 生产后端直连' : '后端服务离线或无法连通' }}
+                    </span>
+                    <span
+                      class="px-2 py-0.5 rounded text-[10px] font-bold"
+                      :class="modeStore.backendOnline ? 'bg-[var(--theme-primary-bg)] text-[var(--theme-primary)]' : 'bg-[var(--theme-danger-bg)] text-[var(--theme-danger)]'"
+                    >
+                      {{ modeStore.backendOnline ? 'HEALTHY :8000' : 'OFFLINE' }}
+                    </span>
                   </div>
-                  <span v-if="modeStore.isMockMode" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-accent)] text-white">当前激活</span>
+                  <span class="text-[11px] text-[var(--theme-text-muted)] mt-0.5">
+                    直连 FastAPI、Temporal Saga 工作流引擎 (:7233) 与 SSH/NETCONF 设备适配器。
+                  </span>
                 </div>
-                <p class="text-xs text-[var(--theme-text-muted)]">
-                  使用内存仿真器驱动 7 大工作区，支持离线前端演练、流式打字与沙箱门禁体验。
-                </p>
               </div>
             </div>
           </div>
@@ -312,16 +304,65 @@
 
         <!-- 3. Agent 策略设置 -->
         <div v-else-if="activeTab === 'strategy'" class="space-y-6">
+          <!-- 架构与编排模式 -->
+          <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
+            <div class="border-b border-[var(--theme-border)] pb-3">
+              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">Agent 架构与编排模式 (Architecture Mode)</h2>
+              <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
+                灵活选择单 Agent 全栈处理或双 Agent 专业分工模式，系统将动态编排提示词与工作台状态
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- 1. 单 Agent 全栈运维 -->
+              <div
+                @click="settingsStore.agentMode = 'single'; showToast('已切换至单 Agent 全栈运维模式', 'success')"
+                class="relative p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between gap-3 interactive-card"
+                :class="settingsStore.agentMode === 'single' ? 'border-[var(--theme-primary)] bg-[var(--theme-primary-bg)]/20 shadow-md' : 'border-[var(--theme-border)] hover:border-[var(--theme-border-active)] bg-[var(--theme-bg-card-secondary)]'"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full bg-[var(--theme-primary)]"></span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">单 Agent 全栈运维 (推荐)</span>
+                  </div>
+                  <span v-if="settingsStore.agentMode === 'single'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">当前使用</span>
+                </div>
+                <p class="text-xs text-[var(--theme-text-muted)] leading-relaxed">
+                  单会话统一统筹企业级网络设备与 Linux 主机系统。无需人工分流角色，端到端完成根因定位与排障。
+                </p>
+              </div>
+
+              <!-- 2. 双 Agent 专业协同 -->
+              <div
+                @click="settingsStore.agentMode = 'dual'; showToast('已切换至双 Agent 专业协同模式', 'success')"
+                class="relative p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between gap-3 interactive-card"
+                :class="settingsStore.agentMode === 'dual' ? 'border-[var(--theme-primary)] bg-[var(--theme-primary-bg)]/20 shadow-md' : 'border-[var(--theme-border)] hover:border-[var(--theme-border-active)] bg-[var(--theme-bg-card-secondary)]'"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full bg-blue-500"></span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">双 Agent 专业协同</span>
+                  </div>
+                  <span v-if="settingsStore.agentMode === 'dual'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">当前使用</span>
+                </div>
+                <p class="text-xs text-[var(--theme-text-muted)] leading-relaxed">
+                  细分【网络设备 Agent】与【服务器主机 Agent】。依据提示词意图与资产类型路由专属专家，支持双核交叉验证。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 协同与风控策略 -->
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-5">
             <div class="border-b border-[var(--theme-border)] pb-3">
               <h2 class="text-sm font-bold text-[var(--theme-text-title)]">Agent 协同决策与风控策略</h2>
               <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-                设定双 Agent 的推理反思深度、交接协调方式以及生产安全门禁的审批阻断阈值
+                设定推理反思深度、协调方式以及生产安全门禁的审批阻断阈值
               </p>
             </div>
 
             <div class="space-y-4">
-              <div class="space-y-2">
+              <div v-if="settingsStore.agentMode === 'dual'" class="space-y-2">
                 <label class="text-xs font-semibold text-[var(--theme-text-title)]">多 Agent 协同编排模式</label>
                 <select
                   v-model="settingsStore.collaborationMode"
@@ -426,12 +467,12 @@ function showToast(msg: string, type: "success" | "info" = "success") {
   }, 3500);
 }
 
-async function handleSwitchMode(isMock: boolean) {
-  await modeStore.setMockMode(isMock);
-  if (isMock) {
-    showToast("已切换为【Mock 离线仿真模式】，使用本地沙盒与虚拟数据演练", "info");
+async function handleProbe() {
+  await modeStore.probeBackend();
+  if (modeStore.backendOnline) {
+    showToast("后端网关健康探测正常 (:8000 在线)", "success");
   } else {
-    showToast("已成功切换为【Live 生产后端模式】，直连 FastAPI 8000 与真实数据库", "success");
+    showToast("后端网关未响应或离线", "info");
   }
 }
 

@@ -43,7 +43,16 @@
     <div class="mt-4 flex-1 min-h-0 overflow-y-auto pr-1">
       <!-- 1. 日志仓库 (Log Repository - 按设备分类、Tag过滤) -->
       <div v-if="activeRepoTab === 'logs'" class="space-y-4">
+        <div v-if="filteredLogs.length === 0" class="p-12 text-center rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-muted)] text-xs space-y-2">
+          <div class="w-10 h-10 rounded-full bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] mx-auto flex items-center justify-center font-bold mb-2">
+            ✓
+          </div>
+          <div class="font-bold text-sm text-[var(--theme-text-title)]">暂无审计流水记录</div>
+          <p class="text-[11px] max-w-md mx-auto">系统处于安全监听态。操作员或 Agent 通过交互舱/终端下发命令时，防线将在此处进行实时存证与哈希校验。</p>
+        </div>
+
         <div
+          v-else
           v-for="log in filteredLogs"
           :key="log.id"
           class="p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-3"
@@ -70,7 +79,16 @@
 
       <!-- 2. 报告仓库 (Report Repository - 巡检/割接报告) -->
       <div v-else-if="activeRepoTab === 'reports'" class="space-y-4">
+        <div v-if="filteredReports.length === 0" class="p-12 text-center rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-muted)] text-xs space-y-2">
+          <div class="w-10 h-10 rounded-full bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] mx-auto flex items-center justify-center font-bold mb-2">
+            📄
+          </div>
+          <div class="font-bold text-sm text-[var(--theme-text-title)]">暂无变更割接验收报告</div>
+          <p class="text-[11px] max-w-md mx-auto">发起生产设备变更工作流并通过自动化验收核验后，系统将自动汇总配置差异并在此生成归档验收报告。</p>
+        </div>
+
         <div
+          v-else
           v-for="rep in filteredReports"
           :key="rep.id"
           class="p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
@@ -104,7 +122,16 @@
 
       <!-- 3. 检查器检查日志 (Inspector Check Logs) -->
       <div v-else class="space-y-4">
+        <div v-if="filteredInspectors.length === 0" class="p-12 text-center rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-muted)] text-xs space-y-2">
+          <div class="w-10 h-10 rounded-full bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] mx-auto flex items-center justify-center font-bold mb-2">
+            🔍
+          </div>
+          <div class="font-bold text-sm text-[var(--theme-text-title)]">暂无巡检与防漂移核验记录</div>
+          <p class="text-[11px] max-w-md mx-auto">配置比对检查器与安全合规核验器运行后，此处将实时展示各设备的合规判定与基线比对结果。</p>
+        </div>
+
         <div
+          v-else
           v-for="ins in filteredInspectors"
           :key="ins.id"
           class="p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-2.5"
@@ -136,10 +163,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useAuditStore } from "../stores/auditStore";
-import { useModeStore } from "../stores/modeStore";
 
 const auditStore = useAuditStore();
-const modeStore = useModeStore();
 
 onMounted(() => {
   auditStore.fetchLogs();
@@ -154,140 +179,44 @@ const repoTabs = computed(() => [
   { id: "inspectors", label: "检查器检查日志 (Inspector Logs)", count: displayInspectors.value.length },
 ]);
 
-const rawLogs = ref([
-  {
-    id: "log-01",
-    deviceName: "SW-CORE-01 (设备 A 日志)",
-    targetIp: "10.10.1.1",
-    tags: ["#bgp", "#cisco", "#route-map"],
-    command: "show ip bgp neighbors 10.10.1.2 advertised-routes",
-    output: "BGP table version is 42, local router ID is 1.1.1.1\nStatus codes: s suppressed, d damped, h history, * valid, > best\n   Network          Next Hop            Metric LocPrf Weight Path\n*> 192.168.10.0/24  0.0.0.0                  0    200  32768 i",
-    timestamp: "2026-10-08 10:15:32",
-  },
-  {
-    id: "log-02",
-    deviceName: "SRV-APP-PROD-01 (设备 B 日志)",
-    targetIp: "192.168.1.10",
-    tags: ["#linux", "#systemd", "#health-probe"],
-    command: "systemctl is-active network.service nginx.service",
-    output: "active\nactive",
-    timestamp: "2026-10-08 10:15:35",
-  },
-  {
-    id: "log-03",
-    deviceName: "SW-ACCESS-FLOOR-2",
-    targetIp: "10.10.2.15",
-    tags: ["#huawei", "#vlan", "#access"],
-    command: "display current-configuration | include vlan 100",
-    output: "vlan 100\n port gigabitethernet 0/0/1 to 0/0/24",
-    timestamp: "2026-10-08 09:40:10",
-  },
-]);
-
-const rawReports = ref([
-  {
-    id: "rep-01",
-    type: "割接验收报告",
-    title: "SW-CORE-01 核心路由 Local-Preference 优化与防漂移割接验收报告",
-    summary: "对汇聚路由器完成了 BGP Primary 权重调优，预检、审批、下发与反向回滚补偿验证 100% 通过。",
-    tags: ["#cisco", "#bgp", "#change-report"],
-    date: "2026-10-08 10:18:00",
-  },
-  {
-    id: "rep-02",
-    type: "巡检分析报告",
-    title: "SRV-APP-PROD-01 主机安全基线与配置一致性深度排查报告",
-    summary: "已完成基于 Linux SSH Adapter 探活的 Systemd 服务与端口探查，当前无未授权监听。",
-    tags: ["#linux", "#security-audit", "#inspection"],
-    date: "2026-10-08 09:55:00",
-  },
-]);
-
-const rawInspectors = ref([
-  {
-    id: "ins-01",
-    checkType: "基线检查器",
-    ruleName: "SSH 安全协议与强口令合规核验",
-    targetDevice: "SW-CORE-01 (10.10.1.1)",
-    verdict: "PASSED (100%)",
-    tags: ["#cisco", "#compliance"],
-    detail: "检查了 IP SSH 版本与 AAA 认证特权级别，符合 P1 级以上企业安全生产基线要求。",
-    timestamp: "2026-10-08 09:30:12",
-  },
-  {
-    id: "ins-02",
-    checkType: "防漂移检查器",
-    ruleName: "BGP 宣告哈希与运行基线比对",
-    targetDevice: "SW-ACCESS-FLOOR-2",
-    verdict: "PASSED (NO DRIFT)",
-    tags: ["#huawei", "#drift-check"],
-    detail: "比对了上一次采集的配置快照 sha256 指纹，未检测到非预期的人工带外变更。",
-    timestamp: "2026-10-08 09:12:00",
-  },
-]);
-
 const displayLogs = computed(() => {
-  if (!modeStore.isMockMode) {
-    return auditStore.logs.map((al) => ({
-      id: String(al.id),
-      deviceName: al.device_name || `Asset #${al.id}`,
-      targetIp: al.operator,
-      tags: [
-        `#${al.verdict.toLowerCase()}`,
-        `#${al.risk_level.toLowerCase()}`,
-        al.sha256 ? `#${al.sha256.substring(0, 12)}` : "#audit",
-      ],
-      command: al.command,
-      output: `[防线判决: ${al.verdict}] 响应耗时: ${al.duration_ms}ms | 操作员: ${al.operator} | 校验存证: ${al.sha256 || 'N/A'}`,
-      timestamp: al.timestamp,
-    }));
-  }
-  return rawLogs.value;
+  return auditStore.logs.map((al) => ({
+    id: String(al.id),
+    deviceName: al.device_name || `Asset #${al.id}`,
+    targetIp: al.operator,
+    tags: [
+      `#${al.verdict.toLowerCase()}`,
+      `#${al.risk_level.toLowerCase()}`,
+      al.sha256 ? `#${al.sha256.substring(0, 12)}` : "#audit",
+    ],
+    command: al.command,
+    output: `[防线判决: ${al.verdict}] 响应耗时: ${al.duration_ms}ms | 操作员: ${al.operator} | 校验存证: ${al.sha256 || 'N/A'}`,
+    timestamp: al.timestamp,
+  }));
 });
 
-const displayReports = computed(() => {
-  if (!modeStore.isMockMode) {
-    return [
-      {
-        id: "rep-live-01",
-        type: "割接验收报告",
-        title: "demo-cisco-core-01 核心路由 BGP 策略加固验收报告",
-        summary: "针对核心设备 demo-cisco-core-01 下发 Route-Map 入向策略，前置快照 SHA-256 校验通过，安全防线审计归档正常。",
-        tags: ["#cisco", "#bgp", "#production-report"],
-        date: new Date().toLocaleDateString(),
-      },
-    ];
-  }
-  return rawReports.value;
-});
+interface ReportItem {
+  id: string;
+  type: string;
+  title: string;
+  summary: string;
+  tags: string[];
+  date: string;
+}
 
-const displayInspectors = computed(() => {
-  if (!modeStore.isMockMode) {
-    return [
-      {
-        id: "ins-live-01",
-        checkType: "基线检查器",
-        ruleName: "SSH 安全协议与强口令合规核验",
-        targetDevice: "demo-cisco-core-01 (10.10.1.1)",
-        verdict: "PASSED (100%)",
-        tags: ["#cisco", "#compliance"],
-        detail: "通过设备适配层核查 IP SSH 协议版本与特权身份，符合生产安全基线要求。",
-        timestamp: new Date().toLocaleTimeString(),
-      },
-      {
-        id: "ins-live-02",
-        checkType: "防漂移检查器",
-        ruleName: "Linux 主机 PAM 与网络基线比对",
-        targetDevice: "demo-linux-edge-01 (192.168.10.15)",
-        verdict: "PASSED (NO DRIFT)",
-        tags: ["#linux", "#drift-check"],
-        detail: "比对边缘节点配置指纹与运行端口，未检测到非预期的人工带外变更。",
-        timestamp: new Date().toLocaleTimeString(),
-      },
-    ];
-  }
-  return rawInspectors.value;
-});
+interface InspectorItem {
+  id: string;
+  checkType: string;
+  ruleName: string;
+  tags: string[];
+  timestamp: string;
+  targetDevice: string;
+  verdict: string;
+  detail: string;
+}
+
+const displayReports = computed<ReportItem[]>(() => []);
+const displayInspectors = computed<InspectorItem[]>(() => []);
 
 const filteredLogs = computed(() => {
   const q = searchTag.value.toLowerCase().trim();

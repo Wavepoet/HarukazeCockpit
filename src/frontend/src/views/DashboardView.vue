@@ -23,19 +23,31 @@
 
     <!-- 模块化网格区域 (Modular Widgets Grid) -->
     <div class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- 指标卡片 1: 双 Agent 编排状态 -->
+      <!-- 指标卡片 1: Agent 编排状态 -->
       <div class="interactive-card p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between cursor-default">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-[var(--theme-text-muted)]">双 Agent 智能体状态</span>
+          <span class="text-xs font-semibold text-[var(--theme-text-muted)]">
+            {{ settingsStore.agentMode === 'single' ? '全栈 SRE 智能体状态' : '双 Agent 智能体状态' }}
+          </span>
           <span class="w-2.5 h-2.5 rounded-full bg-[var(--theme-primary)] animate-pulse"></span>
         </div>
         <div class="my-3 flex items-baseline gap-2">
-          <span class="text-2xl font-bold text-[var(--theme-text-title)]">2 / 2</span>
-          <span class="text-xs font-semibold text-[var(--theme-primary)]">双核在线</span>
+          <span class="text-2xl font-bold text-[var(--theme-text-title)]">
+            {{ settingsStore.agentMode === 'single' ? '1 / 1' : '2 / 2' }}
+          </span>
+          <span class="text-xs font-semibold text-[var(--theme-primary)]">
+            {{ settingsStore.agentMode === 'single' ? '单核全栈在线' : '双核协同在线' }}
+          </span>
         </div>
         <div class="flex items-center justify-between pt-2 border-t border-[var(--theme-border-subtle)] text-[11px] text-[var(--theme-text-muted)]">
-          <span>网络设备 Agent: Cisco/VRP</span>
-          <span>主机 Agent: Linux</span>
+          <template v-if="settingsStore.agentMode === 'single'">
+            <span>端到端统一 SRE 架构</span>
+            <span>网络与主机一体化</span>
+          </template>
+          <template v-else>
+            <span>网络设备 Agent: Cisco/VRP</span>
+            <span>主机 Agent: Linux</span>
+          </template>
         </div>
       </div>
 
@@ -93,19 +105,30 @@
     <!-- 中部图表与模块化状态面板 -->
     <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 min-h-0">
       <!-- 模块 1: 实时指令执行吞吐波形 -->
-      <div class="lg:col-span-2 p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col">
+      <div class="lg:col-span-2 p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between">
         <div class="flex items-center justify-between pb-3 border-b border-[var(--theme-border)]">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-[var(--theme-primary)]"></span>
+            <span class="w-2.5 h-2.5 rounded-full" :class="displayThroughputBars.length > 0 ? 'bg-[var(--theme-primary)] animate-pulse' : 'bg-gray-400'"></span>
             <span class="text-sm font-bold text-[var(--theme-text-title)]">命令执行吞吐与实时网络延迟 (Latency / Throughput)</span>
           </div>
-          <span class="text-xs text-[var(--theme-text-muted)] font-mono">10s 滚动监控</span>
+          <span class="text-xs text-[var(--theme-text-muted)] font-mono">{{ throughputStatusText }}</span>
         </div>
 
-        <div class="flex-1 flex flex-col justify-center items-center py-8">
-          <!-- 模拟柱状图/波形 -->
+        <!-- 空态：Live 模式且无指令执行记录 -->
+        <div v-if="displayThroughputBars.length === 0" class="flex-1 flex flex-col justify-center items-center py-12 text-center text-xs space-y-2">
+          <div class="w-10 h-10 rounded-full bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] mx-auto flex items-center justify-center font-bold mb-1">
+            ⚡
+          </div>
+          <div class="font-bold text-sm text-[var(--theme-text-title)]">暂无实时命令吞吐与网络延迟数据</div>
+          <p class="text-[11px] text-[var(--theme-text-muted)] max-w-md mx-auto leading-relaxed">
+            生产环境处于待命监听就绪态。当在交互舱或 API 下发设备指令时，此处将实时展示各批次指令的网络往返延迟 (ms) 与吞吐采样。
+          </p>
+        </div>
+
+        <!-- 柱状图/波形 -->
+        <div v-else class="flex-1 flex flex-col justify-center items-center py-6">
           <div class="w-full flex items-end justify-between gap-2 h-44 px-4 pt-4">
-            <div v-for="(val, idx) in throughputBars" :key="idx" class="flex-1 flex flex-col items-center gap-2 group">
+            <div v-for="(val, idx) in displayThroughputBars" :key="idx" class="flex-1 flex flex-col items-center gap-2 group">
               <div
                 class="w-full rounded-t-lg bg-[var(--theme-primary-bg)] group-hover:bg-[var(--theme-primary)] transition-all border-t border-[var(--theme-primary-border)]"
                 :style="{ height: `${val * 1.4}px` }"
@@ -121,12 +144,17 @@
         <div>
           <div class="flex items-center justify-between pb-3 border-b border-[var(--theme-border)]">
             <span class="text-sm font-bold text-[var(--theme-text-title)]">已装载自定义模块</span>
-            <span class="text-xs font-mono text-[var(--theme-text-muted)]">{{ customWidgets.length }} 个启用</span>
+            <span class="text-xs font-mono text-[var(--theme-text-muted)]">{{ displayCustomWidgets.length }} 个启用</span>
           </div>
 
-          <div class="mt-4 space-y-3">
+          <div v-if="displayCustomWidgets.length === 0" class="py-8 text-center text-xs text-[var(--theme-text-muted)] space-y-1">
+            <div class="font-bold text-sm text-[var(--theme-text-title)]">暂无已装载自定义模块</div>
+            <p class="text-[11px] leading-relaxed">点击右上角「配置添加仪表」可动态注册自定义监控卡片。</p>
+          </div>
+
+          <div v-else class="mt-4 space-y-3">
             <div
-              v-for="widget in customWidgets"
+              v-for="widget in displayCustomWidgets"
               :key="widget.id"
               class="p-3 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] flex items-center justify-between"
             >
@@ -184,11 +212,13 @@ import { useDeviceStore } from "../stores/deviceStore";
 import { useWorkflowStore } from "../stores/workflowStore";
 import { useAuditStore } from "../stores/auditStore";
 import { useRuleStore } from "../stores/ruleStore";
+import { useSettingsStore } from "../stores/settingsStore";
 
 const deviceStore = useDeviceStore();
 const workflowStore = useWorkflowStore();
 const auditStore = useAuditStore();
 const ruleStore = useRuleStore();
+const settingsStore = useSettingsStore();
 
 onMounted(() => {
   deviceStore.fetchDevices();
@@ -214,13 +244,31 @@ const blockedCount = computed(() => {
   return auditStore.logs.filter((l) => l.verdict === "BLOCK").length;
 });
 
-const throughputBars = ref([42, 68, 55, 89, 72, 94, 63, 85, 102, 78, 91, 115]);
+const displayThroughputBars = computed(() => {
+  if (auditStore.logs.length === 0) {
+    return [];
+  }
+  return auditStore.logs.slice(-12).map((l) => Math.min(Math.max(l.duration_ms || 10, 5), 100));
+});
 
-const customWidgets = ref([
-  { id: "w-bgp-flap", title: "BGP 邻居震荡抑制监测", desc: "实时捕获 AS 65001 拓扑变化" },
-  { id: "w-cpu-cluster", title: "Linux 集群沙箱负载矩阵", desc: "Docker UDS 沙箱微容器资源开销" },
-  { id: "w-diff-ratio", title: "配置漂移核查偏差比率", desc: "Baseline 快照基线哈希一致性" },
-]);
+const averageLatency = computed(() => {
+  if (auditStore.logs.length === 0) return 0;
+  const total = auditStore.logs.reduce((acc, l) => acc + (l.duration_ms || 0), 0);
+  return Math.round(total / auditStore.logs.length);
+});
+
+const throughputStatusText = computed(() => {
+  if (auditStore.logs.length === 0) {
+    return "待命就绪 (0 ops/s | 延迟: 0ms)";
+  }
+  return `实时生产 (平均延迟: ${averageLatency.value}ms | 吞吐: ${auditStore.logs.length} ops)`;
+});
+
+const userAddedWidgets = ref<Array<{ id: string; title: string; desc: string }>>([]);
+
+const displayCustomWidgets = computed(() => {
+  return userAddedWidgets.value;
+});
 
 const showAddWidgetModal = ref(false);
 const newWidgetTitle = ref("");
@@ -228,7 +276,7 @@ const newWidgetDesc = ref("");
 
 function handleAddWidget() {
   if (!newWidgetTitle.value.trim()) return;
-  customWidgets.value.push({
+  userAddedWidgets.value.push({
     id: `w-${Date.now()}`,
     title: newWidgetTitle.value.trim(),
     desc: newWidgetDesc.value.trim() || "自定义模块指标展示",

@@ -80,7 +80,7 @@
           <div class="flex items-center gap-3">
             <span>规则防御: <strong class="text-[var(--theme-primary)]">P0_CRITICAL (BLOCK & SIGINT)</strong></span>
             <span>•</span>
-            <span>传输模式: <strong :class="modeStore.isMockMode ? 'text-[var(--theme-accent)]' : 'text-[var(--theme-primary)]'">{{ modeStore.isMockMode ? 'MOCK 本地虚拟环回' : 'LIVE 网关直连' }}</strong></span>
+            <span>传输模式: <strong class="text-[var(--theme-primary)]">LIVE 网关直连</strong></span>
           </div>
           <div class="flex items-center gap-2">
             <span>视口: {{ terminalCols }}x{{ terminalRows }}</span>
@@ -99,19 +99,17 @@ import "@xterm/xterm/css/xterm.css";
 import { useDeviceStore } from "../stores/deviceStore";
 import { useTerminalStore } from "../stores/terminalStore";
 import { useThemeStore } from "../stores/themeStore";
-import { useModeStore } from "../stores/modeStore";
 import { TerminalWsClient } from "../api/terminal-ws";
-import type { DeviceItem } from "../services/mockData";
+import type { DeviceItem } from "../types/models";
 
 const deviceStore = useDeviceStore();
 const terminalStore = useTerminalStore();
 const themeStore = useThemeStore();
-const modeStore = useModeStore();
 
 const selectedDeviceId = ref<string>(
-  (terminalStore.currentDeviceId && terminalStore.currentDeviceId !== "dev-sw-core-01") ? terminalStore.currentDeviceId :
-  (deviceStore.selectedDeviceId && deviceStore.selectedDeviceId !== "dev-sw-core-01") ? deviceStore.selectedDeviceId :
-  (deviceStore.devices[0]?.id || (modeStore.isMockMode ? "dev-sw-core-01" : "2"))
+  terminalStore.currentDeviceId ||
+  deviceStore.selectedDeviceId ||
+  (deviceStore.devices[0]?.id ? String(deviceStore.devices[0].id) : "")
 );
 const terminalContainerRef = ref<HTMLElement | null>(null);
 const terminalClientStatus = ref("CONNECTED");
@@ -332,22 +330,6 @@ watch(
   }
 );
 
-// 动态响应工作模式切换 (Mock <-> Live)
-watch(
-  () => modeStore.isMockMode,
-  () => {
-    if (modeStore.isMockMode) {
-      selectedDeviceId.value = "dev-sw-core-01";
-    } else if (deviceStore.devices.length > 0) {
-      selectedDeviceId.value = String(deviceStore.devices[0].id);
-    } else {
-      selectedDeviceId.value = "2";
-    }
-    terminalStore.setDevice(selectedDeviceId.value);
-    reconnectTerminal();
-  }
-);
-
 // 动态响应设备列表变更
 watch(
   () => deviceStore.devices,
@@ -364,8 +346,8 @@ onMounted(async () => {
   if (deviceStore.devices.length === 0) {
     await deviceStore.fetchDevices();
   }
-  if (!modeStore.isMockMode && deviceStore.devices.length > 0) {
-    if (!deviceStore.devices.some((d: DeviceItem) => String(d.id) === String(selectedDeviceId.value))) {
+  if (deviceStore.devices.length > 0) {
+    if (!selectedDeviceId.value || !deviceStore.devices.some((d: DeviceItem) => String(d.id) === String(selectedDeviceId.value))) {
       selectedDeviceId.value = String(deviceStore.devices[0].id);
       terminalStore.setDevice(selectedDeviceId.value);
     }
