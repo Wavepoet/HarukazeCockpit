@@ -170,6 +170,22 @@ async def test_device_and_audit_api_workflow():
                         assert "connect" in line
                         break
 
+            # 7.5. Test PATCH update device
+            res_patch = await client.patch(
+                f"/api/v1/devices/{device_id}",
+                json={
+                    "name": "node-web-updated",
+                    "port": 2222,
+                    "extra_metadata": {"tags": ["prod", "edge"], "collector_template": "linux-default-inspection"},
+                },
+            )
+            assert res_patch.status_code == 200
+            patch_data = res_patch.json()
+            assert patch_data["name"] == "node-web-updated"
+            assert patch_data["port"] == 2222
+            assert patch_data["extra_metadata"]["tags"] == ["prod", "edge"]
+            assert patch_data["extra_metadata"]["collector_template"] == "linux-default-inspection"
+
             # 8. Delete device
             res_del = await client.delete(f"/api/v1/devices/{device_id}")
             assert res_del.status_code == 204

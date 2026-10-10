@@ -204,6 +204,7 @@ import { useDeviceStore } from "../stores/deviceStore";
 import { useWorkflowStore } from "../stores/workflowStore";
 import { useSettingsStore } from "../stores/settingsStore";
 import { useI18n } from "../i18n";
+import { renderMarkdown } from "../utils/markdown";
 
 const chatStore = useChatStore();
 const deviceStore = useDeviceStore();
@@ -250,23 +251,7 @@ function handleSend() {
 
 function formatMessageContent(raw: string): string {
   if (!raw) return "";
-  let text = raw;
-
-  // Code blocks: ```lang\ncode\n```
-  text = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_m, lang, code) => {
-    return `<div class="my-2.5 rounded-xl overflow-hidden border border-[var(--theme-border)] bg-[var(--theme-bg-terminal)] text-white text-xs font-mono"><div class="flex items-center justify-between px-3.5 py-1.5 bg-black/40 border-b border-white/10 text-[10px] text-gray-400 font-bold uppercase"><span>${lang || 'CODE'}</span></div><pre class="p-3 text-xs overflow-x-auto text-[var(--theme-text-code)] leading-relaxed m-0">${code.trim()}</pre></div>`;
-  });
-
-  // Inline backtick code: `code`
-  text = text.replace(/`([^`\n]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-[var(--theme-border-subtle)] font-mono text-[11px] text-[var(--theme-primary)] font-semibold">$1</code>');
-
-  // Bold: **text**
-  text = text.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-[var(--theme-text-title)]">$1</strong>');
-
-  // Convert newlines to <br/>
-  text = text.replace(/\n/g, "<br/>");
-
-  return text;
+  return renderMarkdown(raw);
 }
 
 function getGateCardClass(status: string) {

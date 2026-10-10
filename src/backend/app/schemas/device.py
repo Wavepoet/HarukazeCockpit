@@ -37,16 +37,18 @@ class DeviceCreateRequest(BaseModel):
 class DeviceUpdateRequest(BaseModel):
     """Payload to update an existing device asset."""
 
-    ip_address: str | None = None
-    port: int | None = Field(default=None, ge=1, le=65535)
-    category: str | None = None
-    platform: str | None = None
-    auth_type: str | None = None
-    credential_ref: str | None = None
-    credentials: DeviceCredentialsInput | None = None
-    status: str | None = None
-    description: str | None = None
-    extra_metadata: dict[str, Any] | None = None
+    name: str | None = Field(default=None, min_length=1, max_length=128, description="Updated device name")
+    ip_address: str | None = Field(default=None, min_length=1, max_length=64, description="Updated IP address")
+    port: int | None = Field(default=None, ge=1, le=65535, description="Updated port")
+    category: str | None = Field(default=None, description="Asset category: server or network")
+    platform: str | None = Field(default=None, description="OS / dialect: ubuntu, cisco_ios, huawei_vrp, etc.")
+    auth_type: str | None = Field(default=None, description="Authentication type: password, private_key, or vault_token")
+    credential_ref: str | None = Field(default=None, description="Existing OpenBao vault path reference")
+    credentials: DeviceCredentialsInput | None = Field(default=None, description="Credentials to write into OpenBao")
+    status: str | None = Field(default=None, description="Status: online, offline, maintenance")
+    description: str | None = Field(default=None, description="Optional description")
+    extra_metadata: dict[str, Any] | None = Field(default=None, description="Custom labels or attributes (tags, collector_template)")
+
 
 
 class DeviceResponse(BaseModel):

@@ -35,6 +35,12 @@ export const useDeviceStore = defineStore("device", () => {
     return res;
   }
 
+  async function updateDevice(id: string, payload: any) {
+    const updated = await api.updateDevice(id, payload);
+    await fetchDevices();
+    return updated;
+  }
+
   return {
     devices,
     loading,
@@ -42,5 +48,6 @@ export const useDeviceStore = defineStore("device", () => {
     fetchDevices,
     testConnection,
     triggerSnapshot,
+    updateDevice,
   };
 });

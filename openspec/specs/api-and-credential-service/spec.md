@@ -6,7 +6,7 @@ Defines the business services, RESTful API controllers, zero-trust OpenBao crede
 ## Requirements
 
 ### Requirement: Device Asset Management and Zero-Knowledge Credential Registration
-The system SHALL provide REST endpoints for registering, listing, viewing, and deleting device assets. When device registration includes authentication credentials (such as password, SSH private key, or enable password), the system SHALL store these credentials exclusively in OpenBao KV-v2 vault storage under a dedicated path, storing only the opaque vault path reference `credential_ref` in PostgreSQL. All API responses returning device information SHALL strictly omit credential secrets.
+The system SHALL provide REST endpoints for registering, listing, viewing, updating, and deleting device assets. When device registration or update includes authentication credentials (such as password, SSH private key, or enable password), the system SHALL store these credentials exclusively in OpenBao KV-v2 vault storage under a dedicated path, storing only the opaque vault path reference `credential_ref` in PostgreSQL. All API responses returning device information SHALL strictly omit credential secrets. The system SHALL provide a `PATCH /api/v1/devices/{device_id}` endpoint to update device fields, collection templates, tags metadata, and optionally rotate credentials.
 
 #### Scenario: Registering device asset with inline credentials
 - **WHEN** an operator submits `POST /api/v1/devices` with device details and inline credentials (username and password or private_key)
@@ -15,6 +15,10 @@ The system SHALL provide REST endpoints for registering, listing, viewing, and d
 #### Scenario: Listing and retrieving device assets
 - **WHEN** an operator requests `GET /api/v1/devices` or `GET /api/v1/devices/{device_id}`
 - **THEN** the system returns device metadata including name, IP address, port, platform, category, status, and credential_ref, strictly omitting any plaintext secrets or private keys
+
+#### Scenario: Updating device configuration via PATCH
+- **WHEN** an operator submits a `PATCH /api/v1/devices/{device_id}` request with updated fields (such as name, IP, port, category, collector_template, or tags) and optional new credentials
+- **THEN** the system verifies device existence, updates the metadata in PostgreSQL, writes new credentials into OpenBao if provided, and returns the updated device response with status 200 without exposing credentials
 
 ### Requirement: Command Execution Proxy and Just-In-Time Credential Retrieval
 The system SHALL provide a command execution proxy endpoint at `POST /api/v1/devices/{device_id}/execute`. The system SHALL verify device existence, retrieve credentials just-in-time from OpenBao into transient memory only for the duration of the SSH connection and command execution, enforce pre-execution security rule evaluation, record a structured audit log, and return the execution result without exposing credentials.

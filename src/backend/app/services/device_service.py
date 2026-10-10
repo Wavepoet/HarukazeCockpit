@@ -98,6 +98,74 @@ class DeviceService:
         logger.info("Registered device asset %s (ID: %d, ref: %s)", device.name, device.id, device.credential_ref)
         return device
 
+    async def update_device(
+        self,
+        session: AsyncSession,
+        device_id: int,
+        name: str | None = None,
+        ip_address: str | None = None,
+        port: int | None = None,
+        category: str | None = None,
+        platform: str | None = None,
+        auth_type: str | None = None,
+        credential_ref: str | None = None,
+        credentials: dict[str, Any] | None = None,
+        status: str | None = None,
+        description: str | None = None,
+        extra_metadata: dict[str, Any] | None = None,
+    ) -> DeviceAsset:
+        """Update an existing device asset, updating metadata and optionally writing new credentials into OpenBao."""
+        device = await self.get_device(session, device_id)
+        if not device:
+            raise DeviceNotFoundError(f"Device asset {device_id} not found")
+
+        if name is not None and name.strip() and name.strip() != device.name:
+            clean_new_name = name.strip()
+            conflict_stmt = select(DeviceAsset).where(DeviceAsset.name == clean_new_name, DeviceAsset.id != device_id)
+            conflict_res = await session.execute(conflict_stmt)
+            if conflict_res.scalar_one_or_none():
+                raise ValueError(f"Device asset with name '{clean_new_name}' already exists")
+            device.name = clean_new_name
+
+        if ip_address is not None:
+            device.ip_address = ip_address.strip()
+        if port is not None:
+            device.port = port
+        if category is not None:
+            device.category = category
+        if platform is not None:
+            device.platform = platform
+        if auth_type is not None:
+            device.auth_type = auth_type
+        if status is not None:
+            device.status = status
+        if description is not None:
+            device.description = description
+
+        if extra_metadata is not None:
+            current_meta = dict(device.extra_metadata or {})
+            current_meta.update(extra_metadata)
+            device.extra_metadata = current_meta
+
+        if credentials:
+            clean_name = re.sub(r"[^\w\.-]", "_", device.name).strip(".") or "device"
+            secret_subpath = f"devices/{clean_name}_{uuid.uuid4().hex[:8]}"
+            new_ref = await self.vault_client.write_credentials(secret_subpath, credentials)
+            old_ref = device.credential_ref
+            if old_ref and old_ref != new_ref:
+                try:
+                    await self.vault_client.delete_credentials(old_ref)
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning("Failed to purge old credential %s: %s", old_ref, exc)
+            device.credential_ref = new_ref
+        elif credential_ref is not None:
+            device.credential_ref = credential_ref
+
+        await session.flush()
+        await session.refresh(device)
+        logger.info("Updated device asset %s (ID: %d, ref: %s)", device.name, device.id, device.credential_ref)
+        return device
+
     async def get_device(self, session: AsyncSession, device_id: int) -> DeviceAsset | None:
         """Retrieve a device asset by primary key ID."""
         stmt = select(DeviceAsset).where(DeviceAsset.id == device_id)

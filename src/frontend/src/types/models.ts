@@ -11,6 +11,9 @@ export interface DeviceItem {
   last_snapshot_at: string;
   snapshot_hash: string;
   description: string;
+  category?: "network" | "server";
+  tags?: string[];
+  collector_template?: string;
 }
 
 export interface SecurityRuleItem {

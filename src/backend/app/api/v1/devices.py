@@ -17,6 +17,7 @@ from app.schemas.device import (
     DeviceExecuteResponse,
     DevicePageResponse,
     DeviceResponse,
+    DeviceUpdateRequest,
 )
 from app.services.device_service import DeviceNotFoundError, DeviceService
 from app.services.vault import VaultError
@@ -111,6 +112,48 @@ async def get_device(
     if not device:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Device {device_id} not found")
     return DeviceResponse.model_validate(device)
+
+
+@router.patch(
+    "/{device_id}",
+    response_model=DeviceResponse,
+    summary="Update device asset configuration and optional credentials",
+)
+async def update_device(
+    device_id: int,
+    payload: DeviceUpdateRequest,
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+    service: Annotated[DeviceService, Depends(get_device_service)],
+) -> DeviceResponse:
+    """Update device metadata, extra attributes (tags, collector_template), or credentials."""
+    credentials_dict = payload.credentials.model_dump(exclude_none=True) if payload.credentials else None
+
+    try:
+        device = await service.update_device(
+            session=session,
+            device_id=device_id,
+            name=payload.name,
+            ip_address=payload.ip_address,
+            port=payload.port,
+            category=payload.category,
+            platform=payload.platform,
+            auth_type=payload.auth_type,
+            credential_ref=payload.credential_ref,
+            credentials=credentials_dict,
+            status=payload.status,
+            description=payload.description,
+            extra_metadata=payload.extra_metadata,
+        )
+        return DeviceResponse.model_validate(device)
+    except DeviceNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except VaultError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"OpenBao credential storage error: {exc}",
+        ) from exc
 
 
 @router.delete(

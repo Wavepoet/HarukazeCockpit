@@ -32,15 +32,23 @@ The system SHALL support dynamic zero-reload skin switching between Warm Dashboa
 - **THEN** the system reads the persisted preference from local storage and restores the chosen skin immediately during initialization
 
 ### Requirement: Agent Collaborative Cockpit and Gate Morphing
-The system SHALL provide an AI SRE Cockpit workspace featuring a natural language intent input dock, dynamic agent message feeds supporting both Single Agent mode (unified full-stack SRE persona) and Dual Agent mode (distinguishing Network Agent and Host Agent), code preview blocks with SHA-256 digests, typing indicator waves, and inline production security gate cards. The cockpit client SHALL stream tokens in real time from the backend `POST /api/v1/agent/chat` SSE endpoint. When a gate card is presented, the system SHALL support one-click Approve or Reject actions, dynamically morphing the card into a confirmed success or blocked alert state and synchronizing the pending count in the sidebar. When no conversation messages exist, the workspace SHALL render an idle readiness state featuring the official hzrukaze brand geometric logo and quick action intent tags adapted to the active agent mode without synthetic pre-filled conversation history.
+The system SHALL provide an AI SRE Cockpit workspace featuring a natural language intent input dock, dynamic agent message feeds supporting both Single Agent mode (unified full-stack SRE persona) and Dual Agent mode (distinguishing Network Agent and Host Agent), code preview blocks with SHA-256 digests, typing indicator waves, and inline production security gate cards. The cockpit client SHALL stream tokens in real time from the backend `POST /api/v1/agent/chat` SSE endpoint. The system SHALL render agent narrative text using a GitHub Flavored Markdown (GFM) pipeline with HTML sanitization, supporting structured responsive tables with horizontal scrolling, unordered/ordered lists, blockquotes, headings, and inline code, styled consistent with the active skin palette. When a gate card is presented, the system SHALL support one-click Approve or Reject actions, dynamically morphing the card into a confirmed success or blocked alert state and synchronizing the pending count in the sidebar. When no conversation messages exist, the workspace SHALL render an idle readiness state featuring the official hzrukaze brand geometric logo and active agent mode guidance without synthetic pre-filled conversation history.
 
 #### Scenario: Displaying idle state in Live mode
 - **WHEN** user enters the Agent Cockpit workspace with no prior messages
-- **THEN** the workspace renders the official hzrukaze geometric cube brand logo, displays neutral "AI 运维交互座舱就绪" guidance, and displays quick intent chips matching the active agent mode without hardcoding "双 Agent"
+- **THEN** the workspace renders the official hzrukaze geometric cube brand logo, displays neutral "AI 运维交互座舱就绪" guidance, matching the active agent mode without hardcoding "双 Agent"
 
 #### Scenario: Streaming live LLM response
 - **WHEN** user dispatches a message in the Cockpit dock
 - **THEN** the client subscribes to the backend `/api/v1/agent/chat` SSE stream and renders tokens progressively with typing wave indicators until completion
+
+#### Scenario: Rendering structured GFM tables in Agent responses
+- **WHEN** an AI response contains Markdown table syntax (`| Header | ... |`)
+- **THEN** the system parses and renders a structured HTML table with styled header rows, alternating zebra backgrounds matching `--theme-bg-card-secondary`, subtle borders matching `--theme-border`, and wraps the table in a responsive horizontal-scroll container preventing layout overflow
+
+#### Scenario: Sanitizing rich Markdown content
+- **WHEN** an AI response contains raw HTML tags or potentially malicious script injection vectors
+- **THEN** the rendering pipeline purifies the HTML output via DOMPurify before mounting into the view DOM, preserving safe formatting while neutralizing script execution risks
 
 #### Scenario: Approving high-risk change gate
 - **WHEN** user clicks "Approve and Release" on an inline security gate card
@@ -151,7 +159,7 @@ The system SHALL provide an Agent Monitoring workspace (`AgentMonitorView`) inco
 - **THEN** the system displays the proposed command script, diff against baseline configuration, and provides inputs for parameter overrides prior to submitting the approval signal
 
 ### Requirement: Device Connection Configuration and Health Probing
-The system SHALL provide a Connection Configuration workspace (`ConnectionConfigView`) allowing operators to register new device connection profiles (SSH/NETCONF credentials, port, platform type), view connected devices fetched reactively on component mount, and execute instant connection probes directly against backend endpoints.
+The system SHALL provide a Connection Configuration workspace (`ConnectionConfigView`) allowing operators to register new device connection profiles (SSH/NETCONF credentials, port, platform type, collector templates, tags), view connected devices fetched reactively on component mount, edit existing device configurations, and execute instant connection probes directly against backend endpoints. In the device form, tag selection SHALL provide a dynamic filterable dropdown showing existing system tags with typing filter and Enter key creation, without static hardcoded preset tags.
 
 #### Scenario: Testing device connectivity
 - **WHEN** user clicks "Test Connection" on any registered device card or table row
@@ -160,6 +168,14 @@ The system SHALL provide a Connection Configuration workspace (`ConnectionConfig
 #### Scenario: Creating device asset in Live mode
 - **WHEN** user submits a new device form in Live mode
 - **THEN** the system dispatches a `POST` request to `/api/v1/devices`, persists the asset in PostgreSQL, and reloads the device table
+
+#### Scenario: Selecting and filtering tags in device form
+- **WHEN** user focuses on or clicks the tag input field in the device modal
+- **THEN** the system displays a dropdown list of available existing tags filtered dynamically by the user's keystrokes, and adds the selected or newly entered tag upon click or Enter keypress
+
+#### Scenario: Editing an existing device configuration
+- **WHEN** user clicks "Edit" on a device row in the connected devices table
+- **THEN** the system displays an edit modal pre-filled with the device's existing name, IP, port, category, collector template, and tags, allowing the operator to modify values and submit a `PATCH` request to update the asset
 
 ### Requirement: Agent Permission and Device Authorization Matrix
 The system SHALL provide an Agent Permissions workspace (`AgentPermissionsView`) displaying Agent identity definitions (Network Agent, Host Agent), connected devices, and a granular Agent-to-Device permission matrix dictating which agent may execute read, write, or high-risk commands on each asset.

@@ -16,15 +16,75 @@ class ApiClient {
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch devices`);
     const data = await res.json();
     const rawItems = Array.isArray(data) ? data : (data.items || []);
-    return rawItems.map((d: any) => ({
+    return rawItems.map((d: any) => {
+      const explicitTags = Array.isArray(d.extra_metadata?.tags) ? d.extra_metadata.tags : [];
+      const derivedTags = [
+        d.extra_metadata?.env,
+        d.extra_metadata?.vendor,
+        d.extra_metadata?.region,
+      ].filter(Boolean);
+      const combinedTags = Array.from(new Set([...explicitTags, ...derivedTags]));
+
+      return {
+        id: String(d.id),
+        name: d.name,
+        device_type: (["cisco_ios", "huawei_vrp", "arista_eos", "linux"].includes(d.platform)
+          ? d.platform
+          : d.platform === "ubuntu"
+          ? "linux"
+          : "linux") as any,
+        category: (d.category === "network" ? "network" : "server") as any,
+        host: d.ip_address || d.host || "127.0.0.1",
+        port: d.port || 22,
+        status: (d.status === "online" ? "online" : d.status === "warning" ? "warning" : "offline") as any,
+        cpu_percent: d.extra_metadata?.cpu_percent ?? 0,
+        memory_percent: d.extra_metadata?.memory_percent ?? 0,
+        bgp_state: d.extra_metadata?.bgp_state ?? "就绪",
+        last_snapshot_at: d.updated_at ? new Date(d.updated_at).toLocaleString() : "暂无",
+        snapshot_hash: d.extra_metadata?.snapshot_hash ?? "-",
+        description: d.description || "",
+        tags: combinedTags,
+        collector_template: d.extra_metadata?.collector_template || "",
+      };
+    });
+  }
+
+  async updateDevice(deviceId: string, payload: {
+    name?: string;
+    ip_address?: string;
+    port?: number;
+    category?: string;
+    platform?: string;
+    description?: string;
+    extra_metadata?: Record<string, any>;
+    credentials?: { username?: string; password?: string };
+  }): Promise<DeviceItem> {
+    const res = await fetch(`/api/v1/devices/${deviceId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => ({}));
+      throw new Error(errJson.detail || `HTTP ${res.status}: Failed to update device`);
+    }
+    const d = await res.json();
+    const explicitTags = Array.isArray(d.extra_metadata?.tags) ? d.extra_metadata.tags : [];
+    const derivedTags = [
+      d.extra_metadata?.env,
+      d.extra_metadata?.vendor,
+      d.extra_metadata?.region,
+    ].filter(Boolean);
+    const combinedTags = Array.from(new Set([...explicitTags, ...derivedTags]));
+
+    return {
       id: String(d.id),
       name: d.name,
       device_type: (["cisco_ios", "huawei_vrp", "arista_eos", "linux"].includes(d.platform)
         ? d.platform
-        : d.platform === "ubuntu"
-        ? "linux"
         : "linux") as any,
-      host: d.ip_address || d.host || "127.0.0.1",
+      category: (d.category === "network" ? "network" : "server") as any,
+      host: d.ip_address || "127.0.0.1",
       port: d.port || 22,
       status: (d.status === "online" ? "online" : d.status === "warning" ? "warning" : "offline") as any,
       cpu_percent: d.extra_metadata?.cpu_percent ?? 0,
@@ -33,7 +93,9 @@ class ApiClient {
       last_snapshot_at: d.updated_at ? new Date(d.updated_at).toLocaleString() : "暂无",
       snapshot_hash: d.extra_metadata?.snapshot_hash ?? "-",
       description: d.description || "",
-    }));
+      tags: combinedTags,
+      collector_template: d.extra_metadata?.collector_template || "",
+    };
   }
 
   async testConnection(deviceId: string): Promise<{ success: boolean; latency_ms: number; message: string }> {
