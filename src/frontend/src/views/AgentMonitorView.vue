@@ -3,7 +3,7 @@
     <!-- 顶部标题与三态子 Tab 切换 (流程界面、警告界面、人工修改审核界面) -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[var(--theme-border)] flex-shrink-0 gap-3">
       <div>
-        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">Agent 监控中心</h1>
+        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">{{ t('monitor.title') }}</h1>
       </div>
 
       <!-- 子 Tab 切换胶囊 -->
@@ -35,8 +35,8 @@
           <div class="w-10 h-10 rounded-full bg-[var(--theme-border-subtle)] mx-auto flex items-center justify-center text-[var(--theme-text-title)] font-bold mb-2">
             ✓
           </div>
-          <div class="font-bold text-sm text-[var(--theme-text-title)]">当前无正在执行的工单任务</div>
-          <p class="text-[11px] max-w-md mx-auto">生产系统运行平稳。当在交互舱或 API 触发网络/主机变更工作流时，此处将实时展示 Temporal Saga 分布式事务执行流水线。</p>
+          <div class="font-bold text-sm text-[var(--theme-text-title)]">{{ t('monitor.emptyRunsTitle') }}</div>
+          <p class="text-[11px] max-w-md mx-auto">{{ t('monitor.emptyRunsDesc') }}</p>
         </div>
 
         <div v-else class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-6">
@@ -50,7 +50,7 @@
               </h2>
             </div>
             <span class="warm-tag warm-tag-teal">
-              ● SSE 同步中 ({{ activeRun.status }})
+              {{ t('monitor.sseSync', { status: activeRun.status }) }}
             </span>
           </div>
 
@@ -107,10 +107,10 @@
           <div class="p-4 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs space-y-2">
             <div class="font-bold text-[var(--theme-text-title)] flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-[var(--theme-primary)]"></span>
-              分布式 Saga 事务与状态锁定记录
+              {{ t('monitor.sagaTitle') }}
             </div>
             <div class="text-[var(--theme-text-muted)] leading-relaxed">
-              当前任务已于预检阶段锁定配置指纹 <code>{{ (activeRun as any)?.snapshot_diff_ref || ((activeRun as any)?.trace_id ? 'sha256:' + (activeRun as any).trace_id.substring(0, 16) : '基线配置已锁定') }}</code>。若后续下发产生网络震荡，Temporal 补偿工作流将立即接管并触发级联回退。
+              {{ t('monitor.sagaDesc') }}
             </div>
           </div>
         </div>
@@ -122,8 +122,8 @@
           <div class="w-10 h-10 rounded-full bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] mx-auto flex items-center justify-center font-bold mb-2">
             ✓
           </div>
-          <div class="font-bold text-sm text-[var(--theme-text-title)]">系统运行平稳，无安全告警</div>
-          <p class="text-[11px] max-w-md mx-auto">当前未检测到生产安全阻断或高危警告事件。所有操作均处于安全基线以内。</p>
+          <div class="font-bold text-sm text-[var(--theme-text-title)]">{{ t('monitor.emptyAlertsTitle') }}</div>
+          <p class="text-[11px] max-w-md mx-auto">{{ t('monitor.emptyAlertsDesc') }}</p>
         </div>
 
         <div
@@ -138,13 +138,13 @@
                 class="px-2 py-0.5 rounded text-[10px] font-bold"
                 :class="alert.level === 'P0' ? 'bg-[var(--theme-danger-bg)] text-[var(--theme-danger)] border border-[var(--theme-danger-border)]' : 'bg-[var(--theme-accent-bg)] text-[#9c6c22]'"
               >
-                {{ alert.level }} 严重警告
+                {{ t('monitor.severeAlert', { level: alert.level }) }}
               </span>
               <span class="font-bold text-xs text-[var(--theme-text-title)]">{{ alert.ruleName }}</span>
               <span class="text-[11px] font-mono text-[var(--theme-text-muted)]">{{ alert.target }}</span>
             </div>
             <div class="text-xs text-[var(--theme-text-body)]">
-              命中了安全规则：<code class="font-mono text-[var(--theme-danger)] bg-[var(--theme-border-subtle)] px-1.5 py-0.5 rounded">{{ alert.matchedCommand }}</code>
+              {{ t('monitor.matchedRule') }}<code class="font-mono text-[var(--theme-danger)] bg-[var(--theme-border-subtle)] px-1.5 py-0.5 rounded">{{ alert.matchedCommand }}</code>
             </div>
             <p class="text-[11px] text-[var(--theme-text-muted)]">{{ alert.detail }}</p>
           </div>
@@ -152,7 +152,7 @@
           <div class="flex items-center gap-2 flex-shrink-0">
             <span class="text-xs font-mono text-[var(--theme-text-muted)]">{{ alert.timestamp }}</span>
             <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[var(--theme-danger-bg)] text-[var(--theme-danger)]">
-              已就地阻断 (BLOCKED)
+              {{ t('monitor.blocked') }}
             </span>
           </div>
         </div>
@@ -168,24 +168,24 @@
           <div class="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
             <div>
               <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-[var(--theme-danger)]">[需审批]</span>
+                <span class="text-xs font-bold text-[var(--theme-danger)]">{{ t('monitor.needReview') }}</span>
                 <span class="text-sm font-bold text-[var(--theme-text-title)]">{{ run.name }}</span>
                 <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--theme-danger-bg)] text-[var(--theme-danger)]">
                   {{ run.pending_approval?.risk_level || 'CRITICAL' }}
                 </span>
               </div>
               <div class="text-xs text-[var(--theme-text-muted)] mt-1 font-mono">
-                目标设备: {{ run.target_device }} | 匹配规则: {{ run.pending_approval?.matched_rule || 'CMD-NET-003' }}
+                {{ t('monitor.targetDevice') }} {{ run.target_device }} | {{ t('monitor.matchedRuleLabel') }} {{ run.pending_approval?.matched_rule || 'CMD-NET-003' }}
               </div>
             </div>
-            <div class="text-xs font-mono text-[var(--theme-text-muted)]">挂起时间: {{ run.pending_approval?.requested_at || '刚刚' }}</div>
+            <div class="text-xs font-mono text-[var(--theme-text-muted)]">{{ t('monitor.holdTime') }} {{ run.pending_approval?.requested_at || '刚刚' }}</div>
           </div>
 
           <!-- 待执行命令草案 (支持操作员人工查看与参数修改) -->
           <div class="space-y-2">
             <div class="flex items-center justify-between text-xs font-semibold text-[var(--theme-text-title)]">
-              <span>待下发配置脚本草案 (人工可编辑/覆盖参数):</span>
-              <span class="text-[11px] text-[var(--theme-text-muted)] font-normal">核准前可微调权重数值</span>
+              <span>{{ t('monitor.draftLabel') }}</span>
+              <span class="text-[11px] text-[var(--theme-text-muted)] font-normal">{{ t('monitor.draftHint') }}</span>
             </div>
             <textarea
               v-model="editableCommands[run.id]"
@@ -200,19 +200,19 @@
               @click="workflowStore.rejectGate(run.id)"
               class="btn-reject"
             >
-              驳回并取消工作流
+              {{ t('monitor.rejectBtn') }}
             </button>
             <button
               @click="workflowStore.approveGate(run.id)"
               class="btn-approve"
             >
-              确认修改并放行下发
+              {{ t('monitor.approveBtn') }}
             </button>
           </div>
         </div>
 
         <div v-if="pendingRuns.length === 0" class="p-12 text-center rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-muted)] text-xs">
-          当前暂无挂起的人工审核工单，系统处于自动化健康运行状态。
+          {{ t('monitor.emptyPending') }}
         </div>
       </div>
     </div>
@@ -223,10 +223,12 @@
 import { ref, computed, onMounted, watch } from "vue";
 import { useWorkflowStore } from "../stores/workflowStore";
 import { useAuditStore } from "../stores/auditStore";
+import { useI18n } from "../i18n";
 import type { WorkflowRunItem } from "../types/models";
 
 const workflowStore = useWorkflowStore();
 const auditStore = useAuditStore();
+const { t } = useI18n();
 const activeSubTab = ref("workflow");
 
 onMounted(() => {
@@ -249,9 +251,9 @@ const securityAlerts = computed(() => {
 });
 
 const subTabs = computed(() => [
-  { id: "workflow", label: "流程界面 (Temporal Pipeline)", badge: 0 },
-  { id: "alerts", label: "警告界面 (High-Risk Alerts)", badge: securityAlerts.value.length },
-  { id: "manual", label: "人工修改与审核页面", badge: workflowStore.pendingApprovalsCount },
+  { id: "workflow", label: t("monitor.tab.workflow"), badge: 0 },
+  { id: "alerts", label: t("monitor.tab.alerts"), badge: securityAlerts.value.length },
+  { id: "manual", label: t("monitor.tab.manual"), badge: workflowStore.pendingApprovalsCount },
 ]);
 
 const activeRun = computed(() => workflowStore.activeRun);

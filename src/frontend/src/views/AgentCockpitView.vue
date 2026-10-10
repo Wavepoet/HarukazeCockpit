@@ -19,21 +19,11 @@
             </g>
           </svg>
         </div>
-        <h2 class="text-base font-bold text-[var(--theme-text-title)]">AI 运维交互座舱就绪</h2>
+        <h2 class="text-base font-bold text-[var(--theme-text-title)]">{{ t('cockpit.readyTitle') }}</h2>
         <p class="text-xs text-[var(--theme-text-muted)] mt-1.5 leading-relaxed">
-          {{ settingsStore.agentMode === 'single' ? '当前处于全栈 SRE 单 Agent 模式，端到端统筹网络设备与 Linux 主机运维。' : '当前处于双 Agent 专业协同模式，由网络设备与主机专家按需分工协同排障。' }}
-          纯净直连后端网关（FastAPI :8000），已同步受管设备资产并接入实时安全规则预检防线。
+          {{ settingsStore.agentMode === 'single' ? t('cockpit.readySingle') : t('cockpit.readyDual') }}
+          {{ t('cockpit.readyLive') }}
         </p>
-        <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
-          <button
-            v-for="tag in quickTags"
-            :key="tag"
-            @click="applyQuickTag(tag)"
-            class="px-3 py-1.5 rounded-xl text-xs bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-title)] hover:border-[var(--theme-primary)] hover:text-[var(--theme-primary)] transition-all shadow-sm"
-          >
-            {{ tag }}
-          </button>
-        </div>
       </div>
 
       <div
@@ -58,7 +48,7 @@
                   class="warm-tag"
                   :class="msg.agentType === 'unified' ? 'warm-tag-teal' : (msg.agentType === 'net' ? 'warm-tag-teal' : 'warm-tag-golden')"
                 >
-                  {{ msg.agentName || (msg.agentType === 'unified' ? '全栈 SRE 智能体' : (msg.agentType === 'net' ? '网络设备 Agent' : '服务器主机 Agent')) }}
+                  {{ msg.agentName || (msg.agentType === 'unified' ? t('cockpit.role.unified') : (msg.agentType === 'net' ? t('cockpit.role.net') : t('cockpit.role.svr'))) }}
                 </span>
                 <span v-if="msg.targetDevice" class="warm-tag warm-tag-neutral">
                   {{ msg.targetDevice }}
@@ -90,10 +80,10 @@
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-[var(--theme-danger)] animate-ping"></span>
-                    <span class="font-bold text-xs text-[var(--theme-danger)]">生产安全阻断门禁 (Approval Required)</span>
+                    <span class="font-bold text-xs text-[var(--theme-danger)]">{{ t('cockpit.gate.title') }}</span>
                   </div>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-danger-bg)] text-[var(--theme-danger)] border border-[var(--theme-danger-border)]">
-                    {{ msg.gate.risk }} 风险
+                    {{ msg.gate.risk }}
                   </span>
                 </div>
 
@@ -109,13 +99,13 @@
                     @click="chatStore.resolveGate(msg.gate.id, 'reject')"
                     class="btn-reject"
                   >
-                    驳回变更
+                    {{ t('cockpit.gate.reject') }}
                   </button>
                   <button
                     @click="chatStore.resolveGate(msg.gate.id, 'approve')"
                     class="btn-approve"
                   >
-                    核准并启动工作流
+                    {{ t('cockpit.gate.approve') }}
                   </button>
                 </div>
               </div>
@@ -126,7 +116,7 @@
                   ✓
                 </div>
                 <div class="flex flex-col">
-                  <span class="font-bold text-xs text-[var(--theme-primary)]">生产安全门禁已核准放行</span>
+                  <span class="font-bold text-xs text-[var(--theme-primary)]">{{ t('cockpit.gate.approved') }}</span>
                   <span class="text-xs text-[var(--theme-text-muted)] mt-0.5">
                     已向 Temporal 注入决策信号 <code>approval_decision -&gt; APPROVED</code>，工作流已恢复调度下发。
                   </span>
@@ -139,7 +129,7 @@
                   ✕
                 </div>
                 <div class="flex flex-col">
-                  <span class="font-bold text-xs text-[var(--theme-danger)]">生产安全门禁已驳回操作</span>
+                  <span class="font-bold text-xs text-[var(--theme-danger)]">{{ t('cockpit.gate.rejected') }}</span>
                   <span class="text-xs text-[var(--theme-text-muted)] mt-0.5">
                     该指令下发已就地终止，审计系统已记录 <code>REJECTED</code> 阻断动作，防范网络震荡。
                   </span>
@@ -158,36 +148,26 @@
             <span class="w-2 h-2 rounded-full bg-[var(--theme-accent)] animate-bounce" style="animation-delay: 150ms"></span>
             <span class="w-2 h-2 rounded-full bg-[var(--theme-danger)] animate-bounce" style="animation-delay: 300ms"></span>
           </div>
-          <span class="text-xs text-[var(--theme-text-muted)] font-mono">Agent 正在调取设备基线快照并执行沙箱预检...</span>
+          <span class="text-xs text-[var(--theme-text-muted)] font-mono">{{ t('cockpit.typing') }}</span>
         </div>
       </div>
     </div>
 
     <!-- 底部指令交互舱 (Floating Dock) -->
     <div class="chat-dock">
-      <div class="dock-context-bar">
-        <div class="dock-tags">
-          <span
-            v-for="tag in quickTags"
-            :key="tag"
-            @click="applyQuickTag(tag)"
-            class="dock-tag"
-          >
-            {{ tag }}
-          </span>
-        </div>
+      <div class="dock-context-bar justify-end">
         <div class="flex items-center gap-3">
           <button
             v-if="chatStore.isTyping"
             @click="chatStore.stopStreaming()"
             class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--theme-danger-bg)] text-[var(--theme-danger)] border border-[var(--theme-danger-border)] hover:bg-[var(--theme-danger)] hover:text-white transition-all flex items-center gap-1.5"
-            title="停止当前推理"
+            :title="t('cockpit.stop')"
           >
             <span class="w-2 h-2 rounded-sm bg-current"></span>
-            <span>停止生成</span>
+            <span>{{ t('cockpit.stop') }}</span>
           </button>
           <div class="text-[11px] text-[var(--theme-text-muted)] hidden sm:block">
-            按 Enter 发送指令
+            {{ t('cockpit.enterHint') }}
           </div>
         </div>
       </div>
@@ -199,7 +179,7 @@
           type="text"
           id="dockInput"
           class="dock-input"
-          placeholder="输入自然语言意图或运维指令（例如：检查受管链路状态、下发 BGP 策略、生成回滚脚本）..."
+          :placeholder="t('cockpit.placeholder')"
         />
         <button
           @click="handleSend"
@@ -218,38 +198,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, onMounted, watch } from "vue";
+import { ref, nextTick, onMounted, watch } from "vue";
 import { useChatStore } from "../stores/chatStore";
 import { useDeviceStore } from "../stores/deviceStore";
 import { useWorkflowStore } from "../stores/workflowStore";
 import { useSettingsStore } from "../stores/settingsStore";
+import { useI18n } from "../i18n";
 
 const chatStore = useChatStore();
 const deviceStore = useDeviceStore();
 const workflowStore = useWorkflowStore();
 const settingsStore = useSettingsStore();
+const { t } = useI18n();
 const inputQuery = ref("");
 const streamRef = ref<HTMLElement | null>(null);
-
-const quickTags = computed(() => {
-  const deviceTags = deviceStore.devices.slice(0, 2).map((d) => `@${d.name}`);
-  if (settingsStore.agentMode === "single") {
-    return [
-      ...deviceTags,
-      "@全栈SRE",
-      "全链路连通性巡检",
-      "BGP 路由防漂移",
-      "主机端口与安全审计",
-    ];
-  }
-  return [
-    ...deviceTags,
-    "@网络Agent",
-    "BGP 防漂移巡检",
-    "@主机Agent",
-    "主机防火墙审计",
-  ];
-});
 
 onMounted(async () => {
   if (deviceStore.devices.length === 0) {
@@ -259,14 +221,6 @@ onMounted(async () => {
     await workflowStore.fetchRuns();
   }
 });
-
-function applyQuickTag(tag: string) {
-  if (settingsStore.agentMode === "single") {
-    inputQuery.value = `对目标 ${tag} 进行全链路连通性与配置基线巡检，输出安全预检方案`;
-  } else {
-    inputQuery.value = `对目标 ${tag} 执行 BGP 宣告与路由表冗余度巡检，输出沙箱预演草案`;
-  }
-}
 
 function scrollToBottom() {
   nextTick(() => {

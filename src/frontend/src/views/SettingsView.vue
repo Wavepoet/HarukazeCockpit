@@ -3,14 +3,14 @@
     <!-- 顶部标题栏 -->
     <div class="flex items-center justify-between pb-4 border-b border-[var(--theme-border)] flex-shrink-0">
       <div>
-        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">系统设置中心</h1>
+        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">{{ t('settings.title') }}</h1>
       </div>
 
       <!-- 保存提示状态 -->
       <div class="flex items-center gap-2">
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)]">
           <span class="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)]"></span>
-          配置已自动持久化
+          {{ t('settings.autoPersisted') }}
         </span>
       </div>
     </div>
@@ -40,7 +40,7 @@
           <!-- 界面皮肤外观 -->
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
             <div class="border-b border-[var(--theme-border)] pb-3">
-              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">界面皮肤与视觉主题</h2>
+              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.theme.title') }}</h2>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
@@ -53,9 +53,9 @@
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
                     <span class="w-3.5 h-3.5 rounded-full bg-[#d4a088] border border-black/10"></span>
-                    <span class="text-xs font-bold text-[var(--theme-text-title)]">暖色仪表盘</span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ t('settings.theme.warm') }}</span>
                   </div>
-                  <span v-if="themeStore.currentTheme === 'warm'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">使用中</span>
+                  <span v-if="themeStore.currentTheme === 'warm'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">{{ t('settings.theme.active') }}</span>
                 </div>
                 <div class="flex gap-1.5 pt-1">
                   <span class="w-4 h-4 rounded-full bg-[#d4a088]"></span>
@@ -74,9 +74,9 @@
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
                     <span class="w-3.5 h-3.5 rounded-full bg-[#1e1917] border border-[#56aba8]/60"></span>
-                    <span class="text-xs font-bold text-[var(--theme-text-title)]">暖色暗色</span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ t('settings.theme.warmDark') }}</span>
                   </div>
-                  <span v-if="themeStore.currentTheme === 'warm-dark'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">使用中</span>
+                  <span v-if="themeStore.currentTheme === 'warm-dark'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">{{ t('settings.theme.active') }}</span>
                 </div>
                 <div class="flex gap-1.5 pt-1">
                   <span class="w-4 h-4 rounded-full bg-[#1e1917] border border-white/20"></span>
@@ -95,9 +95,9 @@
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
                     <span class="w-3.5 h-3.5 rounded-full bg-[#eb5757]"></span>
-                    <span class="text-xs font-bold text-[var(--theme-text-title)]">Notion 极简风</span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ t('settings.theme.notion') }}</span>
                   </div>
-                  <span v-if="themeStore.currentTheme === 'notion'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#eb5757] text-white">使用中</span>
+                  <span v-if="themeStore.currentTheme === 'notion'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#eb5757] text-white">{{ t('settings.theme.active') }}</span>
                 </div>
                 <div class="flex gap-1.5 pt-1">
                   <span class="w-4 h-4 rounded-full bg-[#f7f6f3] border border-gray-300"></span>
@@ -116,9 +116,9 @@
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
                     <span class="w-3.5 h-3.5 rounded-full bg-[#191919] border border-[#eb5757]/60"></span>
-                    <span class="text-xs font-bold text-[var(--theme-text-title)]">Notion 暗色</span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ t('settings.theme.notionDark') }}</span>
                   </div>
-                  <span v-if="themeStore.currentTheme === 'notion-dark'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#eb5757] text-white">使用中</span>
+                  <span v-if="themeStore.currentTheme === 'notion-dark'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#eb5757] text-white">{{ t('settings.theme.active') }}</span>
                 </div>
                 <div class="flex gap-1.5 pt-1">
                   <span class="w-4 h-4 rounded-full bg-[#191919] border border-white/20"></span>
@@ -134,16 +134,16 @@
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
             <div class="border-b border-[var(--theme-border)] pb-3 flex items-center justify-between">
               <div>
-                <h2 class="text-sm font-bold text-[var(--theme-text-title)]">后端网关与运行状态 (Gateway Connectivity)</h2>
+                <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.gateway.title') }}</h2>
                 <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-                  系统采用纯净 Live 直连架构，数据实时同步于后端服务与真实设备
+                  {{ t('settings.gateway.desc') }}
                 </p>
               </div>
               <button
                 @click="handleProbe"
                 class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--theme-border-subtle)] hover:bg-[var(--theme-border)] text-[var(--theme-text-title)] border border-[var(--theme-border)] transition-colors flex items-center gap-1.5"
               >
-                <span>重新探测健康状态</span>
+                <span>{{ t('settings.gateway.probe') }}</span>
               </button>
             </div>
 
@@ -153,35 +153,41 @@
                 <div class="flex flex-col">
                   <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-[var(--theme-text-title)]">
-                      {{ modeStore.backendOnline ? 'FastAPI 生产后端直连' : '后端服务离线或无法连通' }}
+                      {{ modeStore.backendOnline ? t('settings.gateway.online') : t('settings.gateway.offline') }}
                     </span>
                     <span
                       class="px-2 py-0.5 rounded text-[10px] font-bold"
                       :class="modeStore.backendOnline ? 'bg-[var(--theme-primary-bg)] text-[var(--theme-primary)]' : 'bg-[var(--theme-danger-bg)] text-[var(--theme-danger)]'"
                     >
-                      {{ modeStore.backendOnline ? 'HEALTHY :8000' : 'OFFLINE' }}
+                      {{ modeStore.backendOnline ? t('settings.gateway.healthy') : t('settings.gateway.unhealthy') }}
                     </span>
                   </div>
                   <span class="text-[11px] text-[var(--theme-text-muted)] mt-0.5">
-                    直连 FastAPI、Temporal Saga 工作流引擎 (:7233) 与 SSH/NETCONF 设备适配器。
+                    {{ t('settings.gateway.details') }}
                   </span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 语言偏好设置 -->
+          <!-- 语言偏好设置 (Dropdown Select) -->
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
-            <h2 class="text-sm font-bold text-[var(--theme-text-title)]">界面语言设置 (Language)</h2>
-            <div class="flex items-center gap-4">
-              <label class="flex items-center gap-2 text-xs text-[var(--theme-text-title)] cursor-pointer">
-                <input type="radio" v-model="settingsStore.language" value="zh-CN" class="text-[var(--theme-primary)] focus:ring-[var(--theme-primary)]" />
-                <span>简体中文 (Chinese Simplified)</span>
-              </label>
-              <label class="flex items-center gap-2 text-xs text-[var(--theme-text-title)] cursor-pointer">
-                <input type="radio" v-model="settingsStore.language" value="en-US" class="text-[var(--theme-primary)] focus:ring-[var(--theme-primary)]" />
-                <span>English (US)</span>
-              </label>
+            <div class="border-b border-[var(--theme-border)] pb-3">
+              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.lang.title') }}</h2>
+              <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
+                {{ t('settings.lang.desc') }}
+              </p>
+            </div>
+            <div class="space-y-2">
+              <label class="text-xs font-semibold text-[var(--theme-text-title)]">{{ t('settings.lang.selectLabel') }}</label>
+              <select
+                v-model="settingsStore.language"
+                @change="handleLanguageChange"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none"
+              >
+                <option value="zh-CN">{{ t('settings.lang.zh') }}</option>
+                <option value="en-US">{{ t('settings.lang.en') }}</option>
+              </select>
             </div>
           </div>
         </div>
@@ -444,14 +450,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, h } from "vue";
+import { ref, computed, h } from "vue";
 import { useThemeStore } from "../stores/themeStore";
 import { useModeStore } from "../stores/modeStore";
 import { useSettingsStore } from "../stores/settingsStore";
+import { useI18n } from "../i18n";
 
 const themeStore = useThemeStore();
 const modeStore = useModeStore();
 const settingsStore = useSettingsStore();
+const { t } = useI18n();
 
 const activeTab = ref("system");
 const toastMessage = ref("");
@@ -467,6 +475,13 @@ function showToast(msg: string, type: "success" | "info" = "success") {
   }, 3500);
 }
 
+function handleLanguageChange() {
+  const msg = settingsStore.language === "zh-CN"
+    ? t("settings.lang.switched", undefined, "界面语言已切换至简体中文")
+    : t("settings.lang.switched", undefined, "Switched interface language to English (US)");
+  showToast(msg, "success");
+}
+
 async function handleProbe() {
   await modeStore.probeBackend();
   if (modeStore.backendOnline) {
@@ -476,10 +491,10 @@ async function handleProbe() {
   }
 }
 
-const settingTabs = [
+const settingTabs = computed(() => [
   {
     id: "system",
-    label: "系统与外观设置",
+    label: t("settings.tab.system"),
     icon: () =>
       h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
         h("circle", { cx: "12", cy: "12", r: "3" }),
@@ -488,7 +503,7 @@ const settingTabs = [
   },
   {
     id: "ai",
-    label: "AI 模型与 Skills 设置",
+    label: t("settings.tab.ai"),
     icon: () =>
       h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
         h("path", { d: "M12 2a2 2 0 0 1 2 2v2h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4V4a2 2 0 0 1 2-2z" }),
@@ -499,7 +514,7 @@ const settingTabs = [
   },
   {
     id: "strategy",
-    label: "Agent 策略设置",
+    label: t("settings.tab.strategy"),
     icon: () =>
       h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
         h("path", { d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" }),
@@ -507,7 +522,7 @@ const settingTabs = [
   },
   {
     id: "other",
-    label: "其他高级设置",
+    label: t("settings.tab.other"),
     icon: () =>
       h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
         h("circle", { cx: "12", cy: "12", r: "10" }),
@@ -515,5 +530,5 @@ const settingTabs = [
         h("line", { x1: "12", y1: "8", x2: "12.01", y2: "8" }),
       ]),
   },
-];
+]);
 </script>

@@ -44,7 +44,7 @@
           'w-7 h-7 rounded-lg hover:bg-[var(--theme-border-subtle)]': !isCollapsed,
           'collapsed-floating-toggle': isCollapsed
         }"
-        :title="isCollapsed ? '展开侧边栏' : '收起侧边栏'"
+        :title="isCollapsed ? t('sidebar.expand') : t('sidebar.collapse')"
       >
         <svg
           class="w-3.5 h-3.5 transition-transform duration-300"
@@ -66,7 +66,7 @@
         <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--theme-success)] border-2 border-[var(--theme-bg-card)] status-dot-pulse"></span>
       </div>
       <div class="flex flex-col truncate text-xs">
-        <span class="font-semibold text-[var(--theme-text-title)]">运维指挥官</span>
+        <span class="font-semibold text-[var(--theme-text-title)]">{{ t('sidebar.commander') }}</span>
         <span class="text-[var(--theme-text-muted)] font-mono truncate">sre-lead@cluster</span>
       </div>
     </div>
@@ -118,9 +118,9 @@
       <!-- 引擎状态监控指示器 -->
       <div v-if="!isCollapsed" class="flex flex-col gap-1 text-[10px] text-[var(--theme-text-muted)] font-mono">
         <div class="flex items-center justify-between">
-          <span>{{ settingsStore.agentMode === 'single' ? '全栈 Agent 状态:' : '双 Agent 协同状态:' }}</span>
+          <span>{{ settingsStore.agentMode === 'single' ? t('sidebar.status.unifiedAgent') : t('sidebar.status.dualAgent') }}</span>
           <span class="text-[var(--theme-primary)] font-bold">
-            {{ settingsStore.agentMode === 'single' ? 'ONLINE 单核全栈' : 'ONLINE 双核协同' }}
+            {{ settingsStore.agentMode === 'single' ? t('sidebar.status.singleOnline') : t('sidebar.status.dualOnline') }}
           </span>
         </div>
         <div
@@ -130,7 +130,7 @@
           <div class="flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full" :class="modeStore.backendOnline ? 'bg-[var(--theme-primary)] animate-pulse' : 'bg-[var(--theme-danger)]'"></span>
             <span class="font-bold text-[11px]" :class="modeStore.backendOnline ? 'text-[var(--theme-primary)]' : 'text-[var(--theme-danger)]'">
-              {{ modeStore.backendOnline ? 'LIVE 生产' : '网关离线' }}
+              {{ modeStore.backendOnline ? t('sidebar.status.live') : t('sidebar.status.offline') }}
             </span>
           </div>
           <span class="text-[9px] px-1.5 py-0.5 rounded font-mono font-bold" :class="modeStore.backendOnline ? 'bg-[var(--theme-primary)] text-white' : 'bg-[var(--theme-danger)] text-white'">
@@ -138,7 +138,7 @@
           </span>
         </div>
         <div class="flex items-center justify-between">
-          <span>Temporal 引擎:</span>
+          <span>{{ t('sidebar.status.temporal') }}</span>
           <span class="text-[var(--theme-primary)]">:7233</span>
         </div>
       </div>
@@ -148,9 +148,9 @@
         v-if="workflowStore.pendingApprovalsCount > 0"
         @click="selectTab('view-monitor')"
         class="pending-alert-badge cursor-pointer p-2 rounded-lg bg-[var(--theme-danger-bg)] border border-[var(--theme-danger-border)] text-[var(--theme-danger)] flex items-center justify-between text-xs"
-        title="点击跳转 Agent 监控审核页面"
+        :title="t('sidebar.nav.monitor')"
       >
-        <span v-if="!isCollapsed" class="font-semibold text-[11px]">安全门禁待审批</span>
+        <span v-if="!isCollapsed" class="font-semibold text-[11px]">{{ t('sidebar.pendingApproval') }}</span>
         <span class="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-[var(--theme-danger)] text-white badge-count">
           {{ workflowStore.pendingApprovalsCount }}
         </span>
@@ -165,11 +165,13 @@ import { useThemeStore } from "../../stores/themeStore";
 import { useModeStore } from "../../stores/modeStore";
 import { useWorkflowStore } from "../../stores/workflowStore";
 import { useSettingsStore } from "../../stores/settingsStore";
+import { useI18n } from "../../i18n";
 
 const themeStore = useThemeStore();
 const modeStore = useModeStore();
 const workflowStore = useWorkflowStore();
 const settingsStore = useSettingsStore();
+const { t } = useI18n();
 
 const themeLabel = computed(() => {
   switch (themeStore.currentTheme) {
@@ -214,11 +216,11 @@ function setTabRef(id: string, el: any) {
   if (el) tabElements.value[id] = el;
 }
 
-// 7 大顶级模块导航定义 (严格对照 web前端页面.dio)
-const navTabs = [
+// 7 大顶级模块导航定义 (严格对照 web前端页面.dio，响应式支持多语言)
+const navTabs = computed(() => [
   {
     id: "view-dashboard",
-    label: "仪表盘",
+    label: t("sidebar.nav.dashboard"),
     icon: () =>
       h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
         h("rect", { x: "3", y: "3", width: "7", height: "7", rx: "1.5" }),
@@ -229,7 +231,7 @@ const navTabs = [
   },
   {
     id: "view-chat",
-    label: "Agent 操作界面",
+    label: t("sidebar.nav.chat"),
     icon: () =>
       h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
         h("path", { d: "M12 2a2 2 0 0 1 2 2v2h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4V4a2 2 0 0 1 2-2z" }),
@@ -240,7 +242,7 @@ const navTabs = [
   },
   {
     id: "view-monitor",
-    label: "Agent 监控界面",
+    label: t("sidebar.nav.monitor"),
     icon: () =>
       h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
         h("circle", { cx: "18", cy: "6", r: "3" }),
@@ -251,7 +253,7 @@ const navTabs = [
   },
   {
     id: "view-connections",
-    label: "链接配置",
+    label: t("sidebar.nav.connections"),
     icon: () =>
       h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
         h("path", { d: "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" }),
@@ -260,7 +262,7 @@ const navTabs = [
   },
   {
     id: "view-terminal",
-    label: "Web-PTY 终端",
+    label: t("sidebar.nav.terminal"),
     icon: () =>
       h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
         h("polyline", { points: "4 17 10 11 4 5" }),
@@ -269,7 +271,7 @@ const navTabs = [
   },
   {
     id: "view-permissions",
-    label: "Agent 权限设置",
+    label: t("sidebar.nav.permissions"),
     icon: () =>
       h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
         h("rect", { x: "3", y: "11", width: "18", height: "11", rx: "2", ry: "2" }),
@@ -278,7 +280,7 @@ const navTabs = [
   },
   {
     id: "view-logs-reports",
-    label: "日志与报告仓库",
+    label: t("sidebar.nav.logsReports"),
     icon: () =>
       h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
         h("path", { d: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20" }),
@@ -289,14 +291,14 @@ const navTabs = [
   },
   {
     id: "view-settings",
-    label: "系统设置",
+    label: t("sidebar.nav.settings"),
     icon: () =>
       h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
         h("circle", { cx: "12", cy: "12", r: "3" }),
         h("path", { d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" }),
       ]),
   },
-];
+]);
 
 function selectTab(id: string) {
   activeTab.value = id;

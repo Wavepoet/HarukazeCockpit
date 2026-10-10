@@ -3,7 +3,7 @@
     <!-- 顶部概览与控制栏 -->
     <div class="flex items-center justify-between pb-4 border-b border-[var(--theme-border)] flex-shrink-0">
       <div>
-        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">手动交互终端 (Web-PTY)</h1>
+        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">{{ t('terminal.title') }}</h1>
       </div>
 
       <!-- 设备选择与会话控制 -->
@@ -29,9 +29,9 @@
         <button
           @click="clearTerminal"
           class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--theme-bg-card)] text-[var(--theme-text-body)] hover:text-[var(--theme-text-title)] hover:bg-[var(--theme-border-subtle)] border border-[var(--theme-border)] transition-all shadow-sm"
-          title="清理终端屏幕"
+          :title="t('terminal.clearTooltip')"
         >
-          清屏
+          {{ t('terminal.clear') }}
         </button>
 
         <!-- 重连按钮 -->
@@ -39,7 +39,7 @@
           @click="reconnectTerminal"
           class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] hover:bg-[var(--theme-primary)] hover:text-white border border-[var(--theme-primary-border)] transition-all flex items-center gap-1 shadow-sm"
         >
-          <span>重连</span>
+          <span>{{ t('terminal.reconnect') }}</span>
         </button>
       </div>
     </div>
@@ -78,12 +78,12 @@
         <!-- 终端底栏状态信息 -->
         <div class="px-4 py-1.5 bg-[var(--theme-bg-terminal-header)] border-t border-[var(--theme-border-terminal)] flex items-center justify-between text-[11px] font-mono text-neutral-400 select-none flex-shrink-0">
           <div class="flex items-center gap-3">
-            <span>规则防御: <strong class="text-[var(--theme-primary)]">P0_CRITICAL (BLOCK & SIGINT)</strong></span>
+            <span>{{ t('terminal.defense') }} <strong class="text-[var(--theme-primary)]">P0_CRITICAL (BLOCK & SIGINT)</strong></span>
             <span>•</span>
-            <span>传输模式: <strong class="text-[var(--theme-primary)]">LIVE 网关直连</strong></span>
+            <span>{{ t('terminal.mode') }}</span>
           </div>
           <div class="flex items-center gap-2">
-            <span>视口: {{ terminalCols }}x{{ terminalRows }}</span>
+            <span>{{ t('terminal.viewport') }} {{ terminalCols }}x{{ terminalRows }}</span>
           </div>
         </div>
       </div>
@@ -99,12 +99,14 @@ import "@xterm/xterm/css/xterm.css";
 import { useDeviceStore } from "../stores/deviceStore";
 import { useTerminalStore } from "../stores/terminalStore";
 import { useThemeStore } from "../stores/themeStore";
+import { useI18n } from "../i18n";
 import { TerminalWsClient } from "../api/terminal-ws";
 import type { DeviceItem } from "../types/models";
 
 const deviceStore = useDeviceStore();
 const terminalStore = useTerminalStore();
 const themeStore = useThemeStore();
+const { t } = useI18n();
 
 const selectedDeviceId = ref<string>(
   terminalStore.currentDeviceId ||

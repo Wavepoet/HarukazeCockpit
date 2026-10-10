@@ -3,7 +3,7 @@
     <!-- 顶部标题与 Tag 搜索栏 (严格对照 dio 中的 tag 搜索功能规划) -->
     <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-[var(--theme-border)] flex-shrink-0 gap-4">
       <div>
-        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">日志与报告仓库系统</h1>
+        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">{{ t('logs.title') }}</h1>
       </div>
 
       <!-- Tag 快捷搜索过滤输入框 -->
@@ -12,7 +12,7 @@
           <input
             v-model="searchTag"
             type="text"
-            placeholder="按 Tag 或设备筛选（如 #bgp, #cisco, #audit）..."
+            :placeholder="t('logs.searchPlaceholder')"
             class="w-full px-3.5 py-1.5 pl-8 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)] font-mono"
           />
           <svg class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-[var(--theme-text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -47,8 +47,8 @@
           <div class="w-10 h-10 rounded-full bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] mx-auto flex items-center justify-center font-bold mb-2">
             ✓
           </div>
-          <div class="font-bold text-sm text-[var(--theme-text-title)]">暂无审计流水记录</div>
-          <p class="text-[11px] max-w-md mx-auto">系统处于安全监听态。操作员或 Agent 通过交互舱/终端下发命令时，防线将在此处进行实时存证与哈希校验。</p>
+          <div class="font-bold text-sm text-[var(--theme-text-title)]">{{ t('logs.emptyLogsTitle') }}</div>
+          <p class="text-[11px] max-w-md mx-auto">{{ t('logs.emptyLogsDesc') }}</p>
         </div>
 
         <div
@@ -83,8 +83,8 @@
           <div class="w-10 h-10 rounded-full bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] mx-auto flex items-center justify-center font-bold mb-2">
             📄
           </div>
-          <div class="font-bold text-sm text-[var(--theme-text-title)]">暂无变更割接验收报告</div>
-          <p class="text-[11px] max-w-md mx-auto">发起生产设备变更工作流并通过自动化验收核验后，系统将自动汇总配置差异并在此生成归档验收报告。</p>
+          <div class="font-bold text-sm text-[var(--theme-text-title)]">{{ t('logs.emptyReportsTitle') }}</div>
+          <p class="text-[11px] max-w-md mx-auto">{{ t('logs.emptyReportsDesc') }}</p>
         </div>
 
         <div
@@ -105,16 +105,16 @@
               <span v-for="tag in rep.tags" :key="tag" class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]">
                 {{ tag }}
               </span>
-              <span class="text-[10px] font-mono text-[var(--theme-text-muted)]">生成时间: {{ rep.date }}</span>
+              <span class="text-[10px] font-mono text-[var(--theme-text-muted)]">{{ t('logs.generatedAt') }} {{ rep.date }}</span>
             </div>
           </div>
 
           <div class="flex items-center gap-2 flex-shrink-0">
             <button class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-[var(--theme-border)] hover:bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] transition-colors">
-              查看报告全文
+              {{ t('logs.viewFullReport') }}
             </button>
             <button class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white shadow-sm transition-colors">
-              导出 PDF / Markdown
+              {{ t('logs.exportReport') }}
             </button>
           </div>
         </div>
@@ -126,8 +126,8 @@
           <div class="w-10 h-10 rounded-full bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] mx-auto flex items-center justify-center font-bold mb-2">
             🔍
           </div>
-          <div class="font-bold text-sm text-[var(--theme-text-title)]">暂无巡检与防漂移核验记录</div>
-          <p class="text-[11px] max-w-md mx-auto">配置比对检查器与安全合规核验器运行后，此处将实时展示各设备的合规判定与基线比对结果。</p>
+          <div class="font-bold text-sm text-[var(--theme-text-title)]">{{ t('logs.emptyInspectorsTitle') }}</div>
+          <p class="text-[11px] max-w-md mx-auto">{{ t('logs.emptyInspectorsDesc') }}</p>
         </div>
 
         <div
@@ -150,8 +150,8 @@
           </div>
 
           <div class="flex items-center justify-between text-xs text-[var(--theme-text-body)]">
-            <span>检查对象: <code class="font-mono">{{ ins.targetDevice }}</code></span>
-            <span class="font-bold text-[var(--theme-primary)]">检查结果: {{ ins.verdict }}</span>
+            <span>{{ t('logs.insTarget') }} <code class="font-mono">{{ ins.targetDevice }}</code></span>
+            <span class="font-bold text-[var(--theme-primary)]">{{ t('logs.insVerdict') }} {{ ins.verdict }}</span>
           </div>
           <p class="text-[11px] text-[var(--theme-text-muted)] leading-relaxed">{{ ins.detail }}</p>
         </div>
@@ -163,8 +163,10 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useAuditStore } from "../stores/auditStore";
+import { useI18n } from "../i18n";
 
 const auditStore = useAuditStore();
+const { t } = useI18n();
 
 onMounted(() => {
   auditStore.fetchLogs();
@@ -174,9 +176,9 @@ const activeRepoTab = ref("logs");
 const searchTag = ref("");
 
 const repoTabs = computed(() => [
-  { id: "logs", label: "日志仓库 (Log Repository)", count: displayLogs.value.length },
-  { id: "reports", label: "报告仓库 (Report Repository)", count: displayReports.value.length },
-  { id: "inspectors", label: "检查器检查日志 (Inspector Logs)", count: displayInspectors.value.length },
+  { id: "logs", label: t("logs.tab.logs"), count: displayLogs.value.length },
+  { id: "reports", label: t("logs.tab.reports"), count: displayReports.value.length },
+  { id: "inspectors", label: t("logs.tab.inspectors"), count: displayInspectors.value.length },
 ]);
 
 const displayLogs = computed(() => {

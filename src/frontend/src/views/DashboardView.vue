@@ -3,7 +3,7 @@
     <!-- 顶部标题与模块化操作栏 -->
     <div class="flex items-center justify-between pb-4 border-b border-[var(--theme-border)] flex-shrink-0">
       <div>
-        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">模块化监控仪表盘</h1>
+        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">{{ t('dashboard.title') }}</h1>
       </div>
 
       <!-- 模块化仪表管理工具 -->
@@ -16,7 +16,7 @@
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
-          <span>配置添加仪表</span>
+          <span>{{ t('dashboard.addWidget') }}</span>
         </button>
       </div>
     </div>
@@ -27,7 +27,7 @@
       <div class="interactive-card p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between cursor-default">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-[var(--theme-text-muted)]">
-            {{ settingsStore.agentMode === 'single' ? '全栈 SRE 智能体状态' : '双 Agent 智能体状态' }}
+            {{ settingsStore.agentMode === 'single' ? t('dashboard.stat.agentSingle') : t('dashboard.stat.agentDual') }}
           </span>
           <span class="w-2.5 h-2.5 rounded-full bg-[var(--theme-primary)] animate-pulse"></span>
         </div>
@@ -36,17 +36,17 @@
             {{ settingsStore.agentMode === 'single' ? '1 / 1' : '2 / 2' }}
           </span>
           <span class="text-xs font-semibold text-[var(--theme-primary)]">
-            {{ settingsStore.agentMode === 'single' ? '单核全栈在线' : '双核协同在线' }}
+            {{ settingsStore.agentMode === 'single' ? t('dashboard.stat.singleOnline') : t('dashboard.stat.dualOnline') }}
           </span>
         </div>
         <div class="flex items-center justify-between pt-2 border-t border-[var(--theme-border-subtle)] text-[11px] text-[var(--theme-text-muted)]">
           <template v-if="settingsStore.agentMode === 'single'">
-            <span>端到端统一 SRE 架构</span>
-            <span>网络与主机一体化</span>
+            <span>{{ t('dashboard.stat.singleSub').split('|')[0].trim() }}</span>
+            <span>{{ t('dashboard.stat.singleSub').split('|')[1].trim() }}</span>
           </template>
           <template v-else>
-            <span>网络设备 Agent: Cisco/VRP</span>
-            <span>主机 Agent: Linux</span>
+            <span>{{ t('dashboard.stat.dualSub').split('|')[0].trim() }}</span>
+            <span>{{ t('dashboard.stat.dualSub').split('|')[1].trim() }}</span>
           </template>
         </div>
       </div>
@@ -54,50 +54,50 @@
       <!-- 指标卡片 2: 设备总览与连通率 -->
       <div class="interactive-card p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between cursor-default">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-[var(--theme-text-muted)]">受管设备资产连通率</span>
+          <span class="text-xs font-semibold text-[var(--theme-text-muted)]">{{ t('dashboard.stat.devices') }}</span>
           <span class="text-xs font-mono font-bold text-[var(--theme-primary)]">{{ connectionRate }}%</span>
         </div>
         <div class="my-3 flex items-baseline gap-2">
-          <span class="text-2xl font-bold text-[var(--theme-text-title)]">{{ deviceStore.devices.length }} 台</span>
-          <span class="text-xs text-[var(--theme-text-muted)]">无客户端 Agentless</span>
+          <span class="text-2xl font-bold text-[var(--theme-text-title)]">{{ deviceStore.devices.length }}</span>
+          <span class="text-xs text-[var(--theme-text-muted)]">{{ t('dashboard.stat.agentless') }}</span>
         </div>
         <div class="flex items-center justify-between pt-2 border-t border-[var(--theme-border-subtle)] text-[11px] text-[var(--theme-text-muted)]">
-          <span>SSH/NETCONF 直连</span>
-          <span>在线设备: {{ onlineDeviceCount }} 台</span>
+          <span>{{ t('dashboard.stat.sshConn') }}</span>
+          <span>{{ t('dashboard.stat.onlineDevices', { count: onlineDeviceCount }) }}</span>
         </div>
       </div>
 
       <!-- 指标卡片 3: 安全门禁与阻断数 -->
       <div class="interactive-card p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between cursor-default">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-[var(--theme-text-muted)]">安全门禁待审批</span>
+          <span class="text-xs font-semibold text-[var(--theme-text-muted)]">{{ t('dashboard.stat.pendingApprovals') }}</span>
           <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-danger-bg)] text-[var(--theme-danger)] border border-[var(--theme-danger-border)]">
-            需人工复核
+            {{ t('dashboard.stat.needReview') }}
           </span>
         </div>
         <div class="my-3 flex items-baseline gap-2">
-          <span class="text-2xl font-bold text-[var(--theme-danger)]">{{ workflowStore.pendingApprovalsCount }} 单</span>
-          <span class="text-xs text-[var(--theme-text-muted)]">高危防御挂起</span>
+          <span class="text-2xl font-bold text-[var(--theme-danger)]">{{ workflowStore.pendingApprovalsCount }}</span>
+          <span class="text-xs text-[var(--theme-text-muted)]">{{ t('dashboard.stat.highRiskHold') }}</span>
         </div>
         <div class="flex items-center justify-between pt-2 border-t border-[var(--theme-border-subtle)] text-[11px] text-[var(--theme-text-muted)]">
-          <span>已放行审计: {{ allowedCount }} 次</span>
-          <span>就地阻断: {{ blockedCount }} 次</span>
+          <span>{{ t('dashboard.stat.allowed', { count: allowedCount }) }}</span>
+          <span>{{ t('dashboard.stat.blocked', { count: blockedCount }) }}</span>
         </div>
       </div>
 
       <!-- 指标卡片 4: 规则防线流水线 -->
       <div class="interactive-card p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between cursor-default">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-[var(--theme-text-muted)]">安全规则引擎总库</span>
+          <span class="text-xs font-semibold text-[var(--theme-text-muted)]">{{ t('dashboard.stat.rules') }}</span>
           <span class="text-xs font-mono font-bold text-[var(--theme-accent)]">Live Guard</span>
         </div>
         <div class="my-3 flex items-baseline gap-2">
-          <span class="text-2xl font-bold text-[var(--theme-text-title)]">{{ ruleStore.rules.length }} 条</span>
-          <span class="text-xs text-[var(--theme-text-muted)]">正则与命令白名单</span>
+          <span class="text-2xl font-bold text-[var(--theme-text-title)]">{{ ruleStore.rules.length }}</span>
+          <span class="text-xs text-[var(--theme-text-muted)]">{{ t('dashboard.stat.rulesDesc') }}</span>
         </div>
         <div class="flex items-center justify-between pt-2 border-t border-[var(--theme-border-subtle)] text-[11px] text-[var(--theme-text-muted)]">
-          <span>防漂移校验: 开启</span>
-          <span>自动逆向补偿: 就绪</span>
+          <span>{{ t('dashboard.stat.antiDrift') }}</span>
+          <span>{{ t('dashboard.stat.autoComp') }}</span>
         </div>
       </div>
     </div>
@@ -109,7 +109,7 @@
         <div class="flex items-center justify-between pb-3 border-b border-[var(--theme-border)]">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full" :class="displayThroughputBars.length > 0 ? 'bg-[var(--theme-primary)] animate-pulse' : 'bg-gray-400'"></span>
-            <span class="text-sm font-bold text-[var(--theme-text-title)]">命令执行吞吐与实时网络延迟 (Latency / Throughput)</span>
+            <span class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('dashboard.chart.title') }}</span>
           </div>
           <span class="text-xs text-[var(--theme-text-muted)] font-mono">{{ throughputStatusText }}</span>
         </div>
@@ -119,9 +119,9 @@
           <div class="w-10 h-10 rounded-full bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] mx-auto flex items-center justify-center font-bold mb-1">
             ⚡
           </div>
-          <div class="font-bold text-sm text-[var(--theme-text-title)]">暂无实时命令吞吐与网络延迟数据</div>
+          <div class="font-bold text-sm text-[var(--theme-text-title)]">{{ t('dashboard.chart.emptyTitle') }}</div>
           <p class="text-[11px] text-[var(--theme-text-muted)] max-w-md mx-auto leading-relaxed">
-            生产环境处于待命监听就绪态。当在交互舱或 API 下发设备指令时，此处将实时展示各批次指令的网络往返延迟 (ms) 与吞吐采样。
+            {{ t('dashboard.chart.emptyDesc') }}
           </p>
         </div>
 
@@ -143,13 +143,13 @@
       <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between pb-3 border-b border-[var(--theme-border)]">
-            <span class="text-sm font-bold text-[var(--theme-text-title)]">已装载自定义模块</span>
-            <span class="text-xs font-mono text-[var(--theme-text-muted)]">{{ displayCustomWidgets.length }} 个启用</span>
+            <span class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('dashboard.widgets.title') }}</span>
+            <span class="text-xs font-mono text-[var(--theme-text-muted)]">{{ t('dashboard.widgets.active', { count: displayCustomWidgets.length }) }}</span>
           </div>
 
           <div v-if="displayCustomWidgets.length === 0" class="py-8 text-center text-xs text-[var(--theme-text-muted)] space-y-1">
-            <div class="font-bold text-sm text-[var(--theme-text-title)]">暂无已装载自定义模块</div>
-            <p class="text-[11px] leading-relaxed">点击右上角「配置添加仪表」可动态注册自定义监控卡片。</p>
+            <div class="font-bold text-sm text-[var(--theme-text-title)]">{{ t('dashboard.widgets.emptyTitle') }}</div>
+            <p class="text-[11px] leading-relaxed">{{ t('dashboard.widgets.emptyDesc') }}</p>
           </div>
 
           <div v-else class="mt-4 space-y-3">
@@ -213,12 +213,14 @@ import { useWorkflowStore } from "../stores/workflowStore";
 import { useAuditStore } from "../stores/auditStore";
 import { useRuleStore } from "../stores/ruleStore";
 import { useSettingsStore } from "../stores/settingsStore";
+import { useI18n } from "../i18n";
 
 const deviceStore = useDeviceStore();
 const workflowStore = useWorkflowStore();
 const auditStore = useAuditStore();
 const ruleStore = useRuleStore();
 const settingsStore = useSettingsStore();
+const { t } = useI18n();
 
 onMounted(() => {
   deviceStore.fetchDevices();

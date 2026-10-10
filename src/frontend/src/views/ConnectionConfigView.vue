@@ -3,7 +3,7 @@
     <!-- 顶部标题与新建按钮 -->
     <div class="flex items-center justify-between pb-4 border-b border-[var(--theme-border)] flex-shrink-0">
       <div>
-        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">设备链接配置</h1>
+        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">{{ t('conn.title') }}</h1>
       </div>
 
       <!-- 快速切换 Tab -->
@@ -16,7 +16,7 @@
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
-          <span>新建连接设备</span>
+          <span>{{ t('conn.newDevice') }}</span>
         </button>
       </div>
     </div>
@@ -26,9 +26,9 @@
       <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <h2 class="text-sm font-bold text-[var(--theme-text-title)]">已连接设备台账 (Connected Devices)</h2>
+            <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('conn.tableTitle') }}</h2>
             <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]">
-              {{ deviceStore.devices.length }} 台设备在线
+              {{ t('conn.onlineDevices', { count: deviceStore.devices.length }) }}
             </span>
           </div>
 
@@ -38,7 +38,7 @@
             class="px-3 py-1 rounded-lg text-xs font-medium border border-[var(--theme-border)] hover:bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] transition-all flex items-center gap-1.5"
           >
             <span v-if="isTestingAll" class="animate-spin text-[10px]">◌</span>
-            <span>批量连通性测试</span>
+            <span>{{ t('conn.batchTest') }}</span>
           </button>
         </div>
 
@@ -47,12 +47,12 @@
           <table class="w-full text-left text-xs border-collapse">
             <thead>
               <tr class="border-b border-[var(--theme-border)] text-[var(--theme-text-muted)] font-semibold">
-                <th class="py-3 px-3">设备名称</th>
-                <th class="py-3 px-3">类型</th>
-                <th class="py-3 px-3">适配器平台</th>
-                <th class="py-3 px-3">管理连接 (Host:Port)</th>
-                <th class="py-3 px-3">连通状态</th>
-                <th class="py-3 px-3 text-right">操作</th>
+                <th class="py-3 px-3">{{ t('conn.thName') }}</th>
+                <th class="py-3 px-3">{{ t('conn.thType') }}</th>
+                <th class="py-3 px-3">{{ t('conn.thPlatform') }}</th>
+                <th class="py-3 px-3">{{ t('conn.thHostPort') }}</th>
+                <th class="py-3 px-3">{{ t('conn.thStatus') }}</th>
+                <th class="py-3 px-3 text-right">{{ t('conn.thActions') }}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--theme-border-subtle)]">
@@ -87,7 +87,7 @@
                     :class="dev.status === 'online' ? 'bg-[var(--theme-primary-bg)] text-[var(--theme-primary)]' : 'bg-[var(--theme-danger-bg)] text-[var(--theme-danger)]'"
                   >
                     <span class="w-1.5 h-1.5 rounded-full" :class="dev.status === 'online' ? 'bg-[var(--theme-primary)]' : 'bg-[var(--theme-danger)]'"></span>
-                    {{ dev.status === 'online' ? (testedLatencies[dev.id] ? `正常连接 (${testedLatencies[dev.id]}ms)` : '正常在线 (就绪)') : '离线/异常' }}
+                    {{ dev.status === 'online' ? (testedLatencies[dev.id] ? t('conn.statusLatency', { latency: testedLatencies[dev.id] }) : t('conn.statusReady')) : t('conn.statusOffline') }}
                   </span>
                 </td>
                 <td class="py-3.5 px-3 text-right">
@@ -101,7 +101,7 @@
                         <polyline points="4 17 10 11 4 5"></polyline>
                         <line x1="12" y1="19" x2="20" y2="19"></line>
                       </svg>
-                      <span>打开终端</span>
+                      <span>{{ t('conn.openTerminal') }}</span>
                     </button>
                     <button
                       @click="testSingleConnection(dev)"
@@ -109,7 +109,7 @@
                       class="px-3 py-1 rounded-lg text-xs font-semibold bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] hover:bg-[var(--theme-primary)] hover:text-white transition-colors border border-[var(--theme-primary-border)]"
                     >
                       <span v-if="testingDeviceId === dev.id" class="animate-spin inline-block mr-1">◌</span>
-                      <span>测试连接</span>
+                      <span>{{ t('conn.testConnection') }}</span>
                     </button>
                   </div>
                 </td>
@@ -127,26 +127,26 @@
     >
       <div class="w-full max-w-lg p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-2xl space-y-4 animate-card-enter">
         <div class="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
-          <h3 class="text-sm font-bold text-[var(--theme-text-title)]">新建直连设备登记表单</h3>
+          <h3 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('conn.modalTitle') }}</h3>
           <button @click="showCreateModal = false" class="text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] text-sm">✕</button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
-            <label class="font-semibold text-[var(--theme-text-title)]">设备标识名称</label>
+            <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formName') }}</label>
             <input v-model="newDevice.name" type="text" placeholder="如：SW-ACCESS-FLOOR-3" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none" />
           </div>
 
           <div>
-            <label class="font-semibold text-[var(--theme-text-title)]">设备资产类型</label>
+            <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formType') }}</label>
             <select v-model="newDevice.type" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none">
-              <option value="network">网络设备 (Network)</option>
-              <option value="server">服务器主机 (Server)</option>
+              <option value="network">{{ t('conn.formNetwork') }}</option>
+              <option value="server">{{ t('conn.formServer') }}</option>
             </select>
           </div>
 
           <div>
-            <label class="font-semibold text-[var(--theme-text-title)]">适配平台 (Platform)</label>
+            <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPlatform') }}</label>
             <select v-model="newDevice.platform" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none font-mono">
               <option value="cisco_ios">cisco_ios (Cisco IOS-XE)</option>
               <option value="huawei_vrp">huawei_vrp (Huawei VRP)</option>
@@ -155,7 +155,7 @@
           </div>
 
           <div>
-            <label class="font-semibold text-[var(--theme-text-title)]">管理 IP 与端口</label>
+            <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formIpPort') }}</label>
             <div class="flex gap-2">
               <input v-model="newDevice.ip" type="text" placeholder="10.10.3.1" class="mt-1 flex-1 px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none font-mono" />
               <input v-model.number="newDevice.port" type="number" class="mt-1 w-16 px-2 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none font-mono text-center" />
@@ -163,21 +163,21 @@
           </div>
 
           <div>
-            <label class="font-semibold text-[var(--theme-text-title)]">登录用户名</label>
+            <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formUser') }}</label>
             <input v-model="newDevice.username" type="text" placeholder="admin" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none" />
           </div>
 
           <div>
-            <label class="font-semibold text-[var(--theme-text-title)]">认证密码 / 凭据 Token</label>
+            <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPassword') }}</label>
             <input v-model="newDevice.password" type="password" placeholder="••••••••" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none" />
           </div>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-[var(--theme-border)]">
-          <button @click="showCreateModal = false" class="btn-reject text-xs py-1.5 px-3">取消</button>
+          <button @click="showCreateModal = false" class="btn-reject text-xs py-1.5 px-3">{{ t('conn.cancel') }}</button>
           <button @click="handleCreateDevice" :disabled="isSubmitting" class="btn-approve text-xs py-1.5 px-4">
             <span v-if="isSubmitting" class="animate-spin mr-1">◌</span>
-            <span>测试并保存连接</span>
+            <span>{{ t('conn.save') }}</span>
           </button>
         </div>
       </div>
@@ -197,10 +197,12 @@
 import { ref, inject, onMounted } from "vue";
 import { useDeviceStore } from "../stores/deviceStore";
 import { useTerminalStore } from "../stores/terminalStore";
+import { useI18n } from "../i18n";
 import type { DeviceItem } from "../types/models";
 
 const deviceStore = useDeviceStore();
 const terminalStore = useTerminalStore();
+const { t } = useI18n();
 const navigateToView = inject<((view: string) => void)>("navigateToView");
 
 const toastMsg = ref("");
