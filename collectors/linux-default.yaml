@@ -1,0 +1,17 @@
+name: linux-default-inspection
+platform: linux
+description: Linux 主机标准巡检快照 (网络、磁盘与服务状态)
+default_timeout_sec: 30
+commands:
+  - command: ip a && ip route
+    timeout_sec: 15
+    is_critical: true
+    description: 查看网卡配置与内核路由
+  - command: df -h
+    timeout_sec: 10
+    is_critical: true
+    description: 查看磁盘挂载点空间利用率
+  - command: systemctl list-units --type=service --state=running
+    timeout_sec: 15
+    is_critical: false
+    description: 查看运行中的系统服务列表

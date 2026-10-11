@@ -79,3 +79,28 @@ export interface DryRunResponse {
   highest_risk_level: string;
   results: DryRunCommandResult[];
 }
+
+export interface CollectorCommandItem {
+  command: string;
+  timeout_sec: number;
+  is_critical: boolean;
+  description?: string | null;
+}
+
+export interface CollectorTemplateSummaryItem {
+  name: string;
+  platform: string;
+  description?: string | null;
+  command_count: number;
+  file_name: string;
+}
+
+export interface CollectorTemplateDetailItem {
+  name: string;
+  platform: string;
+  description?: string | null;
+  default_timeout_sec: number;
+  file_name: string;
+  commands: CollectorCommandItem[];
+}
+

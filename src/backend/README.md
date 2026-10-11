@@ -13,12 +13,13 @@ src/backend/
 ├── alembic/          # 数据库结构版本演进与迁移脚本
 ├── app/
 │   ├── adapters/     # 设备连接协议适配器 (Linux OpenSSH、网络交换机驱动、命令网关)
-│   ├── api/          # 路由聚合与版本化控制器 (v1/health、devices、rules、audit 等)
+│   ├── api/          # 路由聚合与版本化控制器 (v1/health、devices、collectors、rules、audit 等)
 │   ├── core/         # 全局配置 (Pydantic Settings)、常量与日志配置
 │   ├── db/           # 异步数据库驱动与持久化 (SQLAlchemy 2.0 / asyncpg)
 │   ├── models/       # 数据模型与领域实体定义 (assets、rules、audit_logs)
 │   ├── rules/        # 轻量规则引擎中枢 (正则索引池、YAML仓储、双模同步、离线Dry-Run)
-│   ├── services/     # 领域业务服务 (Agent计算沙箱、状态快照采集器、设备管理、凭据集成)
+│   ├── schemas/      # Pydantic 数据契约与序列化模型 (collector、device、rule、run 等)
+│   ├── services/     # 领域业务服务 (Agent计算沙箱、状态快照采集器、CollectorTemplateManager热加载、凭据集成)
 │   ├── temporal/     # Temporal 长任务编排 (Workflows、Activities、Client、Worker)
 │   └── main.py       # FastAPI 应用工厂入口与生命周期管理 (含内嵌 Worker 协程管理)
 ├── pyproject.toml    # PEP 621 项目元数据与依赖配置
@@ -61,6 +62,7 @@ uv run --project src/backend uvicorn app.main:app --reload --host 0.0.0.0 --port
 
 服务启动后可访问：
 - **健康检查探针**: `http://localhost:8000/api/v1/health`
+- **采集器模板接口**: `http://localhost:8000/api/v1/collectors`
 - **交互式 API 文档 (Swagger UI)**: `http://localhost:8000/docs`
 - **ReDoc 接口文档**: `http://localhost:8000/redoc`
 
@@ -83,7 +85,7 @@ uv run --project src/backend uvicorn app.main:app --reload --host 0.0.0.0 --port
 ## 自动化测试与代码质量
 
 ### 运行自动化测试
-工程测试套件位于根目录 `tests/`，覆盖 82 项高强度测试用例（包括适配器、ORM 模型、规则引擎、计算沙箱、状态快照采集、分布式工作流与 Vault 凭据）：
+工程测试套件位于根目录 `tests/`，覆盖 114 项高强度测试用例（包括适配器、ORM 模型、规则引擎、计算沙箱、状态快照采集、采集器模板热加载、分布式工作流与 Vault 凭据）：
 ```bash
 # 在 src/backend 目录下
 uv run pytest ../../tests/

@@ -12,7 +12,7 @@ services:
     environment:
       BAO_DEV_ROOT_TOKEN_ID: ${OPENBAO_DEV_ROOT_TOKEN_ID:-root_token_dev}
       BAO_DEV_LISTEN_ADDRESS: "0.0.0.0:8200"
-    command: server -config=/bao/config/bao.hcl
+    command: server -dev
     volumes:
       - ../../../data/storage/openbao:/bao/data
       - ./bao.hcl:/bao/config/bao.hcl:ro

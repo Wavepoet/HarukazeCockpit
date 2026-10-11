@@ -5,9 +5,18 @@ import type {
   AuditRecordItem,
   DryRunCommandResult,
   DryRunResponse,
+  CollectorTemplateSummaryItem,
+  CollectorTemplateDetailItem,
+  CollectorCommandItem,
 } from "../types/models";
 
-export type { DryRunCommandResult, DryRunResponse };
+export type {
+  DryRunCommandResult,
+  DryRunResponse,
+  CollectorTemplateSummaryItem,
+  CollectorTemplateDetailItem,
+  CollectorCommandItem,
+};
 
 class ApiClient {
   // 1. 设备与资产
@@ -390,6 +399,19 @@ class ApiClient {
     if (!res.ok && res.status !== 204) {
       throw new Error(`HTTP ${res.status}: Failed to delete chat session ${sessionId}`);
     }
+  }
+
+  // 7. 采集器模板 (Collector Templates)
+  async getCollectorTemplates(): Promise<CollectorTemplateSummaryItem[]> {
+    const res = await fetch("/api/v1/collectors");
+    if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch collector templates`);
+    return await res.json();
+  }
+
+  async getCollectorTemplateDetail(name: string): Promise<CollectorTemplateDetailItem> {
+    const res = await fetch(`/api/v1/collectors/${encodeURIComponent(name)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch collector template '${name}'`);
+    return await res.json();
   }
 }
 

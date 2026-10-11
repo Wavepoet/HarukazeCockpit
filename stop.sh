@@ -56,11 +56,12 @@ elif command -v lsof >/dev/null 2>&1; then
 fi
 echo "    ✔ 端口 5173 已释放"
 
-# 3. 停止 PostgreSQL 容器
-echo "==> [3/3] 停止 PostgreSQL 数据库容器..."
+# 3. 停止基础设施容器
+echo "==> [3/3] 停止基础设施容器 (PostgreSQL & OpenBao)..."
 if command -v docker >/dev/null 2>&1; then
   docker compose -f src/docker-compose/postgres/compose.yaml stop >/dev/null 2>&1 || true
-  echo "    ✔ PostgreSQL 容器已安全挂起并停止"
+  docker compose -f src/docker-compose/openbao/compose.yaml stop >/dev/null 2>&1 || true
+  echo "    ✔ 容器已安全挂起并停止"
 fi
 
 echo ""

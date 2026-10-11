@@ -66,10 +66,12 @@
    * **微容器物理强隔离**：基于本地 Docker Engine UDS 动态拉起轻量 Alpine 微容器，开启全只读根文件系统、彻底禁用网络（`network_disabled=True`）、跑完即焚销毁。
    * **角色化预装环境**：网络 Agent 镜像按需预置 `ciscoconfparse`、系统 Agent 镜像预装 `psutil`，满足专业脚本解析需求。
    * **硬超时熔断与安全边界**：内置 15s 硬超时强杀机制与 CPU/内存软硬限额，彻底封堵命令越狱、死循环与宿主机渗透风险。
-6. **设备状态快照与巡检命令集（SnapshotCollectorService）**
-   * **声明式自定义命令集**：支持管理员通过 `InspectionCommandSet` 为设备定制前后置巡检清单，支持差异化操作系统。
-   * **显式设备绑定与留空静默免采集**：严格遵从 Agentless 零侵入准则，未配置巡检命令集的主机静默跳过采集，绝不盲目试探探测。
-   * **双态存证解耦**：原始配置与巡检快照统一持久化于本地专用目录，关系库仅存元数据与 SHA-256 内容摘要，杜绝大文本冲击数据库性能。
+6. **设备状态快照与纯文件驱动采集器（SnapshotCollectorService & Collector Templates）**
+   * **纯文件驱动与即时热加载（File-First & Hot-Reload）**：基于根目录 `collectors/` 下的声明式 YAML 模板实现“配置即代码”（Configuration-as-Code）。支持随时新增、编辑采集器文件，无状态按需扫描机制确保秒级免重启热更新。
+   * **完整模式与优雅默认值（Style B Schema）**：每条命令支持独立设置 `timeout_sec`（默认 30s）、`is_critical` 关键阻断标识（默认 true）与功能描述，模板名称优先遵循文件内部 `name` 属性，缺省时自动回退为文件名。
+   * **显式设备绑定与留空静默免采集（Safe Skip-on-Blank）**：严格遵从 Agentless 零侵入准则，未配置采集模板的设备严格静默跳过采集（标记为 `SKIPPED`），绝不盲目下发试探性查看指令。
+   * **Web 驾驶舱实时命令预览**：设备连接弹窗动态拉取后端模板，选择时即时渲染等宽字体的命令集清单、超时时间与 Critical 徽章。
+   * **双态存证解耦**：原始配置与巡检快照统一持久化于本地专用目录（`data/snapshots/{device_id}/`），关系库仅存元数据与 SHA-256 内容摘要，杜绝大文本冲击数据库性能。
 7. **极简高效的视觉座舱（Cockpit HUD）**
    * **纯黑白灰基底**：页面容器杜绝大面积彩色，避免视觉疲劳。
    * **多梯度红色阶**：以 `#bc0000` 核心红为基准，朱红、品红、酒红、珊瑚红精准承担状态与角色标识。
@@ -101,9 +103,14 @@ hzrukazeCockpit/
 │   │   ├── temporal/           # Temporal 编排引擎与 Web 控制台
 │   │   ├── compose.yaml        # 聚合编排入口 (通过 include 挂载各子服务)
 │   │   └── .env.example        # 端口与环境变量配置模版
-│   └── frontend/               # Web 驾驶舱前端工程 (Vue3/React)
+│   └── frontend/               # Web 驾驶舱前端工程 (Vue3/TypeScript/TailwindCSS)
 │
-├── tests/                      # [自动化测试套件] 全量单元、安全与集成测试 (82 项测试全覆盖)
+├── collectors/                 # [纯文件驱动采集器模板] 声明式巡检 YAML 模板库 (支持动态免重启热加载)
+│   ├── cisco-default.yaml      # 思科网络设备基线巡检模板
+│   ├── huawei-default.yaml     # 华为网络设备基线巡检模板
+│   └── linux-default.yaml      # Linux 主机基线巡检模板
+│
+├── tests/                      # [自动化测试套件] 全量单元、安全与集成测试 (114 项测试全覆盖)
 │
 ├── data/                       # [本地持久化与审计存证中心]
 │   ├── logs/                   # 设备原始交互会话流持久化存证 (按 device_id 分类落盘)
@@ -129,6 +136,35 @@ hzrukazeCockpit/
 ├── compose.yaml                # [容器运行总入口] 单机 Docker Compose 运行环境入口
 └── README.md                   # 统一门户与技术导航
 ```
+
+---
+
+## 🛠️ 采集器模板与动态热加载 (Collector Templates)
+
+平台全面支持 **纯文件驱动（Configuration-as-Code）+ 动态热加载（Hot-Reload）** 的基础设施状态巡检体系：
+
+### 1. 模板存放路径与 GitOps 纳管
+所有采集器模板以 `.yaml` / `.yml` 格式存放于项目顶层 [`collectors/`](./collectors/) 目录。运维工程师可直接使用版本控制工具（GitOps）纳入版本管理，或在宿主机上通过常用编辑器随时创建、修改模板文件。
+
+### 2. 模板格式定义 (完整模式 / 风格 B)
+```yaml
+name: custom-linux-security          # 模板唯一标识 (可选，未指定时自动回退为文件名)
+platform: linux                      # 目标平台标识 (linux, cisco_ios, huawei_vrp 等)
+description: Linux 主机安全与基线巡检模板  # 模板描述
+default_timeout_sec: 30              # 缺省超时时间 (默认 30 秒)
+commands:
+  - command: ip a && ip route        # 待执行的巡检查看指令
+    timeout_sec: 15                  # 单命令超时限制
+    is_critical: true                # 是否为关键命令 (失败时是否阻断后续流程)
+    description: 查看网卡配置与内核路由
+  - command: df -h                   # 极简模式：缺省自动填充默认超时与关键标识
+```
+
+### 3. 动态热加载特性
+* **无状态实时加载**：后端服务通过 `CollectorTemplateManager` 在接收 API 查询或触发工作流巡检时按需即时解析，**无需重启任何后台服务或容器**，保存文件后立即生效。
+* **容错与回退机制**：单个 YAML 文件语法错误时将记录警告日志并优雅跳过，绝不会导致系统宕机；命令属性缺省时自动补充系统默认值（30s 超时、Critical）。
+* **Web HUD 联动与命令预览**：在 Web 驾驶舱的设备连接抽屉中，系统动态拉取可用模板列表；选择模板后即刻渲染等宽字体的完整命令序列与超时参数，便于操作员在执行前核对巡检动作。
+* **未配置留空免采集**：设备属性未绑定采集模板时，系统严格遵守 `skip-on-blank` 铁律，不向设备下发任何多余命令。
 
 ---
 
@@ -185,7 +221,7 @@ uv sync --all-extras
 
 ### 3. 全量自动化测试运行
 ```bash
-# 执行全部 82 项单元、适配器、规则引擎、计算沙箱与工作流测试
+# 执行全部 114 项单元、适配器、规则引擎、计算沙箱、状态快照与采集器模板测试
 uv run pytest ../../tests/
 ```
 

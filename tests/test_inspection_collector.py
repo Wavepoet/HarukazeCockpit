@@ -292,3 +292,64 @@ async def test_collector_successful_snapshot_execution(tmp_path: Path) -> None:
         assert db_records[0].phase == SnapshotPhase.PRE_CHECK.value
 
     await async_engine.dispose()
+
+
+@pytest.mark.anyio
+async def test_collector_with_file_driven_template(tmp_path: Path) -> None:
+    """Verify SnapshotCollectorService resolves commands from CollectorTemplateManager via extra_metadata."""
+    from app.services.snapshot.template_manager import CollectorTemplateManager
+
+    collectors_dir = tmp_path / "collectors"
+    collectors_dir.mkdir()
+    (collectors_dir / "linux-file.yaml").write_text(
+        """
+name: linux-custom-file
+platform: linux
+commands:
+  - command: uname -r
+    timeout_sec: 12
+    is_critical: true
+""",
+        encoding="utf-8",
+    )
+
+    tpl_manager = CollectorTemplateManager(collectors_dir=collectors_dir)
+    mock_gateway = AsyncMock(spec=DeviceAdapterGateway)
+    mock_gateway.execute.return_value = ExecutionResult(
+        status=ExecutionStatus.SUCCESS,
+        stdout="6.8.0-generic\n",
+        stderr="",
+        exit_code=0,
+        duration_ms=15.0,
+    )
+
+    collector = SnapshotCollectorService(
+        session=None,
+        gateway=mock_gateway,
+        base_snapshot_dir=tmp_path / "snapshots",
+        template_manager=tpl_manager,
+    )
+
+    device = DeviceAsset(
+        id=42,
+        name="server-file-tpl",
+        ip_address="192.168.1.42",
+        port=22,
+        category="server",
+        platform="linux",
+        auth_type="password",
+        credential_ref="secret/s42",
+        extra_metadata={"collector_template": "linux-custom-file"},
+    )
+
+    result = await collector.collect(
+        device=device,
+        trace_id="trace_file_tpl_001",
+    )
+
+    assert result.status == SnapshotStatus.COLLECTED
+    assert result.profile_name == "linux-custom-file"
+    assert len(result.snapshots) == 1
+    assert result.snapshots[0].command == "uname -r"
+    mock_gateway.execute.assert_called_once()
+

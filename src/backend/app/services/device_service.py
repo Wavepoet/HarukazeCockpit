@@ -93,7 +93,7 @@ class DeviceService:
         )
 
         session.add(device)
-        await session.flush()
+        await session.commit()
         await session.refresh(device)
         logger.info("Registered device asset %s (ID: %d, ref: %s)", device.name, device.id, device.credential_ref)
         return device
@@ -161,7 +161,7 @@ class DeviceService:
         elif credential_ref is not None:
             device.credential_ref = credential_ref
 
-        await session.flush()
+        await session.commit()
         await session.refresh(device)
         logger.info("Updated device asset %s (ID: %d, ref: %s)", device.name, device.id, device.credential_ref)
         return device
@@ -217,7 +217,7 @@ class DeviceService:
                 logger.warning("Failed to delete credentials from OpenBao for device %d: %s", device_id, exc)
 
         await session.delete(device)
-        await session.flush()
+        await session.commit()
         logger.info("Deleted device asset ID %d", device_id)
         return True
 
@@ -241,7 +241,7 @@ class DeviceService:
             logger.warning("Connection test failed for device %s: %s", device.name, exc)
 
         device.status = "online" if is_alive else "unreachable"
-        await session.flush()
+        await session.commit()
         await session.refresh(device)
 
         return {

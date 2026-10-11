@@ -268,31 +268,75 @@
             </select>
           </div>
 
-          <!-- 采集模板选择 (默认留空，为空时不采用采集器) -->
-          <div class="sm:col-span-2">
+          <!-- 采集模板选择与动态命令预览 -->
+          <div class="sm:col-span-2 space-y-2">
             <div class="flex items-center justify-between">
               <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formCollectorTemplate') }}</label>
-              <span class="text-[10px] text-[var(--theme-text-muted)]">默认留空表示不采用采集器</span>
+              <span class="text-[10px] text-[var(--theme-text-muted)]">留空则不执行巡检命令，跳过快照采集</span>
             </div>
             <select
               v-model="selectedCollectorTemplate"
               @change="onCollectorTemplateChange"
-              class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none font-mono text-xs"
+              class="w-full px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none font-mono text-xs text-[var(--theme-text-title)]"
             >
               <option value="">{{ t('conn.templateNone') }}</option>
-              <option value="cisco-default-inspection">cisco-default-inspection (Cisco IOS-XE 采集模板)</option>
-              <option value="huawei-default-inspection">huawei-default-inspection (Huawei VRP 采集模板)</option>
-              <option value="linux-default-inspection">linux-default-inspection (Linux Host SSH 采集模板)</option>
+              <option
+                v-for="tpl in availableCollectorTemplates"
+                :key="tpl.name"
+                :value="tpl.name"
+              >
+                {{ tpl.name }} ({{ tpl.platform }} · {{ tpl.command_count }} 条命令{{ tpl.description ? ' - ' + tpl.description : '' }})
+              </option>
               <option value="__custom__">{{ t('conn.templateCustom') }}</option>
             </select>
             <!-- 自定义模板输入框 -->
             <input
               v-if="selectedCollectorTemplate === '__custom__'"
               v-model="customCollectorTemplate"
+              @input="onCustomCollectorTemplateInput"
               type="text"
               :placeholder="t('conn.templateCustomPlaceholder')"
-              class="mt-2 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none font-mono text-xs"
+              class="w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none font-mono text-xs text-[var(--theme-text-title)]"
             />
+
+            <!-- 命令集实时预览卡片 (Preview Card) -->
+            <div
+              v-if="currentTemplatePreview"
+              class="mt-2 p-3 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs space-y-2"
+            >
+              <div class="flex items-center justify-between text-[11px]">
+                <div class="flex items-center gap-1.5 font-semibold text-[var(--theme-text-title)]">
+                  <span>📋 采集命令预览:</span>
+                  <span class="font-mono text-[var(--theme-primary)]">{{ currentTemplatePreview.name }}</span>
+                </div>
+                <div class="text-[10px] text-[var(--theme-text-muted)] font-mono">
+                  共 {{ currentTemplatePreview.commands.length }} 条命令 · 默认超时 {{ currentTemplatePreview.default_timeout_sec }}s
+                </div>
+              </div>
+              <div class="max-h-40 overflow-y-auto space-y-1.5 font-mono text-[11px] pr-1">
+                <div
+                  v-for="(cmd, cIdx) in currentTemplatePreview.commands"
+                  :key="cIdx"
+                  class="p-1.5 rounded-lg bg-[var(--theme-bg-card)] border border-[var(--theme-border-subtle)] flex items-start justify-between gap-2"
+                >
+                  <div class="flex-1 min-w-0">
+                    <div class="font-semibold text-[var(--theme-text-title)] truncate">{{ cmd.command }}</div>
+                    <div v-if="cmd.description" class="text-[10px] text-[var(--theme-text-muted)] truncate">{{ cmd.description }}</div>
+                  </div>
+                  <div class="flex items-center gap-1 flex-shrink-0 text-[10px]">
+                    <span
+                      class="px-1.5 py-0.5 rounded font-semibold"
+                      :class="cmd.is_critical ? 'bg-[var(--theme-danger-bg)] text-[var(--theme-danger)]' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]'"
+                    >
+                      {{ cmd.is_critical ? 'CRITICAL' : 'OPTIONAL' }}
+                    </span>
+                    <span class="px-1.5 py-0.5 rounded bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]">
+                      {{ cmd.timeout_sec }}s
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- 标签 Tags (支持键入过滤与已有标签下拉浮层) -->
@@ -433,7 +477,12 @@ import { ref, computed, inject, onMounted } from "vue";
 import { useDeviceStore } from "../stores/deviceStore";
 import { useTerminalStore } from "../stores/terminalStore";
 import { useI18n } from "../i18n";
-import type { DeviceItem } from "../types/models";
+import { api } from "../api/client";
+import type {
+  DeviceItem,
+  CollectorTemplateSummaryItem,
+  CollectorTemplateDetailItem,
+} from "../types/models";
 
 const deviceStore = useDeviceStore();
 const terminalStore = useTerminalStore();
@@ -448,8 +497,22 @@ function showToast(msg: string) {
   }, 3000);
 }
 
+// 动态采集模板状态与命令实时预览
+const availableCollectorTemplates = ref<CollectorTemplateSummaryItem[]>([]);
+const currentTemplatePreview = ref<CollectorTemplateDetailItem | null>(null);
+const templateDetailCache = new Map<string, CollectorTemplateDetailItem>();
+
+async function fetchCollectorTemplates() {
+  try {
+    availableCollectorTemplates.value = await api.getCollectorTemplates();
+  } catch (err) {
+    console.error("Failed to load collector templates:", err);
+  }
+}
+
 onMounted(() => {
   deviceStore.fetchDevices();
+  fetchCollectorTemplates();
 });
 
 function openTerminal(dev: DeviceItem) {
@@ -574,11 +637,40 @@ function selectTagFromDropdown(tagName: string) {
   isTagDropdownOpen.value = false;
 }
 
-function onCollectorTemplateChange() {
-  if (selectedCollectorTemplate.value === "cisco-default-inspection" || selectedCollectorTemplate.value === "huawei-default-inspection") {
+async function updateTemplatePreview(name: string) {
+  const clean = name.trim();
+  if (!clean || clean === "__custom__") {
+    currentTemplatePreview.value = null;
+    return;
+  }
+  if (templateDetailCache.has(clean)) {
+    currentTemplatePreview.value = templateDetailCache.get(clean)!;
+    return;
+  }
+  try {
+    const detail = await api.getCollectorTemplateDetail(clean);
+    templateDetailCache.set(clean, detail);
+    currentTemplatePreview.value = detail;
+  } catch {
+    currentTemplatePreview.value = null;
+  }
+}
+
+async function onCollectorTemplateChange() {
+  const tpl = selectedCollectorTemplate.value;
+  if (tpl.includes("cisco") || tpl.includes("huawei") || tpl.includes("arista")) {
     newDevice.value.type = "network";
-  } else if (selectedCollectorTemplate.value === "linux-default-inspection") {
+  } else if (tpl.includes("linux") || tpl.includes("ubuntu")) {
     newDevice.value.type = "server";
+  }
+  await updateTemplatePreview(tpl);
+}
+
+async function onCustomCollectorTemplateInput() {
+  if (customCollectorTemplate.value.trim()) {
+    await updateTemplatePreview(customCollectorTemplate.value.trim());
+  } else {
+    currentTemplatePreview.value = null;
   }
 }
 
@@ -625,6 +717,7 @@ function openCreateModal() {
   };
   selectedCollectorTemplate.value = "";
   customCollectorTemplate.value = "";
+  currentTemplatePreview.value = null;
   newTagInput.value = "";
   isTagDropdownOpen.value = false;
   showCreateModal.value = true;
@@ -644,12 +737,19 @@ function openEditModal(dev: DeviceItem) {
   };
 
   const tpl = dev.collector_template || "";
-  if (["cisco-default-inspection", "huawei-default-inspection", "linux-default-inspection", ""].includes(tpl)) {
+  const match = availableCollectorTemplates.value.some((t) => t.name === tpl);
+  if (match || !tpl) {
     selectedCollectorTemplate.value = tpl;
     customCollectorTemplate.value = "";
   } else {
     selectedCollectorTemplate.value = "__custom__";
     customCollectorTemplate.value = tpl;
+  }
+
+  if (tpl) {
+    updateTemplatePreview(tpl);
+  } else {
+    currentTemplatePreview.value = null;
   }
 
   newTagInput.value = "";

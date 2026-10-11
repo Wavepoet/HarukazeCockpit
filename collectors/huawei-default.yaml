@@ -1,0 +1,17 @@
+name: huawei-default-inspection
+platform: huawei_vrp
+description: 华为网络设备标准巡检快照 (配置、接口与路由)
+default_timeout_sec: 30
+commands:
+  - command: display current-configuration
+    timeout_sec: 60
+    is_critical: true
+    description: 导出当前设备运行配置
+  - command: display ip interface brief
+    timeout_sec: 15
+    is_critical: false
+    description: 查看接口IP与物理状态
+  - command: display ip routing-table
+    timeout_sec: 20
+    is_critical: false
+    description: 查看IPv4路由表摘要

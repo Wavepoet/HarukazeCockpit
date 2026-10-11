@@ -62,6 +62,15 @@ if [ "${DB_READY}" != "true" ]; then
   exit 1
 fi
 echo "    ✔ PostgreSQL 数据库已就绪 (端口 5432)"
+echo "    启动 OpenBao 凭据金库容器..."
+docker compose -f src/docker-compose/openbao/compose.yaml up -d
+for i in {1..20}; do
+  if curl -s http://127.0.0.1:8200/v1/sys/health | grep -q '"initialized":true'; then
+    break
+  fi
+  sleep 0.5
+done
+echo "    ✔ OpenBao 凭据金库已就绪 (端口 8200)"
 
 # 3. 执行 Alembic 数据库版本迁移
 echo "==> [3/5] 执行 Alembic 数据库表结构迁移..."

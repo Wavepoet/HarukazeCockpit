@@ -99,6 +99,12 @@ def slugify_command(cmd: str) -> str:
     return clean[:48] or "command"
 
 
+from app.services.snapshot.template_manager import (
+    CollectorTemplateManager,
+    default_template_manager,
+)
+
+
 class SnapshotCollectorService:
     """Service orchestrating device state baseline collection and skip-on-blank enforcement."""
 
@@ -107,6 +113,7 @@ class SnapshotCollectorService:
         session: AsyncSession | None = None,
         gateway: DeviceAdapterGateway | None = None,
         base_snapshot_dir: Path | str | None = None,
+        template_manager: CollectorTemplateManager | None = None,
     ) -> None:
         self.session = session
         self.gateway = gateway or DeviceAdapterGateway()
@@ -114,6 +121,7 @@ class SnapshotCollectorService:
             Path(base_snapshot_dir) if base_snapshot_dir else find_project_snapshot_root()
         )
         self.base_snapshot_dir.mkdir(parents=True, exist_ok=True)
+        self.template_manager = template_manager or default_template_manager
 
     def resolve_snapshot_path(
         self,
@@ -131,8 +139,72 @@ class SnapshotCollectorService:
         filename = f"{clean_trace}_{clean_phase}_{command_slug}.cfg"
         return str(dev_dir / filename)
 
+    async def resolve_inspection_commands(
+        self, device: DeviceAsset
+    ) -> tuple[str | None, list[dict[str, Any]] | None]:
+        """Resolve inspection profile name and command list from file templates or DB.
+
+        Returns:
+            (profile_name, commands) if configured, or (None, None) if unconfigured (blank).
+        """
+        # 1. Check extra_metadata["collector_template"]
+        tpl_name: str | None = None
+        if device.extra_metadata and isinstance(device.extra_metadata, dict):
+            raw_tpl = device.extra_metadata.get("collector_template")
+            if raw_tpl and str(raw_tpl).strip():
+                tpl_name = str(raw_tpl).strip()
+
+        # 2. Check relationship or foreign key if not set in extra_metadata
+        if not tpl_name:
+            if device.inspection_profile is not None:
+                tpl_name = device.inspection_profile.name
+            elif device.inspection_profile_id and self.session is not None:
+                stmt = select(InspectionProfile).where(
+                    InspectionProfile.id == device.inspection_profile_id
+                )
+                result = await self.session.execute(stmt)
+                db_prof = result.scalar_one_or_none()
+                if db_prof:
+                    tpl_name = db_prof.name
+
+        # If still no template identifier, it's blank!
+        if not tpl_name:
+            if device.inspection_profile is not None and device.inspection_profile.commands:
+                return device.inspection_profile.name, device.inspection_profile.commands
+            return None, None
+
+        # 3. Resolve from file-driven CollectorTemplateManager
+        file_tpl = self.template_manager.get_template(tpl_name)
+        if file_tpl is not None:
+            cmd_dicts = [
+                {
+                    "command": c.command,
+                    "timeout_sec": c.timeout_sec,
+                    "is_critical": c.is_critical,
+                    "description": c.description,
+                }
+                for c in file_tpl.commands
+            ]
+            return file_tpl.name, cmd_dicts
+
+        # 4. Fallback to DB InspectionProfile if file not found
+        if device.inspection_profile is not None:
+            return device.inspection_profile.name, device.inspection_profile.commands or []
+
+        if device.inspection_profile_id and self.session is not None:
+            stmt = select(InspectionProfile).where(
+                InspectionProfile.id == device.inspection_profile_id
+            )
+            result = await self.session.execute(stmt)
+            db_prof = result.scalar_one_or_none()
+            if db_prof:
+                return db_prof.name, db_prof.commands or []
+
+        # Target template was named but could not be found anywhere
+        return tpl_name, None
+
     async def resolve_profile(self, device: DeviceAsset) -> InspectionProfile | None:
-        """Resolve the InspectionProfile bound to the device, if any."""
+        """Resolve the InspectionProfile bound to the device, if any (deprecated)."""
         if device.inspection_profile is not None:
             return device.inspection_profile
 
@@ -157,11 +229,13 @@ class SnapshotCollectorService:
     ) -> SnapshotExecutionResult:
         """Collect state snapshot for target device.
 
-        CRITICAL SAFEGUARD: If `device.inspection_profile_id` is None, this method
-        strictly SKIPS collection without issuing any remote commands.
+        CRITICAL SAFEGUARD: If no collector template or inspection profile is configured,
+        this method strictly SKIPS collection without issuing any remote commands.
         """
         # Step 1: Skip-on-blank evaluation
-        if not device.inspection_profile_id and device.inspection_profile is None:
+        profile_name, commands = await self.resolve_inspection_commands(device)
+
+        if profile_name is None and commands is None:
             logger.info(
                 "Device '%s' (id=%s) has no inspection profile configured. Skipping snapshot collection.",
                 device.name,
@@ -176,12 +250,9 @@ class SnapshotCollectorService:
                 message="Device has no inspection profile configured; snapshot collection skipped safely.",
             )
 
-        # Step 2: Resolve profile
-        profile = await self.resolve_profile(device)
-        if profile is None:
+        if commands is None:
             err_msg = (
-                f"Referenced inspection profile ID {device.inspection_profile_id} "
-                f"not found for device '{device.name}'."
+                f"Referenced collector template '{profile_name}' not found on disk or database for device '{device.name}'."
             )
             logger.error(err_msg)
             return SnapshotExecutionResult(
@@ -189,13 +260,12 @@ class SnapshotCollectorService:
                 device_id=device.id,
                 trace_id=trace_id,
                 phase=phase,
-                profile_name=None,
+                profile_name=profile_name,
                 message=err_msg,
             )
 
-        # Step 3: Execute commands defined in profile
+        # Step 2: Execute commands defined in template/profile
         snapshots: list[SingleCommandSnapshot] = []
-        commands = profile.commands or []
 
         for item in commands:
             cmd = item.get("command") if isinstance(item, dict) else str(item)
@@ -244,7 +314,7 @@ class SnapshotCollectorService:
                         trace_id=trace_id,
                         device_id=device.id,
                         phase=phase,
-                        profile_name=profile.name,
+                        profile_name=profile_name,
                         command=cmd,
                         sha256_hash=sha256,
                         file_path=file_path,
@@ -268,7 +338,7 @@ class SnapshotCollectorService:
                         device_id=device.id,
                         trace_id=trace_id,
                         phase=phase,
-                        profile_name=profile.name,
+                        profile_name=profile_name,
                         message=f"Critical inspection command '{cmd}' failed: {e}",
                         snapshots=snapshots,
                     )
@@ -281,7 +351,7 @@ class SnapshotCollectorService:
             device_id=device.id,
             trace_id=trace_id,
             phase=phase,
-            profile_name=profile.name,
-            message=f"Successfully collected {len(snapshots)} snapshot item(s) using profile '{profile.name}'.",
+            profile_name=profile_name,
+            message=f"Successfully collected {len(snapshots)} snapshot item(s) using profile '{profile_name}'.",
             snapshots=snapshots,
         )

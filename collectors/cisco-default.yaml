@@ -1,0 +1,17 @@
+name: cisco-default-inspection
+platform: cisco_ios
+description: 思科网络设备标准巡检快照 (配置、接口与路由)
+default_timeout_sec: 30
+commands:
+  - command: show running-config
+    timeout_sec: 60
+    is_critical: true
+    description: 导出当前运行配置
+  - command: show ip interface brief
+    timeout_sec: 15
+    is_critical: false
+    description: 查看接口状态与IP分配
+  - command: show ip route
+    timeout_sec: 20
+    is_critical: false
+    description: 查看主路由表
