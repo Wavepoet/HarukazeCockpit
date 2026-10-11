@@ -24,6 +24,13 @@ class CommandAuditLog(Base, TimestampMixin):
         nullable=True,
         comment="Associated device asset foreign key",
     )
+    session_id: Mapped[str | None] = mapped_column(
+        String(64),
+        ForeignKey("chat_sessions.id", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+        comment="Associated chat session ID if initiated or evaluated in chat",
+    )
     operator: Mapped[str] = mapped_column(
         String(64),
         index=True,

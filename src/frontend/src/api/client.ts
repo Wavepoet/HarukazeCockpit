@@ -342,10 +342,92 @@ class ApiClient {
       throw err;
     }
   }
+
+  // 6. AI Agent 会话管理
+  async getChatSessions(limit = 50, offset = 0): Promise<ChatSessionPage> {
+    const res = await fetch(`/api/v1/agent/sessions?limit=${limit}&offset=${offset}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch chat sessions`);
+    return await res.json();
+  }
+
+  async getChatSession(sessionId: string): Promise<ChatSessionDetail> {
+    const res = await fetch(`/api/v1/agent/sessions/${sessionId}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch chat session ${sessionId}`);
+    return await res.json();
+  }
+
+  async createChatSession(payload: {
+    title?: string;
+    agent_mode?: string;
+    target_device_id?: number | null;
+  }): Promise<ChatSessionSummary> {
+    const res = await fetch("/api/v1/agent/sessions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to create chat session`);
+    return await res.json();
+  }
+
+  async updateChatSession(
+    sessionId: string,
+    payload: { title?: string; is_archived?: boolean },
+  ): Promise<ChatSessionSummary> {
+    const res = await fetch(`/api/v1/agent/sessions/${sessionId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to update chat session ${sessionId}`);
+    return await res.json();
+  }
+
+  async deleteChatSession(sessionId: string): Promise<void> {
+    const res = await fetch(`/api/v1/agent/sessions/${sessionId}`, {
+      method: "DELETE",
+    });
+    if (!res.ok && res.status !== 204) {
+      throw new Error(`HTTP ${res.status}: Failed to delete chat session ${sessionId}`);
+    }
+  }
+}
+
+export interface ChatSessionSummary {
+  id: string;
+  title: string;
+  agent_mode: string;
+  target_device_id?: number | null;
+  message_count: number;
+  is_archived: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ChatSessionDetail extends ChatSessionSummary {
+  summary?: string | null;
+  messages: Array<{
+    id: string;
+    session_id: string;
+    sequence: number;
+    role: "user" | "assistant" | "system";
+    content: string;
+    reasoning_content?: string | null;
+    extra_metadata?: Record<string, any>;
+    created_at: string;
+  }>;
+}
+
+export interface ChatSessionPage {
+  items: ChatSessionSummary[];
+  total: number;
+  limit: number;
+  offset: number;
 }
 
 export interface AgentChatPayload {
   message: string;
+  session_id?: string | null;
   agent_mode?: "single" | "dual";
   target_device_id?: number | string | null;
   history?: Array<{ role: string; content: string }>;
@@ -357,7 +439,7 @@ export interface AgentChatPayload {
 }
 
 export interface AgentStreamCallbacks {
-  onMeta?: (meta: { agent_role: string; agent_name: string; target_device?: string }) => void;
+  onMeta?: (meta: { session_id?: string; agent_role: string; agent_name: string; target_device?: string }) => void;
   onDelta?: (delta: string) => void;
   onGate?: (gate: {
     gate_id: string;
@@ -371,3 +453,4 @@ export interface AgentStreamCallbacks {
 }
 
 export const api = new ApiClient();
+

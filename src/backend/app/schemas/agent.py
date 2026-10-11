@@ -31,6 +31,7 @@ class AgentChatRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     message: str = Field(..., min_length=1, description="Operator user query or prompt")
+    session_id: str | None = Field(default=None, description="Optional chat session ID for persistence")
     history: list[ChatMessageItem] = Field(default_factory=list, description="Prior conversation turns")
     agent_mode: Literal["single", "dual"] = Field(
         default="single",
@@ -44,6 +45,7 @@ class AgentChatRequest(BaseModel):
 class AgentMetaEvent(BaseModel):
     """Metadata event emitted at stream initialization."""
 
+    session_id: str | None = Field(default=None, description="Active or newly provisioned session ID")
     agent_role: Literal["unified", "net", "svr"] = Field(..., description="Active agent persona role")
     agent_name: str = Field(..., description="Human-readable persona name")
     target_device: str | None = Field(default=None, description="Inferred or explicitly targeted device")

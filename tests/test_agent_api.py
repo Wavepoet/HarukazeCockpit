@@ -246,3 +246,125 @@ async def test_agent_chat_security_gate_interception():
                     assert "rm -rf /" in body_text
         finally:
             app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_chat_sessions_crud_api():
+    """Verify session CRUD endpoints (/api/v1/agent/sessions)."""
+    async with init_test_db() as session_factory:
+        async def override_get_db():
+            async with session_factory() as session:
+                yield session
+
+        app.dependency_overrides[get_db_session] = override_get_db
+        try:
+            async with httpx.AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                # 1. Initially empty
+                res = await client.get("/api/v1/agent/sessions")
+                assert res.status_code == 200
+                data = res.json()
+                assert data["total"] == 0
+                assert data["items"] == []
+
+                # 2. Create session
+                res_create = await client.post(
+                    "/api/v1/agent/sessions",
+                    json={"title": "测试运维会话", "agent_mode": "single"},
+                )
+                assert res_create.status_code == 201
+                sess_info = res_create.json()
+                sess_id = sess_info["id"]
+                assert sess_info["title"] == "测试运维会话"
+
+                # 3. Get session detail
+                res_detail = await client.get(f"/api/v1/agent/sessions/{sess_id}")
+                assert res_detail.status_code == 200
+                detail = res_detail.json()
+                assert detail["id"] == sess_id
+                assert detail["messages"] == []
+
+                # 4. Update session title
+                res_patch = await client.patch(
+                    f"/api/v1/agent/sessions/{sess_id}",
+                    json={"title": "更新后的标题"},
+                )
+                assert res_patch.status_code == 200
+                assert res_patch.json()["title"] == "更新后的标题"
+
+                # 5. Delete session
+                res_del = await client.delete(f"/api/v1/agent/sessions/{sess_id}")
+                assert res_del.status_code == 204
+
+                # 6. Verify 404 after delete
+                res_404 = await client.get(f"/api/v1/agent/sessions/{sess_id}")
+                assert res_404.status_code == 404
+        finally:
+            app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_agent_chat_persistence_and_auto_titling():
+    """Verify that chat streaming auto-creates session, derives title, and persists messages."""
+    async with init_test_db() as session_factory:
+        async def override_get_db():
+            async with session_factory() as session:
+                yield session
+
+        app.dependency_overrides[get_db_session] = override_get_db
+
+        # Mock upstream
+        async def mock_aiter_lines():
+            yield 'data: {"choices": [{"delta": {"content": "核心交换机链路正常。"}}]}'
+            yield "data: [DONE]"
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.aiter_lines = mock_aiter_lines
+
+        @asynccontextmanager
+        async def mock_stream(*args, **kwargs):
+            yield mock_resp
+
+        mock_client = MagicMock()
+        mock_client.stream = mock_stream
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=None)
+
+        try:
+            async with httpx.AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                with patch("app.api.v1.agent.httpx.AsyncClient", return_value=mock_client):
+                    # Chat without session_id
+                    res = await client.post(
+                        "/api/v1/agent/chat",
+                        json={
+                            "message": "请排查核心交换机端口震荡",
+                            "agent_mode": "single",
+                            "llm_config": {"api_key": "sk-test"},
+                        },
+                    )
+                    assert res.status_code == 200
+                    body_text = res.text
+                    assert "event: meta" in body_text
+                    assert "session_id" in body_text
+
+                    # Query sessions list
+                    res_list = await client.get("/api/v1/agent/sessions")
+                    assert res_list.status_code == 200
+                    sessions_page = res_list.json()
+                    assert sessions_page["total"] == 1
+                    saved_sess = sessions_page["items"][0]
+                    # Title should be auto-derived from prompt
+                    assert "核心交换机" in saved_sess["title"]
+
+                    # Query session detail
+                    res_detail = await client.get(f"/api/v1/agent/sessions/{saved_sess['id']}")
+                    assert res_detail.status_code == 200
+                    detail = res_detail.json()
+                    assert len(detail["messages"]) == 2
+                    assert detail["messages"][0]["role"] == "user"
+                    assert detail["messages"][0]["content"] == "请排查核心交换机端口震荡"
+                    assert detail["messages"][1]["role"] == "assistant"
+                    assert "核心交换机链路正常" in detail["messages"][1]["content"]
+        finally:
+            app.dependency_overrides.clear()
+

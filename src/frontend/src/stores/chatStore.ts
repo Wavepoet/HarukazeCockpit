@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import { api } from "../api/client";
+import { api, type ChatSessionSummary } from "../api/client";
 import { useSettingsStore } from "./settingsStore";
 import { useWorkflowStore } from "./workflowStore";
 
@@ -28,12 +28,16 @@ export interface ChatMessage {
 }
 
 export const useChatStore = defineStore("chat", () => {
+  const sessions = ref<ChatSessionSummary[]>([]);
+  const activeSessionId = ref<string | null>(null);
+  const isLoadingSessions = ref(false);
+  const isLoadingMessages = ref(false);
   const isTyping = ref(false);
   const messages = ref<ChatMessage[]>([]);
   let currentAbortController: AbortController | null = null;
 
   function syncWithMode() {
-    // 保持真实干净状态，不预置任何假数据
+    // 保留 hook 接口
   }
 
   function stopStreaming() {
@@ -42,6 +46,83 @@ export const useChatStore = defineStore("chat", () => {
       currentAbortController = null;
     }
     isTyping.value = false;
+  }
+
+  async function fetchSessions() {
+    isLoadingSessions.value = true;
+    try {
+      const page = await api.getChatSessions(50, 0);
+      sessions.value = page.items;
+    } catch (err) {
+      console.error("Failed to fetch chat sessions:", err);
+    } finally {
+      isLoadingSessions.value = false;
+    }
+  }
+
+  async function selectSession(sessionId: string) {
+    if (activeSessionId.value === sessionId) return;
+
+    if (isTyping.value) {
+      stopStreaming();
+    }
+
+    activeSessionId.value = sessionId;
+    isLoadingMessages.value = true;
+    try {
+      const detail = await api.getChatSession(sessionId);
+      messages.value = detail.messages.map((m) => {
+        const extra = m.extra_metadata || {};
+        return {
+          id: m.id,
+          role: m.role === "assistant" ? "agent" : "user",
+          agentType: extra.agentType,
+          agentName: extra.agentName,
+          targetDevice: extra.targetDevice,
+          content: m.content,
+          codeBlock: extra.codeBlock,
+          gate: extra.gate,
+          timestamp: new Date(m.created_at).toLocaleTimeString(),
+        };
+      });
+    } catch (err) {
+      console.error(`Failed to load session ${sessionId}:`, err);
+    } finally {
+      isLoadingMessages.value = false;
+    }
+  }
+
+  function createNewSession() {
+    if (isTyping.value) {
+      stopStreaming();
+    }
+    activeSessionId.value = null;
+    messages.value = [];
+  }
+
+  async function deleteSession(sessionId: string) {
+    try {
+      await api.deleteChatSession(sessionId);
+      sessions.value = sessions.value.filter((s) => s.id !== sessionId);
+      if (activeSessionId.value === sessionId) {
+        createNewSession();
+      }
+    } catch (err) {
+      console.error(`Failed to delete session ${sessionId}:`, err);
+    }
+  }
+
+  async function renameSession(sessionId: string, newTitle: string) {
+    if (!newTitle.trim()) return;
+    try {
+      const updated = await api.updateChatSession(sessionId, { title: newTitle.trim() });
+      const item = sessions.value.find((s) => s.id === sessionId);
+      if (item) {
+        item.title = updated.title;
+      }
+    } catch (err) {
+      console.error(`Failed to rename session ${sessionId}:`, err);
+    }
   }
 
   async function sendMessage(text: string, targetDeviceId?: number | string | null) {
@@ -87,6 +168,7 @@ export const useChatStore = defineStore("chat", () => {
       await api.streamAgentChat(
         {
           message: text,
+          session_id: activeSessionId.value || undefined,
           agent_mode: settingsStore.agentMode,
           target_device_id: targetDeviceId || null,
           history: historyItems,
@@ -98,6 +180,9 @@ export const useChatStore = defineStore("chat", () => {
         },
         {
           onMeta: (meta) => {
+            if (meta.session_id) {
+              activeSessionId.value = meta.session_id;
+            }
             agentMsg.agentType = meta.agent_role as any;
             agentMsg.agentName = meta.agent_name;
             if (meta.target_device) {
@@ -122,6 +207,8 @@ export const useChatStore = defineStore("chat", () => {
             if (doneData.finish_reason === "error" && !agentMsg.content) {
               agentMsg.content = doneData.error_message || "调用大模型 API 发生异常。";
             }
+            // 刷新会话列表展示最新的会话标题和消息计数
+            fetchSessions();
           },
           onError: (err) => {
             isTyping.value = false;
@@ -165,9 +252,18 @@ export const useChatStore = defineStore("chat", () => {
   }
 
   return {
+    sessions,
+    activeSessionId,
+    isLoadingSessions,
+    isLoadingMessages,
     messages,
     isTyping,
     syncWithMode,
+    fetchSessions,
+    selectSession,
+    createNewSession,
+    deleteSession,
+    renameSession,
     sendMessage,
     stopStreaming,
     resolveGate,

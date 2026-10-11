@@ -24,6 +24,7 @@ from app.schemas.agent import (
     AgentChatRequest,
 )
 from app.services.audit_service import AuditService
+from app.services.conversation_service import ConversationService
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,11 @@ def get_dry_run_service() -> DryRunService:
 def get_audit_service() -> AuditService:
     """Dependency injector for audit service."""
     return AuditService()
+
+
+def get_conversation_service() -> ConversationService:
+    """Dependency injector for conversation service."""
+    return ConversationService()
 
 
 def _extract_commands_from_markdown(text: str) -> list[str]:
@@ -64,6 +70,7 @@ async def chat_with_agent(
     session: Annotated[AsyncSession, Depends(get_db_session)],
     dry_run_service: Annotated[DryRunService, Depends(get_dry_run_service)],
     audit_service: Annotated[AuditService, Depends(get_audit_service)],
+    conv_service: Annotated[ConversationService, Depends(get_conversation_service)],
 ) -> StreamingResponse:
     """Stream chat response from configured LLM provider, injecting assets and evaluating safety."""
 
@@ -71,6 +78,16 @@ async def chat_with_agent(
     stmt = select(DeviceAsset).order_by(DeviceAsset.name)
     db_result = await session.execute(stmt)
     devices = list(db_result.scalars().all())
+
+    # Ensure or create an active chat session container
+    active_session, is_new = await conv_service.get_or_create_session_for_chat(
+        session=session,
+        session_id=request.session_id,
+        initial_message=request.message,
+        agent_mode=request.agent_mode,
+        target_device_id=int(request.target_device_id) if request.target_device_id and str(request.target_device_id).isdigit() else None,
+    )
+    active_session_id = active_session.id
 
     # Build active device inventory text for LLM prompt
     if devices:
@@ -178,6 +195,7 @@ async def chat_with_agent(
     async def event_stream_generator() -> AsyncGenerator[str, None]:
         # Emit meta event immediately
         meta_data = {
+            "session_id": active_session_id,
             "agent_role": agent_role,
             "agent_name": agent_name,
             "target_device": target_device_name,
@@ -192,16 +210,42 @@ async def chat_with_agent(
                 "**Model Name** 与 **API Key**（支持 DeepSeek、OpenAI、Ollama、Qwen 等任意兼容端点）。\n\n"
                 "配置保存后无需重启服务，即可实时激活真正的流式 AI 智能运维推理能力。"
             )
+            # Persist guide message to session
+            try:
+                await conv_service.append_conversation_turn(
+                    session=session,
+                    session_id=active_session_id,
+                    user_content=request.message,
+                    assistant_content=guide_msg,
+                    extra_metadata={
+                        "agentType": agent_role,
+                        "agentName": agent_name,
+                        "targetDevice": target_device_name,
+                    },
+                )
+            except Exception as e:
+                logger.warning("Failed to persist guide message: %s", e)
+
             yield f"event: delta\ndata: {json.dumps({'content': guide_msg}, ensure_ascii=False)}\n\n"
             yield f"event: done\ndata: {json.dumps({'finish_reason': 'stop'}, ensure_ascii=False)}\n\n"
             return
 
-        # Prepare messages for upstream LLM
-        upstream_messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
-        for hist_item in request.history[-10:]:
-            if hist_item.role in ("user", "assistant"):
-                upstream_messages.append({"role": hist_item.role, "content": hist_item.content})
-        upstream_messages.append({"role": "user", "content": request.message})
+        # Prepare messages for upstream LLM using persistent session turns
+        upstream_messages = await conv_service.assemble_context_messages(
+            session=session,
+            session_id=active_session_id,
+            system_prompt=system_prompt,
+            current_message=request.message,
+            max_history_turns=10,
+        )
+        # Fallback to client-provided history if db has no turns but client passed history
+        if len(upstream_messages) <= 2 and request.history:
+            compat_messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+            for hist_item in request.history[-10:]:
+                if hist_item.role in ("user", "assistant"):
+                    compat_messages.append({"role": hist_item.role, "content": hist_item.content})
+            compat_messages.append({"role": "user", "content": request.message})
+            upstream_messages = compat_messages
 
         full_content_chunks: list[str] = []
         upstream_url = f"{endpoint}/chat/completions"
@@ -309,8 +353,43 @@ async def chat_with_agent(
         except Exception as audit_err:
             logger.warning("Failed to record chat audit log: %s", audit_err)
 
-        # 7. Final completion event
+        # 7. Persist turn to chat_messages in PostgreSQL
+        try:
+            extra_meta: dict[str, Any] = {
+                "agentType": agent_role,
+                "agentName": agent_name,
+                "targetDevice": target_device_name,
+            }
+            if overall_gate:
+                extra_meta["gate"] = {
+                    "id": overall_gate["gate_id"],
+                    "command": overall_gate["command"],
+                    "risk": overall_gate["risk_level"],
+                    "rule": overall_gate["matched_rule"],
+                    "verdict": overall_gate["verdict"],
+                    "status": "rejected" if overall_gate["verdict"] == "BLOCK" else "pending",
+                }
+            candidate_cmds = _extract_commands_from_markdown(full_output)
+            if candidate_cmds:
+                extra_meta["codeBlock"] = {
+                    "title": f"建议排障指令 ({target_platform})",
+                    "code": "\n".join(candidate_cmds),
+                    "sha": f"sha256:{uuid.uuid4().hex[:12]}",
+                }
+
+            await conv_service.append_conversation_turn(
+                session=session,
+                session_id=active_session_id,
+                user_content=request.message,
+                assistant_content=full_output,
+                extra_metadata=extra_meta,
+            )
+        except Exception as persist_err:
+            logger.error("Failed to persist conversation turn: %s", persist_err)
+
+        # 8. Final completion event
         yield f"event: done\ndata: {json.dumps({'finish_reason': 'stop'}, ensure_ascii=False)}\n\n"
+
 
     return StreamingResponse(
         event_stream_generator(),
