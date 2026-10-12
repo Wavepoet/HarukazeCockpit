@@ -60,6 +60,27 @@ def _extract_commands_from_markdown(text: str) -> list[str]:
     return commands
 
 
+SKILL_DEFINITIONS: dict[str, str] = {
+    "bgp-inspection": (
+        "【BGP 路由与对等体防漂移巡检技能 (已激活)】\n"
+        "- 针对网络设备排障，必须严格比对 BGP Neighbor 状态、Established 翻动次数与 Local-Preference/MED 属性偏差；\n"
+        "- 优先输出诊断命令序列：`show ip bgp summary`、`show ip bgp neighbors`、`show ip route bgp`。"
+    ),
+    "docker-sandbox-exec": (
+        "【容器沙箱隔离预演与验证技能 (已激活)】\n"
+        "- 对于具有生产风险的 Bash 脚本、iptables 修改或内核调优参数，必须在建议中明确附带 Docker 隔离沙箱预检命令（如 `docker run --rm ...`），验证语法与退出码无误后方可建议在宿主机执行。"
+    ),
+    "rollback-synthesis": (
+        "【Saga 反向回滚指令自动合成技能 (已激活)】\n"
+        "- 凡是生成会导致状态变更的命令（配置下发、服务重启、路由变更），必须在回复末尾附带严格对应的【反向回滚方案 (Rollback Recipe)】，包括网络设备 `configure replace` 撤销方案或 Linux 逆操作命令。"
+    ),
+    "linux-firewall-audit": (
+        "【Linux 主机 iptables/nftables 策略审计技能 (已激活)】\n"
+        "- 针对主机网络连通性排障，必须对比主机防火墙规则、NAT 表与实际监听端口（`ss -tulpn`）的一致性，防止安全策略误拦截。"
+    ),
+}
+
+
 @router.post(
     "/chat",
     status_code=status.HTTP_200_OK,
@@ -157,6 +178,17 @@ async def chat_with_agent(
                 target_platform = "linux"
                 role_description = "你专精于 Linux 主机系统工程，擅长服务器性能剖析、服务进程管理、容器环境、防火墙与内核网络栈调优。"
 
+    active_skills_instructions = []
+    for skill_id in (request.skills or []):
+        if skill_id in SKILL_DEFINITIONS:
+            active_skills_instructions.append(SKILL_DEFINITIONS[skill_id])
+
+    if active_skills_instructions:
+        skills_context_str = "\n\n".join(active_skills_instructions)
+        skills_prompt_section = f"\n[已挂载激活的专属运维技能包 (Active SRE Skills)]\n{skills_context_str}\n"
+    else:
+        skills_prompt_section = "\n[已挂载激活的专属运维技能包 (Active SRE Skills)]\n当前未启用额外专业技能包，采用通用基线 SRE 规范。\n"
+
     system_prompt = f"""你是 hzrukazeCockpit 智能运维驾驶舱的核心 SRE 智能体。
 
 [身份设定与工作模式]
@@ -166,7 +198,7 @@ async def chat_with_agent(
 
 [当前真实基础设施受管资产清单]
 {devices_context_str}
-
+{skills_prompt_section}
 [输出规范与硬性安全规则]
 1. 请以专业、严谨、客观的 SRE 工程师语气回答，先给出诊断分析思路，再提供具体的操作方案。
 2. 凡涉及要在设备或服务器上执行的排查、配置或巡检命令，**必须且只能使用标准 Markdown 代码块包裹**，并在首行明确指明语言标签（如 ```bash 或 ```cisco_ios）。

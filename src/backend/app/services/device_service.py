@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 import uuid
 from typing import Any
 
@@ -227,15 +228,17 @@ class DeviceService:
         if not device:
             raise DeviceNotFoundError(f"Device asset {device_id} not found")
 
-        creds = await self.vault_client.read_credentials(device.credential_ref)
-
         is_alive = False
         error_msg = None
-        adapter = self.gateway.create_adapter(device, credentials=creds, timeout=10.0)
+        latency_ms = 0.0
 
         try:
+            creds = await self.vault_client.read_credentials(device.credential_ref)
+            adapter = self.gateway.create_adapter(device, credentials=creds, timeout=10.0)
+            start_t = time.perf_counter()
             async with adapter:
                 is_alive = await adapter.check_alive()
+            latency_ms = round((time.perf_counter() - start_t) * 1000, 1)
         except Exception as exc:  # noqa: BLE001
             error_msg = str(exc)
             logger.warning("Connection test failed for device %s: %s", device.name, exc)
@@ -248,6 +251,9 @@ class DeviceService:
             "device_id": device.id,
             "status": device.status,
             "is_alive": is_alive,
+            "success": is_alive,
+            "latency_ms": latency_ms,
+            "message": "握手正常" if is_alive else (error_msg or "设备无法连通"),
             "error": error_msg,
         }
 

@@ -170,6 +170,26 @@ async def test_device_and_audit_api_workflow():
                         assert "connect" in line
                         break
 
+            # 7.1 Test connection probe success and DB persistence
+            res_probe_ok = await client.post(f"/api/v1/devices/{device_id}/test-connection")
+            assert res_probe_ok.status_code == 200
+            assert res_probe_ok.json()["success"] is True
+            assert res_probe_ok.json()["status"] == "online"
+
+            res_get_online = await client.get(f"/api/v1/devices/{device_id}")
+            assert res_get_online.json()["status"] == "online"
+
+            # 7.2 Test connection probe failure and DB persistence (unreachable)
+            mock_adapter.check_alive = AsyncMock(side_effect=Exception("SSH Connection Refused"))
+            res_probe_fail = await client.post(f"/api/v1/devices/{device_id}/test-connection")
+            assert res_probe_fail.status_code == 200
+            assert res_probe_fail.json()["success"] is False
+            assert res_probe_fail.json()["status"] == "unreachable"
+            assert "SSH Connection Refused" in res_probe_fail.json()["error"]
+
+            res_get_unreachable = await client.get(f"/api/v1/devices/{device_id}")
+            assert res_get_unreachable.json()["status"] == "unreachable"
+
             # 7.5. Test PATCH update device
             res_patch = await client.patch(
                 f"/api/v1/devices/{device_id}",

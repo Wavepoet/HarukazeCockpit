@@ -22,6 +22,10 @@ export const useDeviceStore = defineStore("device", () => {
 
   async function testConnection(id: string) {
     const res = await api.testConnection(id);
+    const target = devices.value.find((d) => d.id === id);
+    if (target) {
+      target.status = (res.success || res.is_alive) ? "online" : "offline";
+    }
     return res;
   }
 

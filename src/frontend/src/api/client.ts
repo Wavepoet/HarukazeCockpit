@@ -107,7 +107,14 @@ class ApiClient {
     };
   }
 
-  async testConnection(deviceId: string): Promise<{ success: boolean; latency_ms: number; message: string }> {
+  async testConnection(deviceId: string): Promise<{
+    success: boolean;
+    is_alive?: boolean;
+    latency_ms: number;
+    message: string;
+    status?: string;
+    error?: string | null;
+  }> {
     const res = await fetch(`/api/v1/devices/${deviceId}/test-connection`, { method: "POST" });
     if (!res.ok) throw new Error(`HTTP ${res.status}: Connection probe failed`);
     return res.json();
@@ -458,6 +465,7 @@ export interface AgentChatPayload {
     api_key?: string;
     model?: string;
   };
+  skills?: string[];
 }
 
 export interface AgentStreamCallbacks {

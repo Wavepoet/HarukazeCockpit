@@ -224,7 +224,7 @@ export const translations: Record<SupportedLanguage, Record<string, string>> = {
     // 设备链接配置页面 (Connection Config)
     "conn.title": "设备链接配置",
     "conn.newDevice": "新建直连设备",
-    "conn.tableTitle": "已连接设备台账 (Connected Devices)",
+    "conn.tableTitle": "连接设备表 (Connected Devices)",
     "conn.onlineDevices": "{count} 台设备在线",
     "conn.batchTest": "批量连通性测试",
     "conn.searchPlaceholder": "搜索设备名称、IP 地址或标签 Tag...",
@@ -516,7 +516,7 @@ export const translations: Record<SupportedLanguage, Record<string, string>> = {
     // 设备链接配置页面 (Connection Config)
     "conn.title": "Connection Configurations",
     "conn.newDevice": "New Direct Device",
-    "conn.tableTitle": "Connected Asset Inventory",
+    "conn.tableTitle": "Connected Devices Table",
     "conn.onlineDevices": "{count} Assets Online",
     "conn.batchTest": "Batch Connectivity Test",
     "conn.searchPlaceholder": "Search by device name, IP, or tag...",

@@ -177,6 +177,7 @@ export const useChatStore = defineStore("chat", () => {
             api_key: settingsStore.llmApiKey,
             model: settingsStore.llmModel,
           },
+          skills: settingsStore.getEnabledSkillIds ? settingsStore.getEnabledSkillIds() : settingsStore.skills.filter((s) => s.enabled).map((s) => s.id),
         },
         {
           onMeta: (meta) => {

@@ -368,3 +368,57 @@ async def test_agent_chat_persistence_and_auto_titling():
         finally:
             app.dependency_overrides.clear()
 
+
+@pytest.mark.asyncio
+async def test_agent_chat_with_active_skills_injection():
+    """Verify that active skills are synthesized and injected into the LLM system prompt."""
+    async with init_test_db() as session_factory:
+        async def override_get_db():
+            async with session_factory() as session:
+                yield session
+
+        app.dependency_overrides[get_db_session] = override_get_db
+
+        captured_messages = []
+
+        async def mock_aiter_lines():
+            yield 'data: {"choices": [{"delta": {"content": "已根据挂载技能完成分析。"}}]}'
+            yield "data: [DONE]"
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.aiter_lines = mock_aiter_lines
+
+        @asynccontextmanager
+        async def mock_stream(*args, **kwargs):
+            if "json" in kwargs and "messages" in kwargs["json"]:
+                captured_messages.extend(kwargs["json"]["messages"])
+            yield mock_resp
+
+        mock_client = MagicMock()
+        mock_client.stream = mock_stream
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=None)
+
+        try:
+            async with httpx.AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                with patch("app.api.v1.agent.httpx.AsyncClient", return_value=mock_client):
+                    res = await client.post(
+                        "/api/v1/agent/chat",
+                        json={
+                            "message": "执行BGP对等体割接",
+                            "agent_mode": "single",
+                            "llm_config": {"api_key": "sk-test"},
+                            "skills": ["bgp-inspection", "rollback-synthesis"],
+                        },
+                    )
+                    assert res.status_code == 200
+                    assert len(captured_messages) > 0
+                    sys_prompt = captured_messages[0]["content"]
+                    assert "【BGP 路由与对等体防漂移巡检技能 (已激活)】" in sys_prompt
+                    assert "【Saga 反向回滚指令自动合成技能 (已激活)】" in sys_prompt
+                    assert "show ip bgp summary" in sys_prompt
+        finally:
+            app.dependency_overrides.clear()
+
+

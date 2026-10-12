@@ -761,12 +761,13 @@ async function testSingleConnection(dev: DeviceItem) {
   testingDeviceId.value = dev.id;
   try {
     const res = await deviceStore.testConnection(dev.id);
-    if (res.success) {
+    const isSuccess = Boolean(res.success || res.is_alive);
+    if (isSuccess) {
       testedLatencies.value[dev.id] = res.latency_ms;
       showToast(`[握手成功] ${dev.name} (${dev.host}:${dev.port}) 响应正常，延迟 ${res.latency_ms}ms。`);
       dev.status = "online";
     } else {
-      showToast(`[探测告警] ${dev.name} 响应异常: ${res.message}`);
+      showToast(`[探测告警] ${dev.name} 响应异常: ${res.message || res.error || "不可达"}`);
       dev.status = "offline";
     }
   } catch (err: any) {
@@ -785,7 +786,8 @@ async function testAllConnections() {
     for (const dev of deviceStore.devices) {
       try {
         const res = await deviceStore.testConnection(dev.id);
-        if (res.success) {
+        const isSuccess = Boolean(res.success || res.is_alive);
+        if (isSuccess) {
           testedLatencies.value[dev.id] = res.latency_ms;
           passed++;
           dev.status = "online";

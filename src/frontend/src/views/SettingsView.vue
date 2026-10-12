@@ -236,73 +236,145 @@
             </div>
           </div>
 
-          <!-- Skills 技能管理 -->
+          <!-- Skills 技能管理 (紧凑双列网格 + 搜索 + 统计) -->
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
-            <div class="border-b border-[var(--theme-border)] pb-3">
-              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">Agent 专业运维技能库 (Skills Registry)</h2>
-              <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-                启用或禁用 Agent 在自动化推理过程中允许调用的专业运维技能包
-              </p>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--theme-border)] pb-3">
+              <div>
+                <div class="flex items-center gap-2.5">
+                  <h2 class="text-sm font-bold text-[var(--theme-text-title)]">Agent 专业运维技能库 (Skills Registry)</h2>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-muted)]">
+                    已启用 <strong class="text-[var(--theme-primary)]">{{ enabledSkillsCount }}</strong> / {{ totalSkillsCount }}
+                  </span>
+                </div>
+                <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
+                  启用或禁用 Agent 在自动化推理过程中允许调用的专业运维技能包
+                </p>
+              </div>
+
+              <!-- 搜索与快捷操作 -->
+              <div class="flex items-center gap-2">
+                <div class="relative w-44">
+                  <input
+                    v-model="skillSearchQuery"
+                    type="text"
+                    placeholder="搜索技能名称或 ID..."
+                    class="w-full pl-7 pr-2.5 py-1.5 rounded-lg text-xs bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-[var(--theme-text-title)] placeholder:text-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-primary)]"
+                  />
+                  <svg class="w-3.5 h-3.5 text-[var(--theme-text-muted)] absolute left-2 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </div>
+                <button
+                  @click="settingsStore.setAllSkills(true)"
+                  class="px-2 py-1 rounded text-[11px] font-medium border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-primary)] text-[var(--theme-text-title)] transition-colors whitespace-nowrap cursor-pointer"
+                  title="全部启用"
+                >
+                  全开
+                </button>
+                <button
+                  @click="settingsStore.setAllSkills(false)"
+                  class="px-2 py-1 rounded text-[11px] font-medium border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-border-active)] text-[var(--theme-text-muted)] transition-colors whitespace-nowrap cursor-pointer"
+                  title="全部停用"
+                >
+                  全关
+                </button>
+              </div>
             </div>
 
-            <div class="space-y-3">
-              <div
-                v-for="skill in settingsStore.skills"
-                :key="skill.id"
-                class="flex items-center justify-between p-3.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-border-active)] transition-colors"
-              >
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ skill.name }}</span>
-                    <span class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]">{{ skill.id }}</span>
-                  </div>
-                  <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">{{ skill.description }}</p>
-                </div>
-
-                <button
-                  @click="settingsStore.toggleSkill(skill.id)"
-                  class="px-3 py-1 rounded-lg text-xs font-bold transition-colors"
-                  :class="skill.enabled ? 'bg-[var(--theme-primary)] text-white' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]'"
+            <!-- 紧凑双列网格与限高滚动容器 -->
+            <div class="max-h-80 overflow-y-auto pr-1">
+              <div v-if="filteredSkills.length > 0" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+                <div
+                  v-for="skill in filteredSkills"
+                  :key="skill.id"
+                  class="flex items-center justify-between p-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-border-active)] transition-all group"
                 >
-                  {{ skill.enabled ? '已启用' : '已停用' }}
-                </button>
+                  <div class="min-w-0 pr-2">
+                    <div class="flex items-center gap-1.5">
+                      <span
+                        class="w-2 h-2 rounded-full flex-shrink-0"
+                        :class="skill.enabled ? 'bg-[var(--theme-primary)] shadow-sm' : 'bg-zinc-400 dark:bg-zinc-600'"
+                      ></span>
+                      <span class="text-xs font-bold text-[var(--theme-text-title)] truncate">{{ skill.name }}</span>
+                      <span class="px-1.5 py-0.2 rounded text-[9px] font-mono bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] flex-shrink-0">
+                        {{ skill.id }}
+                      </span>
+                    </div>
+                    <p class="text-[11px] text-[var(--theme-text-muted)] mt-1 truncate" :title="skill.description">
+                      {{ skill.description }}
+                    </p>
+                  </div>
+
+                  <button
+                    @click="settingsStore.toggleSkill(skill.id)"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex-shrink-0 transition-colors cursor-pointer"
+                    :class="skill.enabled ? 'bg-[var(--theme-primary)] text-white shadow-sm' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)]'"
+                  >
+                    {{ skill.enabled ? '已启用' : '已停用' }}
+                  </button>
+                </div>
+              </div>
+              <div v-else class="text-center py-6 text-xs text-[var(--theme-text-muted)] border border-dashed border-[var(--theme-border)] rounded-xl">
+                未找到匹配「{{ skillSearchQuery }}」的技能
               </div>
             </div>
           </div>
 
-          <!-- MCP 服务器配置 -->
+          <!-- MCP 外部服务器配置 (紧凑列表与添加弹窗) -->
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
               <div>
-                <h2 class="text-sm font-bold text-[var(--theme-text-title)]">MCP 外部上下文服务器 (Model Context Protocol)</h2>
+                <div class="flex items-center gap-2.5">
+                  <h2 class="text-sm font-bold text-[var(--theme-text-title)]">MCP 外部上下文服务器 (Model Context Protocol)</h2>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-muted)]">
+                    已接入 {{ settingsStore.mcpServers.length }} 个端点
+                  </span>
+                </div>
                 <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
                   扩展拓扑发现、监控指标等 MCP Tool 协议连接端点
                 </p>
               </div>
+
+              <button
+                @click="openAddMcpModal"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--theme-primary)] text-white hover:opacity-90 shadow-sm transition-all cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                添加 MCP 端点
+              </button>
             </div>
 
-            <div class="space-y-2.5">
-              <div
-                v-for="mcp in settingsStore.mcpServers"
-                :key="mcp.id"
-                class="flex items-center justify-between p-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] text-xs"
-              >
-                <div class="flex flex-col">
-                  <span class="font-bold text-[var(--theme-text-title)]">{{ mcp.name }}</span>
-                  <span class="font-mono text-[var(--theme-text-muted)] text-[11px]">{{ mcp.endpoint }}</span>
+            <div class="max-h-60 overflow-y-auto pr-1">
+              <div v-if="settingsStore.mcpServers.length > 0" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+                <div
+                  v-for="mcp in settingsStore.mcpServers"
+                  :key="mcp.id"
+                  class="flex items-center justify-between p-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] text-xs"
+                >
+                  <div class="flex flex-col min-w-0 pr-2">
+                    <span class="font-bold text-[var(--theme-text-title)] truncate">{{ mcp.name }}</span>
+                    <span class="font-mono text-[var(--theme-text-muted)] text-[10px] truncate" :title="mcp.endpoint">{{ mcp.endpoint }}</span>
+                  </div>
+                  <div class="flex items-center gap-2.5 flex-shrink-0">
+                    <span class="inline-flex items-center gap-1 text-[10px] text-[var(--theme-primary)] font-bold">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)]"></span>
+                      已就绪
+                    </span>
+                    <button
+                      @click="settingsStore.removeMcpServer(mcp.id)"
+                      class="text-[var(--theme-danger)] hover:underline text-xs p-1 cursor-pointer"
+                      title="移除此端点"
+                    >
+                      移除
+                    </button>
+                  </div>
                 </div>
-                <div class="flex items-center gap-3">
-                  <span class="inline-flex items-center gap-1 text-[11px] text-[var(--theme-primary)] font-bold">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)]"></span>
-                    已连接
-                  </span>
-                  <button
-                    @click="settingsStore.removeMcpServer(mcp.id)"
-                    class="text-[var(--theme-danger)] hover:underline text-xs"
-                  >
-                    移除
-                  </button>
-                </div>
+              </div>
+              <div v-else class="text-center py-6 text-xs text-[var(--theme-text-muted)] border border-dashed border-[var(--theme-border)] rounded-xl">
+                暂未添加 MCP 外部服务器。点击右上角「添加 MCP 端点」接入拓扑或监控工具。
               </div>
             </div>
           </div>
@@ -446,6 +518,58 @@
         <span>{{ toastMessage }}</span>
       </div>
     </Transition>
+    <!-- 添加 MCP 端点弹窗 -->
+    <div
+      v-if="showAddMcpModal"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+    >
+      <div class="w-full max-w-md bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
+          <h3 class="text-sm font-bold text-[var(--theme-text-title)]">添加 MCP 外部服务器端点</h3>
+          <button @click="showAddMcpModal = false" class="text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] text-lg leading-none cursor-pointer">
+            &times;
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-[var(--theme-text-title)] mb-1">服务名称 / 标识</label>
+            <input
+              v-model="newMcpName"
+              type="text"
+              placeholder="例如：K8s Telemetry MCP 或 Net-Topology"
+              class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[var(--theme-text-title)] mb-1">端点 URL (Endpoint)</label>
+            <input
+              v-model="newMcpEndpoint"
+              type="text"
+              placeholder="例如：http://localhost:8080/sse 或 stdio://kubernetes-mcp"
+              class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] font-mono focus:outline-none focus:border-[var(--theme-primary)]"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--theme-border)]">
+          <button
+            @click="showAddMcpModal = false"
+            class="px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-muted)] transition-colors cursor-pointer"
+          >
+            取消
+          </button>
+          <button
+            @click="confirmAddMcp"
+            :disabled="!newMcpName.trim() || !newMcpEndpoint.trim()"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--theme-primary)] text-white hover:opacity-90 disabled:opacity-50 transition-all shadow-sm cursor-pointer"
+          >
+            确认添加
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -465,6 +589,39 @@ const activeTab = ref("system");
 const toastMessage = ref("");
 const toastType = ref<"success" | "info">("success");
 let toastTimer: number | null = null;
+
+// Skills 搜索与统计
+const skillSearchQuery = ref("");
+const filteredSkills = computed(() => {
+  const q = skillSearchQuery.value.trim().toLowerCase();
+  if (!q) return settingsStore.skills;
+  return settingsStore.skills.filter(
+    (s) =>
+      s.name.toLowerCase().includes(q) ||
+      s.id.toLowerCase().includes(q) ||
+      s.description.toLowerCase().includes(q)
+  );
+});
+const enabledSkillsCount = computed(() => settingsStore.skills.filter((s) => s.enabled).length);
+const totalSkillsCount = computed(() => settingsStore.skills.length);
+
+// MCP 管理状态
+const showAddMcpModal = ref(false);
+const newMcpName = ref("");
+const newMcpEndpoint = ref("");
+
+function openAddMcpModal() {
+  newMcpName.value = "";
+  newMcpEndpoint.value = "";
+  showAddMcpModal.value = true;
+}
+
+function confirmAddMcp() {
+  if (!newMcpName.value.trim() || !newMcpEndpoint.value.trim()) return;
+  settingsStore.addMcpServer(newMcpName.value.trim(), newMcpEndpoint.value.trim());
+  showToast(`已添加 MCP 服务: ${newMcpName.value.trim()}`, "success");
+  showAddMcpModal.value = false;
+}
 
 function showToast(msg: string, type: "success" | "info" = "success") {
   toastMessage.value = msg;
