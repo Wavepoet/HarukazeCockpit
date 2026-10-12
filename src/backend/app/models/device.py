@@ -44,6 +44,13 @@ class DeviceAsset(Base, TimestampMixin):
         nullable=False,
         comment="Asset category: server or network",
     )
+    protocol: Mapped[str] = mapped_column(
+        String(32),
+        index=True,
+        default="ssh",
+        nullable=False,
+        comment="Connection protocol: ssh, netconf, restconf, vendor_api, telnet, snmp",
+    )
     platform: Mapped[str] = mapped_column(
         String(64),
         index=True,
@@ -94,5 +101,5 @@ class DeviceAsset(Base, TimestampMixin):
     )
 
     def __repr__(self) -> str:
-        return f"<DeviceAsset(id={self.id}, name='{self.name}', ip='{self.ip_address}:{self.port}', platform='{self.platform}')>"
+        return f"<DeviceAsset(id={self.id}, name='{self.name}', ip='{self.ip_address}:{self.port}', protocol='{self.protocol}')>"
 

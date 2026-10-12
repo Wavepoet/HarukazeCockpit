@@ -93,7 +93,7 @@ The system SHALL render a managed device inventory grid supporting Linux servers
 - **THEN** the system invokes snapshot collection, returns the SHA-256 fingerprint, and updates the latest backup timestamp
 
 ### Requirement: Web-PTY Interactive Terminal with Live Defusal
-The system SHALL integrate an interactive terminal powered by `@xterm/xterm` connected to `/ws/v1/devices/{device_id}/terminal`. The terminal SHALL support full-duplex character streaming, debounced window resize frames (`{"type": "resize", "cols": int, "rows": int}`), and asciinema session recording indicators. Upon receiving a blocked command defusal response from the server, the terminal SHALL immediately render a bright-red critical defusal warning banner and echo a remote `SIGINT` interruption.
+The system SHALL integrate an interactive terminal powered by `@xterm/xterm` connected to `/ws/v1/devices/{device_id}/terminal`. The terminal SHALL support full-duplex character streaming, debounced window resize frames (`{"type": "resize", "cols": int, "rows": int}`), asciinema session recording indicators, and truthful reactive connection status indicators (`CONNECTING`, `CONNECTED`, `DISCONNECTED`). The UI SHALL present visual disconnection alerts if the connection drops unexpectedly. Upon receiving a blocked command defusal response from the server, the terminal SHALL immediately render a bright-red critical defusal warning banner and echo a remote `SIGINT` interruption.
 
 #### Scenario: Intercepting dangerous command in terminal
 - **WHEN** user types a blocked command such as `rm -rf /` or `write erase` and presses Enter in the terminal
@@ -102,6 +102,10 @@ The system SHALL integrate an interactive terminal powered by `@xterm/xterm` con
 #### Scenario: Resizing terminal window
 - **WHEN** the browser window or terminal container is resized
 - **THEN** the terminal fit addon recalculates columns and rows and transmits a JSON resize control frame over the WebSocket connection
+
+#### Scenario: Truthful connection status and disconnect feedback
+- **WHEN** the terminal WebSocket closes or encounters an unexpected connection termination
+- **THEN** the status badge SHALL promptly transition to `DISCONNECTED` with a warning badge, preventing misleading `CONNECTED` status indicators while disconnected
 
 ### Requirement: Security Rules Management and Dry-Run Simulator
 The system SHALL provide a security rule management interface displaying active command and code audit rules with risk levels (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`) and verdict actions (`ALLOW`, `REQUIRE_APPROVAL`, `BLOCK`). The workspace SHALL support inline rule editing, database-to-YAML and YAML-to-database synchronization triggers, and a zero-side-effect Dry-Run simulation workbench where operators can test arbitrary command sets for rule match verdicts.
@@ -171,7 +175,12 @@ The system SHALL provide an Agent Monitoring workspace (`AgentMonitorView`) inco
 - **THEN** the system displays the proposed command script, diff against baseline configuration, and provides inputs for parameter overrides prior to submitting the approval signal
 
 ### Requirement: Device Connection Configuration and Health Probing
-The system SHALL provide a Connection Configuration workspace (`ConnectionConfigView`) allowing operators to register new device connection profiles (SSH/NETCONF credentials, port, platform type, collector templates, tags), view the Connected Devices Table (`连接设备表 (Connected Devices Table)`) fetched reactively on component mount, edit existing device configurations, and execute instant connection probes directly against backend endpoints. In the device form, tag selection SHALL provide a dynamic filterable dropdown showing existing system tags with typing filter and Enter key creation, without static hardcoded preset tags. Upon completing a single or bulk connection probe, the system SHALL immediately update the target device's reactive `status` in `deviceStore` to match the probe verdict (`online` or `offline`), preventing state desynchronization upon page refresh.
+The system SHALL provide a Connection Configuration workspace (`ConnectionConfigView`) allowing operators to register new device connection profiles across multiple protocols (`SSH`, `NETCONF`, `RESTCONF`, `Vendor REST API`, `Telnet`, `SNMP`), view the Connected Devices Table (`连接设备表 (Connected Devices Table)`) fetched reactively on component mount, edit existing device configurations, and execute instant connection probes directly against backend endpoints. In the device creation and editing modal:
+1. The modal SHALL provide a protocol selector; selecting a protocol SHALL automatically synchronize the management port to the protocol's default port (`SSH: 22`, `NETCONF: 830`, `RESTCONF: 443`, `Vendor REST: 443`, `Telnet: 23`, `SNMP: 161`) unless a non-default custom port has been explicitly entered by the operator.
+2. The modal SHALL dynamically render a protocol-tailored parameter card exposing only relevant credential and transport parameters (SSH password/key and enable privilege secret; NETCONF transport and datastore; RESTCONF token/basic credentials and self-signed certificate toggle; Vendor REST preset; Telnet plaintext warning and character set; SNMP community and version).
+3. In the Connected Devices Table, the system SHALL render distinct glowing protocol badges (`SSH:22`, `NETCONF:830`, `RESTCONF:443`, `TELNET:23`, etc.) and SHALL conditionally display the "Open Terminal" button only for interactive CLI stream protocols (`SSH`, `Telnet`), disabling or replacing the button with an RPC/API probe trigger for non-CLI protocols.
+4. Tag selection SHALL provide a dynamic filterable dropdown showing existing system tags with typing filter and Enter key creation, without static hardcoded preset tags.
+5. Upon completing a single or bulk connection probe, the system SHALL immediately update the target device's reactive `status` in `deviceStore` to match the probe verdict (`online` or `offline`), preventing state desynchronization upon page refresh.
 
 #### Scenario: Testing device connectivity
 - **WHEN** user clicks "Test Connection" on any registered device card or table row
@@ -192,6 +201,14 @@ The system SHALL provide a Connection Configuration workspace (`ConnectionConfig
 #### Scenario: Retaining probed offline status after page refresh
 - **WHEN** user tests connection on an unreachable device and subsequently refreshes the browser page
 - **THEN** the connected devices table retains and displays the device's status as offline based on persisted database state rather than reverting to online
+
+#### Scenario: Switching protocol dynamically updates default port and parameters
+- **WHEN** an operator selects `RESTCONF` in the device creation modal
+- **THEN** the form SHALL automatically set the port to 443, hide the SSH private key and enable password fields, and display the RESTCONF token input, base path, and self-signed certificate toggle.
+
+#### Scenario: Displaying protocol badge and conditional terminal action
+- **WHEN** the Connected Devices Table lists a RESTCONF or SNMP device
+- **THEN** the row SHALL render a distinct protocol badge and the action column SHALL not provide an active interactive Web-PTY terminal launch button.
 
 ### Requirement: Agent Permission and Device Authorization Matrix
 The system SHALL provide an Agent Permissions workspace (`AgentPermissionsView`) displaying Agent identity definitions (Network Agent, Host Agent), connected devices, and a granular Agent-to-Device permission matrix dictating which agent may execute read, write, or high-risk commands on each asset.

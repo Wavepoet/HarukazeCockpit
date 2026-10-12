@@ -196,6 +196,8 @@ async def test_device_and_audit_api_workflow():
                 json={
                     "name": "node-web-updated",
                     "port": 2222,
+                    "protocol": "restconf",
+                    "protocol_options": {"tls_verify": False, "base_path": "/restconf/data"},
                     "extra_metadata": {"tags": ["prod", "edge"], "collector_template": "linux-default-inspection"},
                 },
             )
@@ -203,6 +205,8 @@ async def test_device_and_audit_api_workflow():
             patch_data = res_patch.json()
             assert patch_data["name"] == "node-web-updated"
             assert patch_data["port"] == 2222
+            assert patch_data["protocol"] == "restconf"
+            assert patch_data["extra_metadata"]["protocol_options"]["tls_verify"] is False
             assert patch_data["extra_metadata"]["tags"] == ["prod", "edge"]
             assert patch_data["extra_metadata"]["collector_template"] == "linux-default-inspection"
 

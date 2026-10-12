@@ -53,6 +53,18 @@ async def _handle_terminal_session(
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Device not found")
         return
 
+    # 1.1 Validate protocol supports interactive terminal
+    device_proto = (getattr(device, "protocol", None) or "ssh").lower()
+    if device_proto not in ("ssh", "telnet"):
+        proto_upper = device_proto.upper()
+        err_msg = (
+            f"Interactive terminal requires CLI stream protocol (SSH or Telnet). "
+            f"Device '{device.name}' is configured with protocol '{proto_upper}'."
+        )
+        await websocket.send_text(json.dumps({"error": err_msg}))
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Protocol unsupported for terminal")
+        return
+
     # 2. Retrieve credentials just-in-time from OpenBao
     try:
         creds = await vault_client.read_credentials(device.credential_ref)

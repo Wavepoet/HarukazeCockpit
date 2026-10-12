@@ -53,11 +53,13 @@ async def create_device(
             ip_address=payload.ip_address,
             port=payload.port,
             category=payload.category,
+            protocol=payload.protocol,
             platform=payload.platform,
             auth_type=payload.auth_type,
             credential_ref=payload.credential_ref,
             credentials=credentials_dict,
             description=payload.description,
+            protocol_options=payload.protocol_options,
             extra_metadata=payload.extra_metadata,
         )
         return DeviceResponse.model_validate(device)
@@ -136,12 +138,14 @@ async def update_device(
             ip_address=payload.ip_address,
             port=payload.port,
             category=payload.category,
+            protocol=payload.protocol,
             platform=payload.platform,
             auth_type=payload.auth_type,
             credential_ref=payload.credential_ref,
             credentials=credentials_dict,
             status=payload.status,
             description=payload.description,
+            protocol_options=payload.protocol_options,
             extra_metadata=payload.extra_metadata,
         )
         return DeviceResponse.model_validate(device)

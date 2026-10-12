@@ -18,7 +18,7 @@ The backend service SHALL establish asynchronous database connectivity to Postgr
 - **THEN** the database engine SHALL safely dispose of all active and pooled connections.
 
 ### Requirement: Managed Device Asset Entity Model
-The system SHALL define a declarative entity model `DeviceAsset` under `app.models.device` storing managed host and network device connection metadata, unique name/alias, IP address, port, category (`server`/`network`), platform type, credential reference, and operational status.
+The system SHALL define a declarative entity model `DeviceAsset` under `app.models.device` storing managed host and network device connection metadata, unique name/alias, IP address, port, connection protocol (`ssh`, `netconf`, `restconf`, `vendor_api`, `telnet`, `snmp`), category (`server`/`network`), platform type, credential reference, and operational status. All declared columns and schema mutations SHALL be synchronized to PostgreSQL via versioned Alembic migrations.
 
 #### Scenario: Device asset persistence and retrieval
 - **WHEN** a new device asset is committed to the database
@@ -27,6 +27,10 @@ The system SHALL define a declarative entity model `DeviceAsset` under `app.mode
 #### Scenario: Enforcing uniqueness on device alias
 - **WHEN** an attempt is made to insert a device with an existing name
 - **THEN** the database constraint SHALL reject the duplicate and raise an integrity error.
+
+#### Scenario: Persisting connection protocol with indexed column
+- **WHEN** a device asset is persisted with a designated protocol
+- **THEN** PostgreSQL SHALL store the protocol in the indexed `protocol` column with default value `'ssh'`, preventing column missing errors on queries.
 
 ### Requirement: Security Defense and Audit Rule Entity Model
 The system SHALL define a declarative entity model `SecurityRule` under `app.models.security_rule` representing real-time command interception and static code audit rules with rule ID, defense layer, target category, platform scope, pattern type, matching expression, decision action, and risk level.

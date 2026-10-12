@@ -5,8 +5,10 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import time
 import uuid
+from pathlib import Path
 from typing import Any
 
 import asyncssh
@@ -65,7 +67,15 @@ class TerminalSession:
         self._running = True
 
         if self.recorder:
-            self.recorder.start()
+            try:
+                self.recorder.start()
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(
+                    "Failed to start Asciinema recorder for session %s: %s. Continuing session in unrecorded mode.",
+                    self.session_id,
+                    exc,
+                )
+                self.recorder = None
 
         # Open remote shell process with pty
         self._ssh_process = await ssh_conn.create_process(
@@ -181,6 +191,38 @@ class TerminalSession:
             logger.info("Session %s recording closed. SHA-256: %s", self.session_id, sha256)
 
 
+def find_project_recordings_root() -> Path:
+    """Locate the persistent `data/recordings` directory across development and production environments."""
+    env_dir = os.environ.get("HZ_DATA_RECORDINGS_DIR")
+    if env_dir:
+        p = Path(env_dir)
+        try:
+            p.mkdir(parents=True, exist_ok=True)
+            return p
+        except OSError as e:
+            logger.warning("Configured HZ_DATA_RECORDINGS_DIR (%s) inaccessible: %s", env_dir, e)
+
+    # Traverse upward from current file to find workspace root with data/
+    current = Path(__file__).resolve().parent
+    for parent in [current, *current.parents]:
+        data_dir = parent / "data"
+        if data_dir.is_dir():
+            rec_dir = data_dir / "recordings"
+            try:
+                rec_dir.mkdir(parents=True, exist_ok=True)
+                return rec_dir
+            except OSError as e:
+                logger.warning("Failed provisioning %s: %s", rec_dir, e)
+
+    # Fallback to current working directory data/recordings
+    fallback = Path.cwd() / "data" / "recordings"
+    try:
+        fallback.mkdir(parents=True, exist_ok=True)
+    except OSError as e:
+        logger.warning("Failed provisioning fallback %s: %s", fallback, e)
+    return fallback
+
+
 class TerminalSessionManager:
     """Manages active interactive PTY sessions and connection establishments."""
 
@@ -188,11 +230,11 @@ class TerminalSessionManager:
         self,
         rule_engine: RuleEngine | None = None,
         audit_service: AuditService | None = None,
-        recordings_dir: str = "/data/recordings",
+        recordings_dir: str | Path | None = None,
     ) -> None:
         self.rule_engine = rule_engine or RuleEngine()
         self.audit_service = audit_service
-        self.recordings_dir = recordings_dir
+        self.recordings_dir = str(recordings_dir) if recordings_dir else str(find_project_recordings_root())
         self._active_sessions: dict[str, TerminalSession] = {}
 
     async def connect_ssh(

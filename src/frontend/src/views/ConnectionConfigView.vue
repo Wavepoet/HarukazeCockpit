@@ -168,7 +168,15 @@
                   <span v-else class="text-[11px] text-[var(--theme-text-muted)]">-</span>
                 </td>
                 <td class="py-3.5 px-3 font-mono text-[var(--theme-text-body)]">
-                  {{ dev.host }}:{{ dev.port }}
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span
+                      class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider uppercase border inline-flex items-center shadow-xs"
+                      :class="getProtocolBadgeClass(dev.protocol)"
+                    >
+                      {{ (dev.protocol || 'ssh').toUpperCase() }}
+                    </span>
+                    <span>{{ dev.host }}:{{ dev.port }}</span>
+                  </div>
                 </td>
                 <td class="py-3.5 px-3">
                   <span
@@ -193,17 +201,30 @@
                       </svg>
                       <span>{{ t('conn.editAction') }}</span>
                     </button>
-                    <!-- 打开终端按钮 -->
+                    <!-- 打开终端按钮 (仅对 CLI 流协议 SSH / Telnet 开放) -->
                     <button
+                      v-if="isCliProtocol(dev.protocol)"
                       @click="openTerminal(dev)"
                       class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--theme-bg-card)] text-[var(--theme-text-title)] hover:bg-[var(--theme-border-subtle)] border border-[var(--theme-border)] transition-colors flex items-center gap-1 shadow-sm"
-                      title="打开该设备的 Web-PTY 终端"
+                      :title="t('conn.openTerminal')"
                     >
                       <svg class="w-3 h-3 text-[var(--theme-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="4 17 10 11 4 5"></polyline>
                         <line x1="12" y1="19" x2="20" y2="19"></line>
                       </svg>
                       <span>{{ t('conn.openTerminal') }}</span>
+                    </button>
+                    <button
+                      v-else
+                      disabled
+                      class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--theme-bg-card)] text-[var(--theme-text-muted)] border border-[var(--theme-border-subtle)] opacity-40 cursor-not-allowed flex items-center gap-1 shadow-sm"
+                      :title="t('conn.terminalNotSupported')"
+                    >
+                      <svg class="w-3 h-3 text-[var(--theme-text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="4 17 10 11 4 5"></polyline>
+                        <line x1="12" y1="19" x2="20" y2="19"></line>
+                      </svg>
+                      <span>{{ t('conn.terminalDisabled') }}</span>
                     </button>
                     <!-- 测试连接按钮 -->
                     <button
@@ -266,6 +287,26 @@
               <option value="network">{{ t('conn.formNetwork') }}</option>
               <option value="server">{{ t('conn.formServer') }}</option>
             </select>
+          </div>
+
+          <!-- 连接协议选择 (Protocol Pills) -->
+          <div class="sm:col-span-2 space-y-1.5">
+            <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formProtocol') }}</label>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+              <button
+                v-for="p in protocolsList"
+                :key="p.id"
+                type="button"
+                @click="selectProtocol(p.id)"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-center transition-all flex flex-col items-center justify-center gap-0.5 border"
+                :class="newDevice.protocol === p.id
+                  ? 'bg-[var(--theme-primary)] text-white border-[var(--theme-primary)] shadow-sm'
+                  : 'bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-body)] hover:text-[var(--theme-text-title)] border-[var(--theme-border)] hover:bg-[var(--theme-border-subtle)]'"
+              >
+                <span class="tracking-wide font-mono text-[11px]">{{ p.name }}</span>
+                <span class="text-[9px] opacity-75 font-mono">:{{ defaultPorts[p.id] }}</span>
+              </button>
+            </div>
           </div>
 
           <!-- 采集模板选择与动态命令预览 -->
@@ -421,34 +462,249 @@
           </div>
 
           <!-- IP 与 端口 -->
-          <div>
+          <div class="sm:col-span-2">
             <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formIpPort') }}</label>
             <div class="flex gap-2">
               <input v-model="newDevice.ip" type="text" placeholder="10.10.3.1" class="mt-1 flex-1 px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none font-mono" />
-              <input v-model.number="newDevice.port" type="number" class="mt-1 w-16 px-2 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none font-mono text-center" />
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="text-xs text-[var(--theme-text-muted)]">:</span>
+                <input
+                  v-model.number="newDevice.port"
+                  @input="onPortInput"
+                  type="number"
+                  class="w-20 px-2 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none font-mono text-center"
+                />
+              </div>
             </div>
           </div>
 
-          <!-- 登录用户名 -->
-          <div>
-            <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formUser') }}</label>
-            <input v-model="newDevice.username" type="text" placeholder="admin" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none" />
-          </div>
-
-          <!-- 认证密码 -->
-          <div class="sm:col-span-2">
-            <div class="flex items-center justify-between">
-              <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPassword') }}</label>
-              <span v-if="modalMode === 'edit'" class="text-[10px] text-[var(--theme-text-muted)]">
-                {{ t('conn.passwordKeepHint') }}
+          <!-- 协议专属参数与凭据面板 (Protocol-Tailored Sub-Panel) -->
+          <div class="sm:col-span-2 p-3.5 rounded-xl bg-[var(--theme-bg-card-secondary)]/60 border border-[var(--theme-border)] space-y-3">
+            <div class="flex items-center justify-between border-b border-[var(--theme-border-subtle)] pb-2">
+              <span class="font-bold text-[11px] text-[var(--theme-text-title)] tracking-wide uppercase flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[var(--theme-primary)]"></span>
+                {{ (newDevice.protocol || 'ssh').toUpperCase() }} {{ t('conn.thProtocol') }}
+              </span>
+              <span class="text-[10px] text-[var(--theme-text-muted)] font-mono">
+                Port {{ newDevice.port }}
               </span>
             </div>
-            <input
-              v-model="newDevice.password"
-              type="password"
-              :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'"
-              class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none"
-            />
+
+            <!-- SSH 参数面板 -->
+            <div v-if="newDevice.protocol === 'ssh'" class="space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formUser') }}</label>
+                  <input v-model="newDevice.username" type="text" placeholder="admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                </div>
+                <div>
+                  <div class="flex items-center justify-between">
+                    <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPassword') }}</label>
+                    <span v-if="modalMode === 'edit'" class="text-[9px] text-[var(--theme-text-muted)]">{{ t('conn.passwordKeepHint') }}</span>
+                  </div>
+                  <input v-model="newDevice.password" type="password" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formEnableSecret') }}</label>
+                <input v-model="newDevice.enable_secret" type="password" placeholder="特权 enable 密码 (可选)" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+              </div>
+              <div>
+                <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPrivateKey') }}</label>
+                <textarea v-model="newDevice.private_key" rows="2" placeholder="-----BEGIN OPENSSH PRIVATE KEY----- (可选)" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none font-mono text-[11px] resize-none"></textarea>
+              </div>
+            </div>
+
+            <!-- NETCONF 参数面板 -->
+            <div v-else-if="newDevice.protocol === 'netconf'" class="space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formUser') }}</label>
+                  <input v-model="newDevice.username" type="text" placeholder="admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                </div>
+                <div>
+                  <div class="flex items-center justify-between">
+                    <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPassword') }}</label>
+                    <span v-if="modalMode === 'edit'" class="text-[9px] text-[var(--theme-text-muted)]">{{ t('conn.passwordKeepHint') }}</span>
+                  </div>
+                  <input v-model="newDevice.password" type="password" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.netconfTransport') }}</label>
+                  <select v-model="newDevice.protocol_options.transport" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none">
+                    <option value="ssh">SSH Subsystem (RFC 6242, 默认)</option>
+                    <option value="tls">TLS Direct (RFC 7589)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.netconfDatastore') }}</label>
+                  <select v-model="newDevice.protocol_options.datastore" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none">
+                    <option value="running">running (运行库, 默认)</option>
+                    <option value="candidate">candidate (候选库)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- RESTCONF 参数面板 -->
+            <div v-else-if="newDevice.protocol === 'restconf'" class="space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formRootPath') }}</label>
+                  <input v-model="newDevice.protocol_options.root_path" type="text" placeholder="/restconf" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none font-mono" />
+                </div>
+                <div>
+                  <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formUser') }}</label>
+                  <input v-model="newDevice.username" type="text" placeholder="admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPassword') }}</label>
+                    <span v-if="modalMode === 'edit'" class="text-[9px] text-[var(--theme-text-muted)]">{{ t('conn.passwordKeepHint') }}</span>
+                  </div>
+                  <input v-model="newDevice.password" type="password" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                </div>
+                <div>
+                  <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formToken') }}</label>
+                  <input v-model="newDevice.token" type="password" placeholder="Bearer Token (可选)" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none font-mono" />
+                </div>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <input
+                  id="restconf-tls-verify"
+                  v-model="newDevice.protocol_options.tls_verify"
+                  type="checkbox"
+                  class="rounded accent-[var(--theme-primary)]"
+                />
+                <label for="restconf-tls-verify" class="text-[11px] text-[var(--theme-text-body)] cursor-pointer">
+                  {{ t('conn.formTlsVerify') }} (未勾选时将跳过自签名证书验证)
+                </label>
+              </div>
+            </div>
+
+            <!-- Vendor REST (eAPI / NX-API) 参数面板 -->
+            <div v-else-if="newDevice.protocol === 'vendor_api'" class="space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formVendorType') }}</label>
+                  <select v-model="newDevice.protocol_options.vendor_type" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none">
+                    <option value="arista_eapi">{{ t('conn.formVendorArista') }}</option>
+                    <option value="cisco_nxapi">{{ t('conn.formVendorCisco') }}</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formUser') }}</label>
+                  <input v-model="newDevice.username" type="text" placeholder="admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between">
+                  <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPassword') }}</label>
+                  <span v-if="modalMode === 'edit'" class="text-[9px] text-[var(--theme-text-muted)]">{{ t('conn.passwordKeepHint') }}</span>
+                </div>
+                <input v-model="newDevice.password" type="password" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+              </div>
+              <div class="flex items-center gap-4 pt-1">
+                <label class="inline-flex items-center gap-1.5 text-[11px] text-[var(--theme-text-body)] cursor-pointer">
+                  <input v-model="newDevice.protocol_options.use_ssl" type="checkbox" class="rounded accent-[var(--theme-primary)]" />
+                  <span>{{ t('conn.formUseSsl') }}</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 text-[11px] text-[var(--theme-text-body)] cursor-pointer">
+                  <input v-model="newDevice.protocol_options.tls_verify" type="checkbox" class="rounded accent-[var(--theme-primary)]" />
+                  <span>{{ t('conn.formTlsVerify') }}</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Telnet 参数面板 -->
+            <div v-else-if="newDevice.protocol === 'telnet'" class="space-y-2.5">
+              <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-500 text-[11px] leading-relaxed">
+                {{ t('conn.telnetWarning') }}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formUser') }}</label>
+                  <input v-model="newDevice.username" type="text" placeholder="admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                </div>
+                <div>
+                  <div class="flex items-center justify-between">
+                    <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPassword') }}</label>
+                    <span v-if="modalMode === 'edit'" class="text-[9px] text-[var(--theme-text-muted)]">{{ t('conn.passwordKeepHint') }}</span>
+                  </div>
+                  <input v-model="newDevice.password" type="password" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formTelnetEncoding') }}</label>
+                  <select v-model="newDevice.protocol_options.telnet_encoding" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none font-mono">
+                    <option value="utf-8">UTF-8</option>
+                    <option value="latin-1">Latin-1 (ISO-8859-1)</option>
+                    <option value="gbk">GBK (简体中文老旧设备)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPromptPattern') }}</label>
+                  <input v-model="newDevice.protocol_options.telnet_prompt_pattern" type="text" placeholder="默认: [>#$]" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none font-mono" />
+                </div>
+              </div>
+            </div>
+
+            <!-- SNMP 参数面板 -->
+            <div v-else-if="newDevice.protocol === 'snmp'" class="space-y-2.5">
+              <div class="p-2.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-[11px] leading-relaxed">
+                {{ t('conn.snmpWarning') }}
+              </div>
+              <div>
+                <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formSnmpVersion') }}</label>
+                <select v-model="newDevice.protocol_options.snmp_version" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none font-mono">
+                  <option value="v2c">SNMP v2c (Community 团体字模式)</option>
+                  <option value="v3">SNMP v3 (USM 安全认证与加密模式)</option>
+                </select>
+              </div>
+
+              <!-- SNMP v2c -->
+              <div v-if="newDevice.protocol_options.snmp_version === 'v2c'">
+                <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formSnmpCommunity') }}</label>
+                <input v-model="newDevice.community" type="text" placeholder="public" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none font-mono" />
+              </div>
+
+              <!-- SNMP v3 -->
+              <div v-else class="space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formUser') }}</label>
+                    <input v-model="newDevice.username" type="text" placeholder="snmpuser" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formSnmpSecLevel') }}</label>
+                    <select v-model="newDevice.protocol_options.snmp_security_level" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none font-mono">
+                      <option value="authPriv">authPriv (认证且加密)</option>
+                      <option value="authNoPriv">authNoPriv (认证不加密)</option>
+                      <option value="noAuthNoPriv">noAuthNoPriv (不认证不加密)</option>
+                    </select>
+                  </div>
+                </div>
+                <div v-if="newDevice.protocol_options.snmp_security_level !== 'noAuthNoPriv'" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formSnmpAuthProto') }}</label>
+                    <select v-model="newDevice.protocol_options.snmp_auth_protocol" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none font-mono">
+                      <option value="SHA">SHA / SHA-1</option>
+                      <option value="SHA256">SHA-256</option>
+                      <option value="MD5">MD5</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formSnmpAuthPass') }}</label>
+                    <input v-model="newDevice.password" type="password" placeholder="••••••••" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -480,9 +736,53 @@ import { useI18n } from "../i18n";
 import { api } from "../api/client";
 import type {
   DeviceItem,
+  ConnectionProtocol,
+  ProtocolOptions,
   CollectorTemplateSummaryItem,
   CollectorTemplateDetailItem,
 } from "../types/models";
+
+const protocolsList: { id: ConnectionProtocol; name: string }[] = [
+  { id: "ssh", name: "SSH" },
+  { id: "netconf", name: "NETCONF" },
+  { id: "restconf", name: "RESTCONF" },
+  { id: "vendor_api", name: "VENDOR REST" },
+  { id: "telnet", name: "TELNET" },
+  { id: "snmp", name: "SNMP" },
+];
+
+const defaultPorts: Record<ConnectionProtocol, number> = {
+  ssh: 22,
+  netconf: 830,
+  restconf: 443,
+  vendor_api: 443,
+  telnet: 23,
+  snmp: 161,
+};
+
+function isCliProtocol(proto?: string): boolean {
+  const p = (proto || "ssh").toLowerCase();
+  return p === "ssh" || p === "telnet";
+}
+
+function getProtocolBadgeClass(proto?: string): string {
+  switch ((proto || "ssh").toLowerCase()) {
+    case "ssh":
+      return "bg-zinc-800 text-zinc-200 border-zinc-700";
+    case "netconf":
+      return "bg-emerald-950/60 text-emerald-400 border-emerald-800/60";
+    case "restconf":
+      return "bg-sky-950/60 text-sky-400 border-sky-800/60";
+    case "vendor_api":
+      return "bg-purple-950/60 text-purple-400 border-purple-800/60";
+    case "telnet":
+      return "bg-amber-950/60 text-amber-400 border-amber-800/60";
+    case "snmp":
+      return "bg-cyan-950/60 text-cyan-400 border-cyan-800/60";
+    default:
+      return "bg-zinc-800 text-zinc-200 border-zinc-700";
+  }
+}
 
 const deviceStore = useDeviceStore();
 const terminalStore = useTerminalStore();
@@ -599,14 +899,48 @@ const customCollectorTemplate = ref("");
 const newTagInput = ref("");
 const isTagDropdownOpen = ref(false);
 
+const isPortManuallyEdited = ref(false);
+
+function onPortInput() {
+  isPortManuallyEdited.value = true;
+}
+
+function selectProtocol(proto: ConnectionProtocol) {
+  const prevProto = newDevice.value.protocol;
+  newDevice.value.protocol = proto;
+  if (!isPortManuallyEdited.value || newDevice.value.port === defaultPorts[prevProto]) {
+    newDevice.value.port = defaultPorts[proto];
+    isPortManuallyEdited.value = false;
+  }
+}
+
 const newDevice = ref({
   name: "",
   type: "network" as "network" | "server",
+  protocol: "ssh" as ConnectionProtocol,
   ip: "10.10.3.1",
   port: 22,
   username: "admin",
   password: "",
   tags: [] as string[],
+  enable_secret: "",
+  private_key: "",
+  token: "",
+  community: "public",
+  protocol_options: {
+    tls_verify: false,
+    root_path: "/restconf",
+    vendor_type: "arista_eapi",
+    use_ssl: true,
+    transport: "ssh",
+    datastore: "running",
+    telnet_encoding: "utf-8",
+    telnet_prompt_pattern: "",
+    snmp_version: "v2c",
+    snmp_security_level: "authPriv",
+    snmp_auth_protocol: "SHA",
+    snmp_priv_protocol: "AES",
+  } as ProtocolOptions,
 });
 
 // 动态标签候选列表 (排除已选标签，支持按当前输入模糊过滤)
@@ -706,14 +1040,34 @@ const computedPlatform = computed(() => {
 function openCreateModal() {
   modalMode.value = "create";
   editingDeviceId.value = null;
+  isPortManuallyEdited.value = false;
   newDevice.value = {
     name: "",
     type: "network",
+    protocol: "ssh",
     ip: "10.10.3.1",
     port: 22,
     username: "admin",
     password: "",
     tags: [],
+    enable_secret: "",
+    private_key: "",
+    token: "",
+    community: "public",
+    protocol_options: {
+      tls_verify: false,
+      root_path: "/restconf",
+      vendor_type: "arista_eapi",
+      use_ssl: true,
+      transport: "ssh",
+      datastore: "running",
+      telnet_encoding: "utf-8",
+      telnet_prompt_pattern: "",
+      snmp_version: "v2c",
+      snmp_security_level: "authPriv",
+      snmp_auth_protocol: "SHA",
+      snmp_priv_protocol: "AES",
+    },
   };
   selectedCollectorTemplate.value = "";
   customCollectorTemplate.value = "";
@@ -726,14 +1080,35 @@ function openCreateModal() {
 function openEditModal(dev: DeviceItem) {
   modalMode.value = "edit";
   editingDeviceId.value = dev.id;
+  isPortManuallyEdited.value = true;
+  const proto = (dev.protocol || "ssh") as ConnectionProtocol;
   newDevice.value = {
     name: dev.name,
     type: dev.category || (dev.device_type === "linux" ? "server" : "network"),
+    protocol: proto,
     ip: dev.host,
     port: dev.port,
     username: "admin",
     password: "", // 保持留空，不修改凭据
     tags: Array.isArray(dev.tags) ? [...dev.tags] : [],
+    enable_secret: "",
+    private_key: "",
+    token: "",
+    community: "public",
+    protocol_options: {
+      tls_verify: dev.protocol_options?.tls_verify ?? false,
+      root_path: dev.protocol_options?.root_path || "/restconf",
+      vendor_type: dev.protocol_options?.vendor_type || "arista_eapi",
+      use_ssl: dev.protocol_options?.use_ssl ?? true,
+      transport: dev.protocol_options?.transport || "ssh",
+      datastore: dev.protocol_options?.datastore || "running",
+      telnet_encoding: dev.protocol_options?.telnet_encoding || "utf-8",
+      telnet_prompt_pattern: dev.protocol_options?.telnet_prompt_pattern || "",
+      snmp_version: dev.protocol_options?.snmp_version || "v2c",
+      snmp_security_level: dev.protocol_options?.snmp_security_level || "authPriv",
+      snmp_auth_protocol: dev.protocol_options?.snmp_auth_protocol || "SHA",
+      snmp_priv_protocol: dev.protocol_options?.snmp_priv_protocol || "AES",
+    },
   };
 
   const tpl = dev.collector_template || "";
@@ -814,6 +1189,24 @@ async function handleSaveDevice() {
 
     const metadataTags = [...newDevice.value.tags];
 
+    // 组装协议相关的认证凭据
+    const creds: Record<string, string> = {};
+    if (newDevice.value.username.trim()) creds.username = newDevice.value.username.trim();
+    if (newDevice.value.password.trim()) creds.password = newDevice.value.password.trim();
+    if (newDevice.value.token.trim()) creds.token = newDevice.value.token.trim();
+    if (newDevice.value.community.trim()) creds.community = newDevice.value.community.trim();
+    if (newDevice.value.enable_secret.trim()) creds.enable_secret = newDevice.value.enable_secret.trim();
+    if (newDevice.value.private_key.trim()) creds.private_key = newDevice.value.private_key.trim();
+
+    const hasCreds = Object.keys(creds).length > 0;
+
+    let authType = "password";
+    if (newDevice.value.protocol === "restconf" && newDevice.value.token.trim()) {
+      authType = "token";
+    } else if (newDevice.value.protocol === "snmp") {
+      authType = newDevice.value.protocol_options.snmp_version === "v3" ? "snmpv3" : "community";
+    }
+
     if (modalMode.value === "create") {
       const res = await fetch("/api/v1/devices", {
         method: "POST",
@@ -822,14 +1215,13 @@ async function handleSaveDevice() {
           name: newDevice.value.name.trim(),
           ip_address: newDevice.value.ip,
           port: newDevice.value.port,
+          protocol: newDevice.value.protocol,
+          protocol_options: newDevice.value.protocol_options,
           category: newDevice.value.type,
           platform: computedPlatform.value,
-          auth_type: "password",
+          auth_type: authType,
           credential_ref: `secret/devices/${newDevice.value.name.trim()}`,
-          credentials: newDevice.value.password.trim() ? {
-            username: newDevice.value.username.trim() || "admin",
-            password: newDevice.value.password.trim(),
-          } : undefined,
+          credentials: hasCreds ? creds : undefined,
           description: "用户通过驾驶舱登记的受管资产",
           extra_metadata: {
             env: "prod",
@@ -850,6 +1242,8 @@ async function handleSaveDevice() {
         name: newDevice.value.name.trim(),
         ip_address: newDevice.value.ip,
         port: newDevice.value.port,
+        protocol: newDevice.value.protocol,
+        protocol_options: newDevice.value.protocol_options,
         category: newDevice.value.type,
         platform: computedPlatform.value,
         extra_metadata: {
@@ -857,11 +1251,8 @@ async function handleSaveDevice() {
           collector_template: finalTemplate || null,
         },
       };
-      if (newDevice.value.password.trim()) {
-        payload.credentials = {
-          username: newDevice.value.username.trim() || "admin",
-          password: newDevice.value.password.trim(),
-        };
+      if (hasCreds) {
+        payload.credentials = creds;
       }
       await deviceStore.updateDevice(editingDeviceId.value, payload);
       showToast(`设备 ${newDevice.value.name} 配置已成功更新！`);

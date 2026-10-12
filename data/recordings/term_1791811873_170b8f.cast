@@ -1,0 +1,2 @@
+{"version": 2, "width": 80, "height": 24, "timestamp": 1791811873, "title": "hzrukaze-Linuxbook1-term_1791811873_170b8f", "env": {"TERM": "xterm-256color"}}
+[0.082589, "o", "Activate the web console with: systemctl enable --now cockpit.socket\r\n\r\nLast login: Mon Oct 12 21:27:41 2026 from 172.16.146.79\r\r\n"]

@@ -264,3 +264,144 @@ def test_websocket_terminal_errors_and_api_prefix(tmp_path: Path):
         pass
 
     app.dependency_overrides.clear()
+
+
+def test_websocket_terminal_rejects_non_cli_protocol():
+    """Verify that Web-PTY WebSocket connection is closed when device protocol is not CLI stream (e.g. RESTCONF)."""
+    from starlette.websockets import WebSocketDisconnect
+
+    mock_db = AsyncMock(spec=AsyncSession)
+
+    async def mock_get(model, device_id):
+        if device_id == 10:
+            return DeviceAsset(
+                id=10,
+                name="restconf-router",
+                ip_address="192.168.1.10",
+                port=443,
+                category="switch",
+                platform="cisco_iosxe",
+                protocol="restconf",
+                auth_type="basic",
+                credential_ref="secret/devices/restconf-router",
+            )
+        return None
+
+    mock_db.get = AsyncMock(side_effect=mock_get)
+
+    async def override_get_db():
+        yield mock_db
+
+    app.dependency_overrides[get_db_session] = override_get_db
+    client = TestClient(app)
+
+    try:
+        with client.websocket_connect("/ws/v1/devices/10/terminal") as ws:
+            msg = ws.receive_text()
+            assert "CLI stream protocol" in msg
+            with pytest.raises(WebSocketDisconnect) as exc_info:
+                ws.receive_text()
+            assert exc_info.value.code == 1008
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_find_project_recordings_root(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    """Verify that find_project_recordings_root locates recordings directory with env override and fallback."""
+    from app.terminal.session import find_project_recordings_root
+
+    # Test env override
+    custom_dir = tmp_path / "custom_rec"
+    monkeypatch.setenv("HZ_DATA_RECORDINGS_DIR", str(custom_dir))
+    resolved = find_project_recordings_root()
+    assert resolved == custom_dir
+    assert custom_dir.is_dir()
+
+    # Test default fallback without env
+    monkeypatch.delenv("HZ_DATA_RECORDINGS_DIR", raising=False)
+    default_resolved = find_project_recordings_root()
+    assert default_resolved.is_dir()
+    assert "recordings" in str(default_resolved)
+
+
+def test_websocket_terminal_unrecorded_fallback(tmp_path: Path, mock_rule_engine: RuleEngine):
+    """Verify that if recording initialization fails, session continues unrecorded instead of terminating."""
+    from unittest.mock import patch
+    from app.terminal.recorder import AsciinemaRecorder
+
+    mock_db = AsyncMock(spec=AsyncSession)
+
+    async def mock_get(model, device_id):
+        if device_id == 1:
+            return DeviceAsset(
+                id=1,
+                name="node-srv-01",
+                ip_address="192.168.1.100",
+                port=22,
+                category="server",
+                platform="ubuntu",
+                protocol="ssh",
+                auth_type="password",
+                credential_ref="secret/devices/node-srv-01",
+                description="Test server node",
+            )
+        return None
+
+    mock_db.get = AsyncMock(side_effect=mock_get)
+
+    mock_vault = AsyncMock(spec=OpenBaoClient)
+    mock_vault.read_credentials = AsyncMock(return_value={"username": "root", "password": "pwd"})
+
+    async def override_get_db():
+        yield mock_db
+
+    async def override_get_vault():
+        return mock_vault
+
+    mock_ssh_process = MagicMock()
+    mock_ssh_process.change_terminal_size = MagicMock()
+    mock_ssh_process.stdin.write = MagicMock()
+    mock_ssh_process.stdin.drain = AsyncMock()
+    mock_ssh_process.close = MagicMock()
+
+    read_calls = 0
+
+    async def mock_stdout_read(_size):
+        nonlocal read_calls
+        read_calls += 1
+        if read_calls == 1:
+            return "Ubuntu 22.04 LTS prompt$ "
+        await asyncio.sleep(0.5)
+        return ""
+
+    mock_ssh_process.stdout.read = AsyncMock(side_effect=mock_stdout_read)
+
+    mock_ssh_conn = MagicMock()
+    mock_ssh_conn.create_process = AsyncMock(return_value=mock_ssh_process)
+    mock_ssh_conn.close = MagicMock()
+    mock_ssh_conn.wait_closed = AsyncMock()
+
+    mock_session_mgr = TerminalSessionManager(
+        rule_engine=mock_rule_engine,
+        recordings_dir=tmp_path / "recordings",
+    )
+    mock_session_mgr.connect_ssh = AsyncMock(return_value=mock_ssh_conn)
+
+    app.dependency_overrides[get_db_session] = override_get_db
+    app.dependency_overrides[get_vault_client] = override_get_vault
+    app.dependency_overrides[get_terminal_session_manager] = lambda: mock_session_mgr
+
+    client = TestClient(app)
+
+    # Simulate AsciinemaRecorder.start raising PermissionError
+    with patch.object(AsciinemaRecorder, "start", side_effect=PermissionError("Permission denied: '/data'")):
+        with client.websocket_connect("/ws/v1/devices/1/terminal") as ws:
+            banner = ws.receive_text()
+            assert "Ubuntu 22.04 LTS prompt$" in banner
+            # Send normal keystroke
+            ws.send_text("echo hello\r")
+            # Session did NOT crash, process received forward
+            mock_ssh_process.stdin.write.assert_called()
+
+    app.dependency_overrides.clear()
+

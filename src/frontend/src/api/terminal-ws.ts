@@ -68,6 +68,11 @@ export class TerminalWsClient {
         try {
           const json = JSON.parse(event.data);
           if (json.type === "pong") return; // 心跳应答忽略
+          if (json.error) {
+            const errorBanner = `\r\n\x1b[1;31m[hzrukaze Cockpit] TERMINAL ERROR: ${json.error}\x1b[0m\r\n`;
+            this.onData(errorBanner);
+            return;
+          }
         } catch {
           // 常规 ANSI 文本流
         }

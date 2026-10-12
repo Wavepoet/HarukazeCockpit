@@ -45,6 +45,8 @@ class ApiClient {
         category: (d.category === "network" ? "network" : "server") as any,
         host: d.ip_address || d.host || "127.0.0.1",
         port: d.port || 22,
+        protocol: d.protocol || "ssh",
+        protocol_options: d.protocol_options || {},
         status: (d.status === "online" ? "online" : d.status === "warning" ? "warning" : "offline") as any,
         cpu_percent: d.extra_metadata?.cpu_percent ?? 0,
         memory_percent: d.extra_metadata?.memory_percent ?? 0,
@@ -64,9 +66,20 @@ class ApiClient {
     port?: number;
     category?: string;
     platform?: string;
+    protocol?: string;
+    protocol_options?: Record<string, any>;
     description?: string;
     extra_metadata?: Record<string, any>;
-    credentials?: { username?: string; password?: string };
+    credentials?: {
+      username?: string;
+      password?: string;
+      token?: string;
+      api_key?: string;
+      community?: string;
+      enable_secret?: string;
+      private_key?: string;
+      passphrase?: string;
+    };
   }): Promise<DeviceItem> {
     const res = await fetch(`/api/v1/devices/${deviceId}`, {
       method: "PATCH",
@@ -95,6 +108,8 @@ class ApiClient {
       category: (d.category === "network" ? "network" : "server") as any,
       host: d.ip_address || "127.0.0.1",
       port: d.port || 22,
+      protocol: d.protocol || "ssh",
+      protocol_options: d.protocol_options || {},
       status: (d.status === "online" ? "online" : d.status === "warning" ? "warning" : "offline") as any,
       cpu_percent: d.extra_metadata?.cpu_percent ?? 0,
       memory_percent: d.extra_metadata?.memory_percent ?? 0,

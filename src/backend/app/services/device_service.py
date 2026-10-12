@@ -62,11 +62,13 @@ class DeviceService:
         ip_address: str,
         port: int = 22,
         category: str = "server",
+        protocol: str = "ssh",
         platform: str = "linux",
         auth_type: str = "private_key",
         credential_ref: str | None = None,
         credentials: dict[str, Any] | None = None,
         description: str | None = None,
+        protocol_options: dict[str, Any] | None = None,
         extra_metadata: dict[str, Any] | None = None,
     ) -> DeviceAsset:
         """Create a new device asset, storing credentials in OpenBao and retaining only the reference in PostgreSQL."""
@@ -80,23 +82,28 @@ class DeviceService:
         if not final_credential_ref:
             raise ValueError("Either credentials or an existing credential_ref must be provided")
 
+        merged_meta = dict(extra_metadata or {})
+        if protocol_options:
+            merged_meta["protocol_options"] = protocol_options
+
         device = DeviceAsset(
             name=name,
             ip_address=ip_address,
             port=port,
             category=category,
+            protocol=protocol or "ssh",
             platform=platform,
             auth_type=auth_type,
             credential_ref=final_credential_ref,
             description=description,
-            extra_metadata=extra_metadata or {},
+            extra_metadata=merged_meta,
             status="offline",
         )
 
         session.add(device)
         await session.commit()
         await session.refresh(device)
-        logger.info("Registered device asset %s (ID: %d, ref: %s)", device.name, device.id, device.credential_ref)
+        logger.info("Registered device asset %s (ID: %d, protocol: %s, ref: %s)", device.name, device.id, device.protocol, device.credential_ref)
         return device
 
     async def update_device(
@@ -107,12 +114,14 @@ class DeviceService:
         ip_address: str | None = None,
         port: int | None = None,
         category: str | None = None,
+        protocol: str | None = None,
         platform: str | None = None,
         auth_type: str | None = None,
         credential_ref: str | None = None,
         credentials: dict[str, Any] | None = None,
         status: str | None = None,
         description: str | None = None,
+        protocol_options: dict[str, Any] | None = None,
         extra_metadata: dict[str, Any] | None = None,
     ) -> DeviceAsset:
         """Update an existing device asset, updating metadata and optionally writing new credentials into OpenBao."""
@@ -134,6 +143,8 @@ class DeviceService:
             device.port = port
         if category is not None:
             device.category = category
+        if protocol is not None:
+            device.protocol = protocol
         if platform is not None:
             device.platform = platform
         if auth_type is not None:
@@ -146,6 +157,11 @@ class DeviceService:
         if extra_metadata is not None:
             current_meta = dict(device.extra_metadata or {})
             current_meta.update(extra_metadata)
+            device.extra_metadata = current_meta
+
+        if protocol_options is not None:
+            current_meta = dict(device.extra_metadata or {})
+            current_meta["protocol_options"] = protocol_options
             device.extra_metadata = current_meta
 
         if credentials:

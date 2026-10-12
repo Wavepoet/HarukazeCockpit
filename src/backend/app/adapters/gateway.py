@@ -18,7 +18,12 @@ from app.adapters.base import (
     ExecutionStatus,
 )
 from app.adapters.linux import LinuxSSHAdapter
+from app.adapters.netconf import NetconfAdapter
 from app.adapters.network import NetworkSSHAdapter
+from app.adapters.restconf import RestconfAdapter
+from app.adapters.snmp import SnmpAdapter
+from app.adapters.telnet import TelnetAdapter
+from app.adapters.vendor_rest import VendorRestAdapter
 from app.rules.engine import RuleEngine
 from app.rules.models import ApprovalRequiredError, SecurityBlockError
 
@@ -102,10 +107,27 @@ class DeviceAdapterGateway:
         self.base_log_dir.mkdir(parents=True, exist_ok=True)
         self.rule_engine = rule_engine
 
-    def resolve_adapter_class(self, platform: str, category: str = "") -> type[BaseDeviceAdapter]:
-        """Determine whether an asset requires Linux exec or Network PTY adapter based on platform and category."""
-        plat_lower = platform.lower()
-        cat_lower = category.lower()
+    def resolve_adapter_class(
+        self,
+        platform: str,
+        category: str = "",
+        protocol: str = "ssh",
+    ) -> type[BaseDeviceAdapter]:
+        """Determine whether an asset requires Linux exec, Network PTY, RESTCONF, NETCONF, or SNMP adapter."""
+        proto = (protocol or "ssh").lower()
+        if proto == "netconf":
+            return NetconfAdapter
+        elif proto == "restconf":
+            return RestconfAdapter
+        elif proto == "vendor_api":
+            return VendorRestAdapter
+        elif proto == "telnet":
+            return TelnetAdapter
+        elif proto == "snmp":
+            return SnmpAdapter
+
+        plat_lower = (platform or "").lower()
+        cat_lower = (category or "").lower()
 
         if cat_lower == "network" or any(kw in plat_lower for kw in self.NETWORK_PLATFORMS):
             return NetworkSSHAdapter
@@ -170,11 +192,22 @@ class DeviceAdapterGateway:
             if not isinstance(device, dict)
             else device.get("category", "server")
         )
+        protocol = (
+            getattr(device, "protocol", "ssh")
+            if not isinstance(device, dict)
+            else device.get("protocol", "ssh")
+        )
+        extra_metadata = (
+            getattr(device, "extra_metadata", {})
+            if not isinstance(device, dict)
+            else device.get("extra_metadata", {})
+        ) or {}
+        protocol_options = extra_metadata.get("protocol_options", {})
 
         if not host:
             raise DeviceAdapterError(f"Missing management IP address for device: {device}")
 
-        adapter_cls = self.resolve_adapter_class(platform, category)
+        adapter_cls = self.resolve_adapter_class(platform, category, protocol)
 
         # Credentials extraction
         username = creds.get("username")
@@ -183,6 +216,9 @@ class DeviceAdapterGateway:
         password = creds.get("password")
         private_key = creds.get("private_key")
         enable_password = creds.get("enable_password") or creds.get("secret")
+        token = creds.get("token")
+        api_key = creds.get("api_key")
+        community = creds.get("community")
 
         adapter_kwargs: dict[str, Any] = {
             "host": host,
@@ -192,13 +228,17 @@ class DeviceAdapterGateway:
             "private_key": private_key,
             "timeout": timeout,
             "device_id": str(device_id) if device_id else None,
+            "protocol_options": protocol_options,
+            "token": token,
+            "api_key": api_key,
+            "community": community,
+            "enable_password": enable_password,
             **kwargs,
         }
 
         if adapter_cls is NetworkSSHAdapter:
             vendor = self.resolve_vendor_dialect(platform)
             adapter_kwargs["vendor"] = vendor
-            adapter_kwargs["enable_password"] = enable_password
 
         return adapter_cls(**adapter_kwargs)
 

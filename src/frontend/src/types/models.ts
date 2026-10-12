@@ -1,9 +1,38 @@
+export type ConnectionProtocol =
+  | "ssh"
+  | "netconf"
+  | "restconf"
+  | "vendor_api"
+  | "telnet"
+  | "snmp";
+
+export interface ProtocolOptions {
+  tls_verify?: boolean;
+  root_path?: string;
+  vendor_type?: "arista_eapi" | "cisco_nxapi" | string;
+  use_ssl?: boolean;
+  transport?: "ssh" | "tls" | string;
+  datastore?: "running" | "candidate" | string;
+  nc_client?: string;
+  telnet_encoding?: string;
+  telnet_prompt_pattern?: string;
+  login_prompt?: string;
+  password_prompt?: string;
+  snmp_version?: "v2c" | "v3" | string;
+  snmp_security_level?: "noAuthNoPriv" | "authNoPriv" | "authPriv" | string;
+  snmp_auth_protocol?: "MD5" | "SHA" | "SHA256" | string;
+  snmp_priv_protocol?: "DES" | "AES" | "AES128" | string;
+  [key: string]: unknown;
+}
+
 export interface DeviceItem {
   id: string;
   name: string;
   device_type: "cisco_ios" | "huawei_vrp" | "arista_eos" | "linux";
   host: string;
   port: number;
+  protocol?: ConnectionProtocol;
+  protocol_options?: ProtocolOptions;
   status: "online" | "offline" | "warning";
   cpu_percent: number;
   memory_percent: number;

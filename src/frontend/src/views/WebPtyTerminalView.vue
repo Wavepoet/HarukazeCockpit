@@ -64,12 +64,29 @@
             <span class="text-[var(--theme-accent)]">
               [LineBuffer: ACTIVE]
             </span>
-            <span class="flex items-center gap-1 text-[var(--theme-primary)] font-semibold">
-              <span class="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)] animate-pulse"></span>
+            <span class="flex items-center gap-1 font-semibold" :class="statusTextClass">
+              <span class="w-1.5 h-1.5 rounded-full" :class="statusDotClass"></span>
               {{ terminalClientStatus }}
             </span>
             <span>UTF-8</span>
           </div>
+        </div>
+
+        <!-- 断连警告横幅 -->
+        <div
+          v-if="terminalClientStatus === 'DISCONNECTED'"
+          class="px-4 py-2 bg-[var(--theme-danger-bg)] border-b border-[var(--theme-danger-border)] flex items-center justify-between text-xs text-[var(--theme-danger)] flex-shrink-0"
+        >
+          <div class="flex items-center gap-2">
+            <span class="font-bold">⚠️ 会话已断开 (Session Disconnected)</span>
+            <span class="text-[11px] opacity-80">远程连接或 WebSocket 已关闭，击键将无法传输。</span>
+          </div>
+          <button
+            @click="reconnectTerminal"
+            class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-[var(--theme-danger)] text-white hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            {{ t('terminal.reconnect') }}
+          </button>
         </div>
 
         <!-- xterm DOM 挂载节点 -->
@@ -114,9 +131,21 @@ const selectedDeviceId = ref<string>(
   (deviceStore.devices[0]?.id ? String(deviceStore.devices[0].id) : "")
 );
 const terminalContainerRef = ref<HTMLElement | null>(null);
-const terminalClientStatus = ref("CONNECTED");
+const terminalClientStatus = ref("CONNECTING");
 const terminalCols = ref(80);
 const terminalRows = ref(24);
+
+const statusTextClass = computed(() => {
+  if (terminalClientStatus.value === "CONNECTED") return "text-[var(--theme-primary)]";
+  if (terminalClientStatus.value === "CONNECTING") return "text-[var(--theme-accent)]";
+  return "text-[var(--theme-danger)]";
+});
+
+const statusDotClass = computed(() => {
+  if (terminalClientStatus.value === "CONNECTED") return "bg-[var(--theme-primary)] animate-pulse";
+  if (terminalClientStatus.value === "CONNECTING") return "bg-[var(--theme-accent)] animate-ping";
+  return "bg-[var(--theme-danger)]";
+});
 
 let term: Terminal | null = null;
 let fitAddon: FitAddon | null = null;
@@ -289,6 +318,7 @@ function clearTerminal() {
 }
 
 function reconnectTerminal() {
+  terminalClientStatus.value = "CONNECTING";
   terminalStore.setDevice(selectedDeviceId.value);
   if (wsClient) {
     wsClient.disconnect();

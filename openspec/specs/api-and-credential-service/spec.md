@@ -6,7 +6,7 @@ Defines the business services, RESTful API controllers, zero-trust OpenBao crede
 ## Requirements
 
 ### Requirement: Device Asset Management and Zero-Knowledge Credential Registration
-The system SHALL provide REST endpoints for registering, listing, viewing, updating, and deleting device assets. When device registration or update includes authentication credentials (such as password, SSH private key, or enable password), the system SHALL store these credentials exclusively in OpenBao KV-v2 vault storage under a dedicated path, storing only the opaque vault path reference `credential_ref` in PostgreSQL. All API responses returning device information SHALL strictly omit credential secrets. The system SHALL provide a `PATCH /api/v1/devices/{device_id}` endpoint to update device fields, collection templates, tags metadata, and optionally rotate credentials. The system SHALL provide a `POST /api/v1/devices/{device_id}/test-connection` endpoint to test reachability and authentication against managed devices; the probe routine SHALL encapsulate all credential retrieval and network handshake exceptions, reliably commit the resulting device status (`online` or `unreachable`) to PostgreSQL, and return a unified response containing `device_id`, `status`, `is_alive`, `success`, `latency_ms`, and `message`.
+The system SHALL provide REST endpoints for registering, listing, viewing, updating, and deleting device assets across multiple connection protocols (`ssh`, `netconf`, `restconf`, `vendor_api`, `telnet`, `snmp`). When device registration or update includes authentication credentials (such as password, SSH private key, enable password, bearer token, API key, or SNMP community string), the system SHALL store these credentials exclusively in OpenBao KV-v2 vault storage under a dedicated path, storing only the opaque vault path reference `credential_ref` in PostgreSQL. All API responses returning device information SHALL strictly omit credential secrets. The system SHALL provide a `PATCH /api/v1/devices/{device_id}` endpoint to update device fields (including `protocol`, `port`, collection templates, tags, and `protocol_options`), and optionally rotate credentials. The system SHALL provide a `POST /api/v1/devices/{device_id}/test-connection` endpoint to test reachability and authentication against managed devices using their designated connection protocol; the probe routine SHALL encapsulate all credential retrieval and protocol handshake exceptions, reliably commit the resulting device status (`online` or `unreachable`) to PostgreSQL, and return a unified response containing `device_id`, `status`, `is_alive`, `success`, `latency_ms`, and `message`.
 
 #### Scenario: Registering device asset with inline credentials
 - **WHEN** an operator submits `POST /api/v1/devices` with device details and inline credentials (username and password or private_key)
@@ -14,10 +14,10 @@ The system SHALL provide REST endpoints for registering, listing, viewing, updat
 
 #### Scenario: Listing and retrieving device assets
 - **WHEN** an operator requests `GET /api/v1/devices` or `GET /api/v1/devices/{device_id}`
-- **THEN** the system returns device metadata including name, IP address, port, platform, category, status, and credential_ref, strictly omitting any plaintext secrets or private keys
+- **THEN** the system returns device metadata including name, IP address, port, platform, category, protocol, status, and credential_ref, strictly omitting any plaintext secrets or private keys
 
 #### Scenario: Updating device configuration via PATCH
-- **WHEN** an operator submits a `PATCH /api/v1/devices/{device_id}` request with updated fields (such as name, IP, port, category, collector_template, or tags) and optional new credentials
+- **WHEN** an operator submits a `PATCH /api/v1/devices/{device_id}` request with updated fields (such as name, IP, port, protocol, category, collector_template, or tags) and optional new credentials
 - **THEN** the system verifies device existence, updates the metadata in PostgreSQL, writes new credentials into OpenBao if provided, and returns the updated device response with status 200 without exposing credentials
 
 #### Scenario: Testing connection with missing or invalid credentials
@@ -27,6 +27,14 @@ The system SHALL provide REST endpoints for registering, listing, viewing, updat
 #### Scenario: Testing connection with reachable device
 - **WHEN** a client calls `POST /api/v1/devices/{device_id}/test-connection` on a reachable device with valid credentials
 - **THEN** the system verifies the live handshake, updates the device status to `online` in PostgreSQL, commits the transaction, and returns HTTP 200 with `success: true`, `is_alive: true`, `status: "online"`, and measured `latency_ms`
+
+#### Scenario: Registering RESTCONF device with API token in Vault
+- **WHEN** an operator registers a device with `protocol: "restconf"`, `port: 443`, and an inline bearer token
+- **THEN** the system stores the token in OpenBao under the device secret path, records `protocol: "restconf"` and TLS settings in PostgreSQL, and omits the token from the 201 response.
+
+#### Scenario: Testing connection against RESTCONF device
+- **WHEN** an operator calls `POST /api/v1/devices/{device_id}/test-connection` for a RESTCONF asset
+- **THEN** the system retrieves the token from OpenBao, executes a lightweight HTTPS probe via `RestconfAdapter.check_alive()`, updates the asset status to `online`, and returns measured latency in milliseconds.
 
 ### Requirement: Command Execution Proxy and Just-In-Time Credential Retrieval
 The system SHALL provide a command execution proxy endpoint at `POST /api/v1/devices/{device_id}/execute`. The system SHALL verify device existence, retrieve credentials just-in-time from OpenBao into transient memory only for the duration of the SSH connection and command execution, enforce pre-execution security rule evaluation, record a structured audit log, and return the execution result without exposing credentials.
