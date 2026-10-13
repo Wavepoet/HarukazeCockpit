@@ -170,8 +170,8 @@ async def test_agent_chat_dual_mode_network_role():
                     assert res.status_code == 200
                     body_text = res.text
                     assert "event: meta" in body_text
-                    assert '"agent_role": "net"' in body_text
-                    assert "网络设备 Agent" in body_text
+                    assert '"agent_role": "architect"' in body_text
+                    assert "架构师 SRE 智能体" in body_text
                     assert "BGP 邻居状态正常。" in body_text
         finally:
             app.dependency_overrides.clear()

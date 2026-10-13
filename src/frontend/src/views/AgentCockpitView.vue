@@ -304,8 +304,154 @@
                   <div class="card-timestamp">{{ msg.timestamp }}</div>
                 </div>
 
+                <!-- 工具调用步骤折叠卡片 (Tool Calling ReAct Steps) -->
+                <div v-if="msg.toolSteps && msg.toolSteps.length > 0" class="my-3 flex flex-col gap-2">
+                  <div
+                    v-for="(step, sIdx) in msg.toolSteps"
+                    :key="step.tool_call_id || sIdx"
+                    class="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] overflow-hidden transition-all text-xs"
+                  >
+                    <!-- 折叠头部 -->
+                    <div
+                      @click="toggleToolStep(step)"
+                      class="flex items-center justify-between px-3.5 py-2.5 bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-secondary)]/50 cursor-pointer select-none transition-colors border-b border-transparent"
+                      :class="{ 'border-[var(--theme-border)]': isStepExpanded(step) }"
+                    >
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-5 h-5 rounded-md flex items-center justify-center bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] flex-shrink-0">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                          </svg>
+                        </span>
+                        <div class="flex items-center gap-2 truncate">
+                          <span class="font-semibold text-[var(--theme-text-title)]">{{ getToolDisplayName(step.name) }}</span>
+                          <span v-if="step.arguments?.command" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--theme-bg-terminal)] text-[var(--theme-text-code)] truncate max-w-[280px]">
+                            {{ step.arguments.command }}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center gap-2 flex-shrink-0">
+                        <span
+                          v-if="step.status === 'running'"
+                          class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-500/10 text-blue-500 flex items-center gap-1.5"
+                        >
+                          <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span>
+                          执行中...
+                        </span>
+                        <span
+                          v-else-if="step.status === 'error'"
+                          class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-red-500/10 text-red-500"
+                        >
+                          执行失败
+                        </span>
+                        <span
+                          v-else
+                          class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-500"
+                        >
+                          ✓ 执行完成
+                        </span>
+                        <svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          class="text-[var(--theme-text-muted)] transition-transform duration-200"
+                          :class="{ 'rotate-180': isStepExpanded(step) }"
+                        >
+                          <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                      </div>
+                    </div>
+
+                    <!-- 折叠内容 -->
+                    <div v-show="isStepExpanded(step)" class="p-3 bg-[var(--theme-bg-card)]/40 space-y-2.5">
+                      <!-- 入参摘要 -->
+                      <div v-if="step.arguments && Object.keys(step.arguments).length > 0" class="text-[11px] text-[var(--theme-text-muted)]">
+                        <div class="font-medium text-[var(--theme-text-title)] mb-1">调用参数:</div>
+                        <pre class="p-2 rounded bg-[var(--theme-bg-card-secondary)] overflow-x-auto font-mono text-[11px] text-[var(--theme-text-body)]">{{ JSON.stringify(step.arguments, null, 2) }}</pre>
+                      </div>
+
+                      <!-- 终端输出详情 (stdout / error / delegated / json) -->
+                      <div v-if="step.result" class="text-[11px]">
+                        <div class="font-medium text-[var(--theme-text-title)] mb-1">执行结果 / 终端输出:</div>
+                        <div v-if="step.result.stdout" class="rounded-lg overflow-hidden border border-black/10 bg-[var(--theme-bg-terminal)] text-white font-mono p-2.5 text-xs overflow-x-auto max-h-60 leading-relaxed">
+                          <pre class="text-[var(--theme-text-code)] whitespace-pre-wrap">{{ step.result.stdout }}</pre>
+                        </div>
+                        <div v-else-if="step.result.error" class="p-2.5 rounded-lg bg-[var(--theme-danger-bg)] border border-[var(--theme-danger-border)] text-[var(--theme-danger)] text-xs">
+                          {{ step.result.error }}
+                        </div>
+                        <div v-else-if="step.result.delegated_result" class="p-2.5 rounded-lg bg-[var(--theme-bg-card-secondary)] text-xs leading-relaxed">
+                          <div class="font-medium text-[var(--theme-text-title)] mb-1">专家响应:</div>
+                          <div class="whitespace-pre-wrap font-sans text-[var(--theme-text-body)]">{{ step.result.delegated_result }}</div>
+                        </div>
+                        <pre v-else class="p-2 rounded bg-[var(--theme-bg-card-secondary)] overflow-x-auto font-mono text-[11px] text-[var(--theme-text-body)]">{{ JSON.stringify(step.result, null, 2) }}</pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 变更工单卡片 (Change Ticket Cards) -->
+                <div v-if="msg.tickets && msg.tickets.length > 0" class="my-3 flex flex-col gap-2.5">
+                  <div
+                    v-for="ticket in msg.tickets"
+                    :key="ticket.trace_id"
+                    class="p-4 rounded-xl border border-amber-500/30 bg-amber-500/5 shadow-sm transition-all"
+                  >
+                    <div class="flex items-center justify-between pb-2 border-b border-amber-500/20">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-500 flex items-center justify-center font-bold text-xs">
+                          📋
+                        </span>
+                        <span class="font-bold text-xs text-[var(--theme-text-title)]">
+                          生产变更工单已创建
+                        </span>
+                      </div>
+                      <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-600 dark:text-amber-400">
+                        {{ ticket.status || 'AWAITING_APPROVAL' }}
+                      </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 my-2.5 text-xs text-[var(--theme-text-body)]">
+                      <div>
+                        <span class="text-[var(--theme-text-muted)] text-[11px]">工单主题: </span>
+                        <span class="font-semibold text-[var(--theme-text-title)]">{{ ticket.title }}</span>
+                      </div>
+                      <div>
+                        <span class="text-[var(--theme-text-muted)] text-[11px]">目标设备: </span>
+                        <span class="font-medium text-[var(--theme-text-title)]">{{ ticket.device_name || ('设备 #' + ticket.device_id) }}</span>
+                      </div>
+                      <div>
+                        <span class="text-[var(--theme-text-muted)] text-[11px]">Trace ID: </span>
+                        <code class="font-mono text-[11px] px-1 py-0.5 rounded bg-[var(--theme-border-subtle)]">{{ ticket.trace_id }}</code>
+                      </div>
+                      <div>
+                        <span class="text-[var(--theme-text-muted)] text-[11px]">变更指令: </span>
+                        <span class="font-bold text-[var(--theme-primary)]">{{ ticket.commands_count }} 条</span>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-amber-500/20 text-xs">
+                      <span class="text-[11px] text-[var(--theme-text-muted)]">
+                        变更已挂起至 Temporal 工作流，待审批通过后下发。
+                      </span>
+                      <button
+                        @click="viewWorkflowMonitor(ticket.trace_id)"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--theme-primary)] text-white hover:opacity-90 shadow-sm flex items-center gap-1.5 transition-all"
+                      >
+                        <span>查看工作流与审批</span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
                 <!-- 叙述文本内容 -->
-                <div class="agent-narrative" v-html="formatMessageContent(msg.content)"></div>
+                <div v-if="msg.content" class="agent-narrative" v-html="formatMessageContent(msg.content)"></div>
 
                 <!-- 代码预览块 (若有) -->
                 <div v-if="msg.codeBlock" class="my-3 rounded-xl overflow-hidden border border-[var(--theme-border)] bg-[var(--theme-bg-terminal)] text-white text-xs font-mono">
@@ -447,8 +593,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, onMounted, watch } from "vue";
-import { useChatStore } from "../stores/chatStore";
+import { ref, computed, nextTick, onMounted, watch, inject } from "vue";
+import { useChatStore, type ToolStep } from "../stores/chatStore";
 import { useDeviceStore } from "../stores/deviceStore";
 import { useWorkflowStore } from "../stores/workflowStore";
 import { useSettingsStore } from "../stores/settingsStore";
@@ -589,5 +735,49 @@ function getGateCardClass(status: string) {
     return "bg-[var(--theme-danger-bg)] border-[var(--theme-danger-border)]";
   }
   return "bg-[var(--theme-danger-bg)]/40 border-[var(--theme-danger-border)]";
+}
+
+const navigateToView = inject<(view: string) => void>("navigateToView");
+const expandedStepKeys = ref<Record<string, boolean>>({});
+
+function getStepKey(step: ToolStep): string {
+  return step.tool_call_id || `${step.name}_${JSON.stringify(step.arguments || {})}`;
+}
+
+function toggleToolStep(step: ToolStep) {
+  const key = getStepKey(step);
+  expandedStepKeys.value[key] = !isStepExpanded(step);
+}
+
+function isStepExpanded(step: ToolStep): boolean {
+  const key = getStepKey(step);
+  if (expandedStepKeys.value[key] !== undefined) {
+    return expandedStepKeys.value[key];
+  }
+  return step.status === "running" || step.status === "error";
+}
+
+function getToolDisplayName(name: string): string {
+  const map: Record<string, string> = {
+    query_devices: "拓扑资产查询 (query_devices)",
+    execute_diagnostic_cmd: "设备只读诊断 (execute_diagnostic_cmd)",
+    collect_device_snapshot: "配置快照采集 (collect_device_snapshot)",
+    create_change_ticket: "创建变更工单 (create_change_ticket)",
+    delegate_subagent_task: "专家 Agent 协作 (delegate_subagent_task)",
+  };
+  return map[name] || name;
+}
+
+async function viewWorkflowMonitor(traceId: string) {
+  try {
+    await workflowStore.fetchRuns();
+    const matched = workflowStore.runs.find((r) => r.trace_id === traceId || r.id === traceId);
+    if (matched) {
+      workflowStore.activeRunId = matched.id;
+    }
+  } catch (err) {
+    console.error("Failed to sync runs before navigating:", err);
+  }
+  navigateToView?.("view-monitor");
 }
 </script>

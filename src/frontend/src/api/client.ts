@@ -354,6 +354,12 @@ class ApiClient {
                 callbacks.onMeta?.(dataObj);
               } else if (currentEvent === "delta") {
                 callbacks.onDelta?.(dataObj.content || "");
+              } else if (currentEvent === "tool_call") {
+                callbacks.onToolCall?.(dataObj);
+              } else if (currentEvent === "tool_result") {
+                callbacks.onToolResult?.(dataObj);
+              } else if (currentEvent === "ticket") {
+                callbacks.onTicket?.(dataObj);
               } else if (currentEvent === "gate") {
                 callbacks.onGate?.(dataObj);
               } else if (currentEvent === "done") {
@@ -486,6 +492,24 @@ export interface AgentChatPayload {
 export interface AgentStreamCallbacks {
   onMeta?: (meta: { session_id?: string; agent_role: string; agent_name: string; target_device?: string }) => void;
   onDelta?: (delta: string) => void;
+  onToolCall?: (toolCall: {
+    tool_name: string;
+    arguments: Record<string, any>;
+    tool_call_id: string;
+  }) => void;
+  onToolResult?: (toolResult: {
+    tool_name: string;
+    result: Record<string, any>;
+    tool_call_id: string;
+  }) => void;
+  onTicket?: (ticket: {
+    trace_id: string;
+    device_id: number;
+    device_name?: string;
+    title: string;
+    commands_count: number;
+    status: string;
+  }) => void;
   onGate?: (gate: {
     gate_id: string;
     verdict: "ALLOW" | "REQUIRE_APPROVAL" | "BLOCK";

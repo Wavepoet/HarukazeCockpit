@@ -4,6 +4,23 @@ import { api, type ChatSessionSummary } from "../api/client";
 import { useSettingsStore } from "./settingsStore";
 import { useWorkflowStore } from "./workflowStore";
 
+export interface ToolStep {
+  name: string;
+  arguments: Record<string, any>;
+  result?: Record<string, any>;
+  tool_call_id?: string;
+  status?: "running" | "completed" | "error";
+}
+
+export interface TicketCard {
+  trace_id: string;
+  device_id: number;
+  device_name?: string;
+  title: string;
+  commands_count: number;
+  status: string;
+}
+
 export interface ChatMessage {
   id: string;
   role: "user" | "agent";
@@ -16,6 +33,8 @@ export interface ChatMessage {
     code: string;
     sha?: string;
   };
+  toolSteps?: ToolStep[];
+  tickets?: TicketCard[];
   gate?: {
     id: string;
     command: string;
@@ -81,6 +100,8 @@ export const useChatStore = defineStore("chat", () => {
           targetDevice: extra.targetDevice,
           content: m.content,
           codeBlock: extra.codeBlock,
+          toolSteps: extra.toolSteps || extra.tool_steps,
+          tickets: extra.tickets,
           gate: extra.gate,
           timestamp: new Date(m.created_at).toLocaleTimeString(),
         };
@@ -150,6 +171,8 @@ export const useChatStore = defineStore("chat", () => {
       agentName: settingsStore.agentMode === "single" ? "全栈 SRE 智能体" : "AI SRE 智能体",
       targetDevice: "全部受管设备",
       content: "",
+      toolSteps: [],
+      tickets: [],
       timestamp: new Date().toLocaleTimeString(),
     };
     messages.value.push(agentMsg);
@@ -192,6 +215,52 @@ export const useChatStore = defineStore("chat", () => {
           },
           onDelta: (chunk) => {
             agentMsg.content += chunk;
+          },
+          onToolCall: (toolCall) => {
+            if (!agentMsg.toolSteps) {
+              agentMsg.toolSteps = [];
+            }
+            agentMsg.toolSteps.push({
+              name: toolCall.tool_name,
+              arguments: toolCall.arguments,
+              tool_call_id: toolCall.tool_call_id,
+              status: "running",
+            });
+          },
+          onToolResult: (toolResult) => {
+            if (!agentMsg.toolSteps) {
+              agentMsg.toolSteps = [];
+            }
+            const step =
+              agentMsg.toolSteps.find((s) => s.tool_call_id === toolResult.tool_call_id) ||
+              agentMsg.toolSteps.find((s) => s.name === toolResult.tool_name && s.status === "running");
+            if (step) {
+              step.result = toolResult.result;
+              step.status = toolResult.result?.error ? "error" : "completed";
+            } else {
+              agentMsg.toolSteps.push({
+                name: toolResult.tool_name,
+                arguments: {},
+                result: toolResult.result,
+                tool_call_id: toolResult.tool_call_id,
+                status: toolResult.result?.error ? "error" : "completed",
+              });
+            }
+          },
+          onTicket: (ticketData) => {
+            if (!agentMsg.tickets) {
+              agentMsg.tickets = [];
+            }
+            if (!agentMsg.tickets.some((t) => t.trace_id === ticketData.trace_id)) {
+              agentMsg.tickets.push({
+                trace_id: ticketData.trace_id,
+                device_id: ticketData.device_id,
+                device_name: ticketData.device_name,
+                title: ticketData.title,
+                commands_count: ticketData.commands_count,
+                status: ticketData.status,
+              });
+            }
           },
           onGate: (gateData) => {
             agentMsg.gate = {
