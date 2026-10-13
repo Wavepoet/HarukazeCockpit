@@ -79,6 +79,10 @@ create_user_and_database \
     "${TEMPORAL_DB_USER:-temporal}" \
     "${TEMPORAL_DB_PASSWORD:-temporal_secret_dev}"
 
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL
+    ALTER ROLE ${TEMPORAL_DB_USER:-temporal} CREATEDB;
+EOSQL
+
 # ------------------------------------------------------------------------------
 # 3. Keycloak 认证中心数据库
 # ------------------------------------------------------------------------------

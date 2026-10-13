@@ -71,6 +71,15 @@ for i in {1..20}; do
   sleep 0.5
 done
 echo "    ✔ OpenBao 凭据金库已就绪 (端口 8200)"
+echo "    启动 Temporal 工作流编排引擎容器 (端口 7233 与 Web UI 8088)..."
+docker compose up -d temporal temporal-ui
+for i in {1..30}; do
+  if (echo > /dev/tcp/127.0.0.1/7233) >/dev/null 2>&1; then
+    break
+  fi
+  sleep 1
+done
+echo "    ✔ Temporal 工作流引擎已就绪 (端口 7233, UI: 8088)"
 
 # 3. 执行 Alembic 数据库版本迁移
 echo "==> [3/5] 执行 Alembic 数据库表结构迁移..."
@@ -83,7 +92,7 @@ if curl -s http://127.0.0.1:8000/api/v1/health | grep -q '"status":"ok"'; then
   echo "    ℹ FastAPI 后端已在端口 8000 运行中，复用现有进程"
 else
   # 启动后台进程 (使用 setsid 创建全新会话，防止终端关闭时接收 SIGHUP)
-  (cd "${PROJECT_ROOT}/src/backend" && setsid nohup uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 </dev/null > "${PROJECT_ROOT}/data/logs/backend.log" 2>&1 & echo $! > "${PROJECT_ROOT}/.backend.pid")
+  (cd "${PROJECT_ROOT}/src/backend" && export EMBEDDED_WORKER="${EMBEDDED_WORKER:-true}" && setsid nohup uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 </dev/null > "${PROJECT_ROOT}/data/logs/backend.log" 2>&1 & echo $! > "${PROJECT_ROOT}/.backend.pid")
   BACKEND_PID=$(cat "${PROJECT_ROOT}/.backend.pid" 2>/dev/null || true)
 
   echo "    等待后端探针响应..."
@@ -121,6 +130,7 @@ echo "============================================================"
 echo "  * 🌐 Web 驾驶舱界面 : http://localhost:5173"
 echo "  * 📖 API 交互文档   : http://localhost:8000/docs"
 echo "  * 🩺 系统健康探测   : http://localhost:8000/api/v1/health"
+echo "  * ⏱️ Temporal 控制台: http://localhost:8088"
 echo "  * 📋 后端实时日志   : data/logs/backend.log"
 echo "  * 📋 前端实时日志   : data/logs/frontend.log"
 echo "============================================================"

@@ -36,7 +36,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
                 async with async_session_maker() as db_sess:
                     sync_service = RuleSyncService()
-                    await sync_service.seed_rules_from_disk(db_sess, overwrite=False)
+                    await sync_service.seed_rules_from_yaml(db_sess, overwrite=False)
                     await sync_service.refresh_engine_from_db(db_sess, get_shared_engine())
                 logger.info("Shared RuleEngine initialized with active rules and custom groups.")
             except Exception as sync_exc:  # noqa: BLE001
