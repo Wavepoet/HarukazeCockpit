@@ -5,6 +5,8 @@ import re
 import pytest
 from pydantic import ValidationError
 
+from app.rules.dry_run import DryRunRequest, DryRunService
+from app.rules.engine import RuleEngine
 from app.rules.models import (
     ApprovalRequiredError,
     CompiledRule,
@@ -14,6 +16,7 @@ from app.rules.models import (
     SecurityRuleError,
     VerdictAction,
 )
+from app.rules.registry import RuleRegistry
 
 
 def test_rule_verdict_immutability_and_defaults() -> None:
@@ -644,3 +647,142 @@ def test_dry_run_service_simulation() -> None:
     res_unmatched = service.simulate(req_unmatched)
     assert res_unmatched.action == VerdictAction.ALLOW
     assert res_unmatched.matched_rule_id is None
+
+
+def test_builtin_rule_groups_definitions() -> None:
+    """Verify built-in rule groups structure and expected IDs."""
+    from app.rules.models import BUILTIN_RULE_GROUPS, get_builtin_rule_groups
+
+    groups = get_builtin_rule_groups()
+    assert len(groups) == 4
+    group_ids = {g.id for g in groups}
+    assert group_ids == {"linux_baseline", "network_baseline", "lethal_defense", "readonly_inspection"}
+
+    linux_grp = BUILTIN_RULE_GROUPS["linux_baseline"]
+    assert "CMD-LNX-001" in linux_grp.rule_ids
+    assert "CMD-LNX-WL-001" in linux_grp.rule_ids
+
+    lethal_grp = BUILTIN_RULE_GROUPS["lethal_defense"]
+    assert "CMD-LNX-001" in lethal_grp.rule_ids
+    assert "CMD-NET-001" in lethal_grp.rule_ids
+
+
+def test_hierarchical_evaluation_precedence() -> None:
+    """Verify precedence: Device Extra Rules > Device Assigned Groups > Global Baseline > Fallback."""
+    # Setup global registry with baseline rules:
+    # CMD-LNX-WL-001: ALLOW 'systemctl status nginx'
+    # CMD-LNX-001: BLOCK 'rm -rf /'
+    # CMD-LNX-005: REQUIRE_APPROVAL 'systemctl restart nginx'
+    baseline_rules = [
+        {
+            "rule_id": "CMD-LNX-WL-001",
+            "name": "Status whitelist",
+            "pattern": r"^systemctl\s+status",
+            "action": "ALLOW",
+            "risk_level": "LOW",
+            "target_category": "server",
+            "target_platforms": ["all"],
+        },
+        {
+            "rule_id": "CMD-LNX-001",
+            "name": "Block root rm",
+            "pattern": r"^rm\s+-rf\s+/",
+            "action": "BLOCK",
+            "risk_level": "CRITICAL",
+            "target_category": "server",
+            "target_platforms": ["all"],
+        },
+        {
+            "rule_id": "CMD-LNX-005",
+            "name": "Restart approval",
+            "pattern": r"^systemctl\s+restart",
+            "action": "REQUIRE_APPROVAL",
+            "risk_level": "HIGH",
+            "target_category": "server",
+            "target_platforms": ["all"],
+        },
+    ]
+    engine = RuleEngine(RuleRegistry.from_rules(baseline_rules))
+    service = DryRunService(engine)
+
+    # 1. Device Extra Rule overrides baseline
+    # Whitelist command 'systemctl status nginx' is normally ALLOW, but device extra rule blocks it
+    device_extra_block = [
+        {
+            "id": "DEV-EXT-001",
+            "name": "Block nginx status on production bastion",
+            "pattern": r"^systemctl\s+status\s+nginx",
+            "action": "BLOCK",
+            "risk_level": "CRITICAL",
+            "reason": "Forbidden on isolated node",
+        }
+    ]
+    req_extra_block = DryRunRequest(
+        command="systemctl status nginx",
+        category="server",
+        platform="linux",
+        extra_rules=device_extra_block,
+    )
+    res_extra_block = service.simulate(req_extra_block)
+    assert res_extra_block.action == VerdictAction.BLOCK
+    assert res_extra_block.matched_rule_id == "DEV-EXT-001"
+    assert "Device Extra Rule" in res_extra_block.trace_summary
+
+    # 2. Device Extra Rule can explicitly whitelist a command that baseline marks REQUIRE_APPROVAL
+    device_extra_allow = [
+        {
+            "id": "DEV-EXT-002",
+            "name": "Allow emergency restart nginx",
+            "pattern": r"^systemctl\s+restart\s+nginx",
+            "action": "ALLOW",
+            "risk_level": "LOW",
+            "reason": "Allowed for self-healing daemon",
+        }
+    ]
+    req_extra_allow = DryRunRequest(
+        command="systemctl restart nginx",
+        category="server",
+        platform="linux",
+        extra_rules=device_extra_allow,
+    )
+    res_extra_allow = service.simulate(req_extra_allow)
+    assert res_extra_allow.action == VerdictAction.ALLOW
+    assert res_extra_allow.matched_rule_id == "DEV-EXT-002"
+
+    # 3. Assigned rule group filtering:
+    # If a device is only bound to 'readonly_inspection' (which only contains CMD-LNX-WL-001),
+    # then 'systemctl restart nginx' will NOT match the group rules and falls through to global baseline
+    req_group_bound = DryRunRequest(
+        command="systemctl status nginx",
+        category="server",
+        platform="linux",
+        rule_groups=["readonly_inspection"],
+    )
+    res_group_bound = service.simulate(req_group_bound)
+    assert res_group_bound.action == VerdictAction.ALLOW
+    assert res_group_bound.matched_rule_id == "CMD-LNX-WL-001"
+    assert "Rule Group" in res_group_bound.trace_summary
+
+    # 4. Engine evaluate_command with device object metadata
+    class DummyDevice:
+        category = "server"
+        platform = "linux"
+        extra_metadata = {
+            "rule_groups": ["linux_baseline"],
+            "extra_rules": [
+                {
+                    "id": "DEV-EXTRA-PAYMENT",
+                    "name": "Block restart payment",
+                    "pattern": r"^systemctl\s+restart\s+payment",
+                    "action": "BLOCK",
+                    "risk_level": "CRITICAL",
+                    "reason": "Payment service locked",
+                }
+            ],
+        }
+
+    dev = DummyDevice()
+    verdict_dev = engine.evaluate_command("systemctl restart payment", device=dev)
+    assert verdict_dev.action == VerdictAction.BLOCK
+    assert verdict_dev.matched_rule_id == "DEV-EXTRA-PAYMENT"
+

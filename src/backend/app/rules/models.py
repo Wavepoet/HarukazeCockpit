@@ -142,3 +142,86 @@ class ApprovalRequiredError(SecurityRuleError):
         )
         super().__init__(detail, verdict=verdict)
         self.ticket_id = ticket
+
+
+# ---------------------------------------------------------------------------
+# Rule Groups
+# ---------------------------------------------------------------------------
+
+
+class RuleGroupInfo(BaseModel):
+    """Metadata describing a collection of associated security rules."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    name: str
+    description: str
+    target_category: str = "all"
+    is_builtin: bool = True
+    rule_ids: list[str] = Field(default_factory=list)
+
+
+BUILTIN_RULE_GROUPS: dict[str, RuleGroupInfo] = {
+    "linux_baseline": RuleGroupInfo(
+        id="linux_baseline",
+        name="Linux 服务器基础基线安全组",
+        description="针对 Linux 服务器主机的安全防线，包含只读巡检速通白名单、系统关机重启/清空防火墙审批，以及根目录清盘与裸盘格式化强制阻断。",
+        target_category="server",
+        is_builtin=True,
+        rule_ids=[
+            "CMD-LNX-001",
+            "CMD-LNX-002",
+            "CMD-LNX-003",
+            "CMD-LNX-004",
+            "CMD-LNX-005",
+            "CMD-LNX-006",
+            "CMD-LNX-WL-001",
+        ],
+    ),
+    "network_baseline": RuleGroupInfo(
+        id="network_baseline",
+        name="网络设备基础基线安全组",
+        description="针对 Cisco/Huawei/H3C/Arista 网络设备的安全防线，包含 show/ping/traceroute 速通、reload/shutdown 审批，以及擦除启动配置与格式化存储介质强制阻断。",
+        target_category="network",
+        is_builtin=True,
+        rule_ids=[
+            "CMD-NET-001",
+            "CMD-NET-002",
+            "CMD-NET-003",
+            "CMD-NET-004",
+            "CMD-NET-WL-001",
+            "CMD-NET-WL-002",
+        ],
+    ),
+    "lethal_defense": RuleGroupInfo(
+        id="lethal_defense",
+        name="高危破坏性操作零容忍防御组",
+        description="跨平台绝对防御组，汇集系统清盘、配置擦除、裸盘与存储格式化等致命毁灭性操作，凡命中一律严禁执行。",
+        target_category="all",
+        is_builtin=True,
+        rule_ids=[
+            "CMD-LNX-001",
+            "CMD-LNX-002",
+            "CMD-NET-001",
+            "CMD-NET-003",
+        ],
+    ),
+    "readonly_inspection": RuleGroupInfo(
+        id="readonly_inspection",
+        name="只读巡检安全速通组",
+        description="适用于低权限 Agent 探针或自动化日常巡检，汇集全平台性能、状态、链路与端口只读诊断白名单指令。",
+        target_category="all",
+        is_builtin=True,
+        rule_ids=[
+            "CMD-LNX-WL-001",
+            "CMD-NET-WL-001",
+            "CMD-NET-WL-002",
+        ],
+    ),
+}
+
+
+def get_builtin_rule_groups() -> list[RuleGroupInfo]:
+    """Return list of out-of-the-box built-in rule groups."""
+    return list(BUILTIN_RULE_GROUPS.values())

@@ -15,10 +15,12 @@ from app.models.security_rule import SecurityRule
 from app.rules.dry_run import DryRunRequest as RuleDryRunRequest
 from app.rules.dry_run import DryRunService
 from app.rules.engine import RuleEngine
+from app.rules.models import get_builtin_rule_groups
 from app.rules.sync import RuleSyncService
 from app.schemas.rule import (
     DryRunRequest,
     DryRunResponse,
+    RuleGroupResponse,
     SecurityRuleCreateRequest,
     SecurityRulePageResponse,
     SecurityRuleResponse,
@@ -162,6 +164,28 @@ async def create_rule(
         created_at=rule.created_at,
         updated_at=rule.updated_at,
     )
+
+
+@router.get(
+    "/groups",
+    response_model=list[RuleGroupResponse],
+    status_code=status.HTTP_200_OK,
+    summary="List available rule groups and their assigned rule IDs",
+)
+async def list_rule_groups() -> list[RuleGroupResponse]:
+    """Retrieve all available built-in and configured security rule groups."""
+    groups = get_builtin_rule_groups()
+    return [
+        RuleGroupResponse(
+            id=g.id,
+            name=g.name,
+            description=g.description,
+            target_category=g.target_category,
+            is_builtin=g.is_builtin,
+            rule_ids=g.rule_ids,
+        )
+        for g in groups
+    ]
 
 
 @router.get(
@@ -338,11 +362,20 @@ async def dry_run_rules(
     """Simulate command execution against the rule engine without dispatching to any device."""
     platform = "linux"
     category = "server"
+    assigned_groups = payload.rule_groups
+    extra_rules = payload.extra_rules
+
     if payload.device_id is not None:
         device = await session.get(DeviceAsset, payload.device_id)
         if device:
             platform = device.platform
             category = device.category
+            extra_meta = device.extra_metadata or {}
+            if isinstance(extra_meta, dict):
+                if assigned_groups is None:
+                    assigned_groups = extra_meta.get("rule_groups")
+                if extra_rules is None:
+                    extra_rules = extra_meta.get("extra_rules")
 
     overall_verdict = "ALLOW"
     highest_risk = "INFO"
@@ -358,6 +391,8 @@ async def dry_run_rules(
             category=category,
             platform=platform,
             layer=payload.category,
+            rule_groups=assigned_groups if isinstance(assigned_groups, list) else None,
+            extra_rules=extra_rules if isinstance(extra_rules, list) else None,
         )
         sim_res = dry_run_service.simulate(sim_req)
 

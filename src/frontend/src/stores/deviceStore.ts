@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { api } from "../api/client";
-import type { DeviceItem } from "../types/models";
+import type { DeviceExtraRuleItem, DeviceItem } from "../types/models";
 
 export const useDeviceStore = defineStore("device", () => {
   const devices = ref<DeviceItem[]>([]);
@@ -45,6 +45,36 @@ export const useDeviceStore = defineStore("device", () => {
     return updated;
   }
 
+  async function updateDeviceRuleGroups(id: string, ruleGroups: string[]) {
+    const target = devices.value.find((d) => d.id === id);
+    const existingMeta = target?.extra_metadata || {};
+    const updatedMeta = {
+      ...existingMeta,
+      rule_groups: ruleGroups,
+    };
+    const updated = await api.updateDevice(id, { extra_metadata: updatedMeta });
+    if (target) {
+      target.rule_groups = ruleGroups;
+      target.extra_metadata = updatedMeta;
+    }
+    return updated;
+  }
+
+  async function updateDeviceExtraRules(id: string, extraRules: DeviceExtraRuleItem[]) {
+    const target = devices.value.find((d) => d.id === id);
+    const existingMeta = target?.extra_metadata || {};
+    const updatedMeta = {
+      ...existingMeta,
+      extra_rules: extraRules,
+    };
+    const updated = await api.updateDevice(id, { extra_metadata: updatedMeta });
+    if (target) {
+      target.extra_rules = extraRules;
+      target.extra_metadata = updatedMeta;
+    }
+    return updated;
+  }
+
   async function deleteDevice(id: string) {
     await api.deleteDevice(id);
     await fetchDevices();
@@ -61,6 +91,8 @@ export const useDeviceStore = defineStore("device", () => {
     testConnection,
     triggerSnapshot,
     updateDevice,
+    updateDeviceRuleGroups,
+    updateDeviceExtraRules,
     deleteDevice,
   };
 });

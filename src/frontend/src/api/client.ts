@@ -1,5 +1,7 @@
 import type {
   DeviceItem,
+  DeviceExtraRuleItem,
+  RuleGroupItem,
   SecurityRuleItem,
   WorkflowRunItem,
   AuditRecordItem,
@@ -11,6 +13,8 @@ import type {
 } from "../types/models";
 
 export type {
+  DeviceExtraRuleItem,
+  RuleGroupItem,
   DryRunCommandResult,
   DryRunResponse,
   CollectorTemplateSummaryItem,
@@ -56,6 +60,9 @@ class ApiClient {
         description: d.description || "",
         tags: combinedTags,
         collector_template: d.extra_metadata?.collector_template || "",
+        rule_groups: Array.isArray(d.extra_metadata?.rule_groups) ? d.extra_metadata.rule_groups : [],
+        extra_rules: Array.isArray(d.extra_metadata?.extra_rules) ? d.extra_metadata.extra_rules : [],
+        extra_metadata: d.extra_metadata || {},
       };
     });
   }
@@ -119,6 +126,9 @@ class ApiClient {
       description: d.description || "",
       tags: combinedTags,
       collector_template: d.extra_metadata?.collector_template || "",
+      rule_groups: Array.isArray(d.extra_metadata?.rule_groups) ? d.extra_metadata.rule_groups : [],
+      extra_rules: Array.isArray(d.extra_metadata?.extra_rules) ? d.extra_metadata.extra_rules : [],
+      extra_metadata: d.extra_metadata || {},
     };
   }
 
@@ -170,6 +180,103 @@ class ApiClient {
     }));
   }
 
+  async getRuleGroups(): Promise<RuleGroupItem[]> {
+    const res = await fetch("/api/v1/rules/groups");
+    if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch rule groups`);
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  }
+
+  async createRule(payload: {
+    rule_id: string;
+    name: string;
+    category: "command" | "code";
+    platform?: string;
+    pattern: string;
+    action: "ALLOW" | "REQUIRE_APPROVAL" | "BLOCK";
+    risk_level?: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+    description?: string;
+    enabled?: boolean;
+  }): Promise<SecurityRuleItem> {
+    const res = await fetch("/api/v1/rules", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        rule_id: payload.rule_id,
+        name: payload.name,
+        category: payload.category,
+        platform: payload.platform || "all",
+        pattern: payload.pattern,
+        action: payload.action,
+        risk_level: payload.risk_level || "HIGH",
+        description: payload.description || "",
+        enabled: payload.enabled ?? true,
+      }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `HTTP ${res.status}: Failed to create rule`);
+    }
+    const r = await res.json();
+    return {
+      id: String(r.id),
+      rule_id: r.rule_id,
+      rule_type: (r.category === "code" ? "code" : "command") as any,
+      device_type: r.platform || "all",
+      pattern: r.pattern,
+      action: r.action as any,
+      risk_level: r.risk_level as any,
+      description: r.description || r.name || "",
+      enabled: Boolean(r.enabled),
+    };
+  }
+
+  async updateRule(
+    ruleId: string,
+    payload: {
+      name?: string;
+      category?: "command" | "code";
+      platform?: string;
+      pattern?: string;
+      action?: "ALLOW" | "REQUIRE_APPROVAL" | "BLOCK";
+      risk_level?: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+      description?: string;
+      enabled?: boolean;
+    }
+  ): Promise<SecurityRuleItem> {
+    const res = await fetch(`/api/v1/rules/${ruleId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `HTTP ${res.status}: Failed to update rule`);
+    }
+    const r = await res.json();
+    return {
+      id: String(r.id),
+      rule_id: r.rule_id,
+      rule_type: (r.category === "code" ? "code" : "command") as any,
+      device_type: r.platform || "all",
+      pattern: r.pattern,
+      action: r.action as any,
+      risk_level: r.risk_level as any,
+      description: r.description || r.name || "",
+      enabled: Boolean(r.enabled),
+    };
+  }
+
+  async deleteRule(ruleId: string): Promise<void> {
+    const res = await fetch(`/api/v1/rules/${ruleId}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `HTTP ${res.status}: Failed to delete rule`);
+    }
+  }
+
   async syncRules(direction: "db_to_yaml" | "yaml_to_db"): Promise<{ success: boolean; count: number; message: string }> {
     const res = await fetch(`/api/v1/rules/sync?direction=${encodeURIComponent(direction)}`, {
       method: "POST",
@@ -183,11 +290,21 @@ class ApiClient {
     };
   }
 
-  async dryRun(commands: string[]): Promise<DryRunResponse> {
+  async dryRun(
+    commands: string[],
+    deviceId?: number | string | null,
+    ruleGroups?: string[] | null,
+    extraRules?: any[] | null
+  ): Promise<DryRunResponse> {
     const res = await fetch("/api/v1/rules/dry-run", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ commands }),
+      body: JSON.stringify({
+        commands,
+        device_id: deviceId ? Number(deviceId) : undefined,
+        rule_groups: ruleGroups && ruleGroups.length > 0 ? ruleGroups : undefined,
+        extra_rules: extraRules && extraRules.length > 0 ? extraRules : undefined,
+      }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}: Dry-run failed`);
     const data = await res.json();
@@ -198,7 +315,10 @@ class ApiClient {
         command: d.command,
         verdict: (d.action || "ALLOW") as any,
         matched_rule_id: d.matched_rule_id,
+        matched_rule_name: d.matched_rule_name,
         risk_level: d.risk_level || "LOW",
+        reason: d.reason,
+        duration_us: d.duration_us,
       })),
     };
   }

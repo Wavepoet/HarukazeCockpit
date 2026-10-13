@@ -6,10 +6,13 @@ import time
 from typing import Any
 
 from app.rules.models import (
+    BUILTIN_RULE_GROUPS,
     RiskLevel,
+    RuleGroupInfo,
     RuleLayer,
     RuleVerdict,
     VerdictAction,
+    get_builtin_rule_groups,
 )
 from app.rules.registry import RuleRegistry
 
@@ -34,6 +37,10 @@ class RuleEngine:
         """Atomically hot-swap the in-memory compiled rule registry."""
         self._registry = new_registry
 
+    def get_rule_groups(self) -> list[RuleGroupInfo]:
+        """Get the available rule groups and their metadata."""
+        return get_builtin_rule_groups()
+
     def evaluate_command(
         self,
         command: str,
@@ -41,11 +48,13 @@ class RuleEngine:
         category: str | None = None,
         platform: str | None = None,
         env: str | None = None,
+        rule_groups: list[str] | None = None,
+        extra_rules: list[dict[str, Any]] | None = None,
     ) -> RuleVerdict:
         """Evaluate a single command before dispatching to a device.
 
         Extracts metadata from the `device` asset if provided, otherwise uses explicit parameters.
-        Applies permissive default or strict mode when no rule matches.
+        Evaluates in order: Device Extra Rules > Device Assigned Groups > Global Baseline Rules > Fallback.
         """
         start_time = time.perf_counter()
 
@@ -53,6 +62,8 @@ class RuleEngine:
         cat = category
         plat = platform
         environment = env or "all"
+        dev_extra_rules = extra_rules
+        dev_rule_groups = rule_groups
 
         if device is not None:
             if isinstance(device, dict):
@@ -61,18 +72,61 @@ class RuleEngine:
                 metadata = device.get("extra_metadata") or {}
                 if isinstance(metadata, dict):
                     environment = env or metadata.get("env", "all")
+                    if dev_extra_rules is None:
+                        dev_extra_rules = metadata.get("extra_rules")
+                    if dev_rule_groups is None:
+                        dev_rule_groups = metadata.get("rule_groups")
             else:
                 cat = cat or getattr(device, "category", "server")
                 plat = plat or getattr(device, "platform", "linux")
                 metadata = getattr(device, "extra_metadata", None) or {}
                 if isinstance(metadata, dict):
                     environment = env or metadata.get("env", "all")
+                    if dev_extra_rules is None:
+                        dev_extra_rules = metadata.get("extra_rules")
+                    if dev_rule_groups is None:
+                        dev_rule_groups = metadata.get("rule_groups")
 
         final_cat = (cat or "server").lower()
         final_plat = (plat or "linux").lower()
         final_env = (environment or "all").lower()
 
-        # Step 1: In-memory evaluation against active registry
+        # Step 1: Device Extra Rules
+        if dev_extra_rules:
+            extra_reg = RuleRegistry.from_rules(dev_extra_rules)
+            verdict = extra_reg.evaluate(
+                command=command,
+                category=final_cat,
+                platform=final_plat,
+                env=final_env,
+                layer=RuleLayer.COMMAND,
+            )
+            if verdict is not None:
+                return verdict
+
+        # Step 2: Device Bound Rule Groups
+        if dev_rule_groups:
+            group_rule_ids: set[str] = set()
+            for grp_id in dev_rule_groups:
+                grp_info = BUILTIN_RULE_GROUPS.get(grp_id)
+                if grp_info:
+                    group_rule_ids.update(grp_info.rule_ids)
+
+            if group_rule_ids:
+                bound_rules = [r for r in self._registry._all_rules if r.rule_id in group_rule_ids]
+                if bound_rules:
+                    group_reg = RuleRegistry(bound_rules)
+                    verdict = group_reg.evaluate(
+                        command=command,
+                        category=final_cat,
+                        platform=final_plat,
+                        env=final_env,
+                        layer=RuleLayer.COMMAND,
+                    )
+                    if verdict is not None:
+                        return verdict
+
+        # Step 3: Global Baseline Rules
         verdict = self._registry.evaluate(
             command=command,
             category=final_cat,

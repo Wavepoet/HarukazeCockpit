@@ -234,10 +234,18 @@ class AgentToolDispatcher:
             }
 
         # 2. Pre-flight security rule evaluation
+        extra_meta = device.extra_metadata or {}
+        if not isinstance(extra_meta, dict):
+            extra_meta = {}
+        assigned_groups = extra_meta.get("rule_groups")
+        extra_rules = extra_meta.get("extra_rules")
+
         sim_req = DryRunRequest(
             command=command,
             category=device.category,
             platform=device.platform,
+            rule_groups=assigned_groups if isinstance(assigned_groups, list) else None,
+            extra_rules=extra_rules if isinstance(extra_rules, list) else None,
         )
         sim_res = self.dry_run_service.simulate(sim_req)
         action_val = sim_res.action.value if hasattr(sim_res.action, "value") else str(sim_res.action)

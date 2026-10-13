@@ -25,6 +25,25 @@ export interface ProtocolOptions {
   [key: string]: unknown;
 }
 
+export interface DeviceExtraRuleItem {
+  id: string;
+  name: string;
+  pattern: string;
+  action: "ALLOW" | "REQUIRE_APPROVAL" | "BLOCK";
+  risk_level: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  reason?: string;
+  enabled?: boolean;
+}
+
+export interface RuleGroupItem {
+  id: string;
+  name: string;
+  description: string;
+  target_category: string;
+  is_builtin: boolean;
+  rule_ids: string[];
+}
+
 export interface DeviceItem {
   id: string;
   name: string;
@@ -43,6 +62,9 @@ export interface DeviceItem {
   category?: "network" | "server";
   tags?: string[];
   collector_template?: string;
+  rule_groups?: string[];
+  extra_rules?: DeviceExtraRuleItem[];
+  extra_metadata?: Record<string, any>;
 }
 
 export interface SecurityRuleItem {
@@ -100,7 +122,10 @@ export interface DryRunCommandResult {
   command: string;
   verdict: "ALLOW" | "REQUIRE_APPROVAL" | "BLOCK";
   matched_rule_id?: string;
+  matched_rule_name?: string;
   risk_level: string;
+  reason?: string;
+  duration_us?: number;
 }
 
 export interface DryRunResponse {

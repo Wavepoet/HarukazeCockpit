@@ -69,14 +69,29 @@ class SecurityRulePageResponse(BaseModel):
     limit: int
 
 
+class RuleGroupResponse(BaseModel):
+    """View model for a security rule group."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    name: str
+    description: str
+    target_category: str = "all"
+    is_builtin: bool = True
+    rule_ids: list[str] = Field(default_factory=list)
+
+
 class DryRunRequest(BaseModel):
     """Payload for pre-flight dry-run evaluation."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
 
     commands: list[str] = Field(..., min_length=1, description="Candidate commands to evaluate")
     device_id: int | None = Field(default=None, description="Optional target device ID for platform detection")
     category: str = Field(default="command", pattern="^(command|code)$")
+    rule_groups: list[str] | None = Field(default=None, description="Optional list of rule group IDs")
+    extra_rules: list[dict[str, Any]] | None = Field(default=None, description="Optional extra custom rules")
 
 
 class DryRunResponse(BaseModel):

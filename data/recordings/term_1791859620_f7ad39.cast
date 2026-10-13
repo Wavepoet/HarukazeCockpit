@@ -1,0 +1,4 @@
+{"version": 2, "width": 80, "height": 24, "timestamp": 1791859620, "title": "hzrukaze-Linuxbook1-term_1791859620_f7ad39", "env": {"TERM": "xterm-256color"}}
+[0.261795, "o", "Activate the web console with: systemctl enable --now cockpit.socket\r\n\r\nLast login: Tue Oct 13 10:31:12 2026 from 172.16.146.167\r\r\n"]
+[0.356965, "o", "\u001b]0;root@hikarilinuxbook1:~\u0007"]
+[0.358931, "o", "\u001b]3008;start=7b967b31-f4fd-4b73-8796-87f70992f85c;machineid=e2631cef9ac14e019b8a478da2feaca8;user=root;hostname=hikarilinuxbook1;bootid=5c378156-896c-41b1-b16e-36be3f5f4e06;pid=00000000000000091367;type=shell;cwd=/root\u001b\\\u001b[?2004h\u001b[0m\u001b[35mroot@hikarilinuxbook1\u001b[0m:\u001b[35m~\u001b[0m# "]

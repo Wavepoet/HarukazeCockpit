@@ -245,3 +245,77 @@ async def test_rules_dry_run_simulation():
             assert len(data_allow["matched_rules"]) == 0
 
         app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_rules_groups_endpoint_and_device_overrides():
+    """Verify GET /api/v1/rules/groups and dry-run with device-level overrides."""
+    async with init_test_db() as session_factory:
+        async def override_get_db():
+            async with session_factory() as session:
+                try:
+                    yield session
+                    await session.commit()
+                except Exception:
+                    await session.rollback()
+                    raise
+
+        app.dependency_overrides[get_db_session] = override_get_db
+
+        transport = ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            # 1. Test GET /api/v1/rules/groups returns built-in groups
+            res_groups = await client.get("/api/v1/rules/groups")
+            assert res_groups.status_code == 200
+            groups = res_groups.json()
+            assert len(groups) == 4
+            group_ids = [g["id"] for g in groups]
+            assert "linux_baseline" in group_ids
+            assert "lethal_defense" in group_ids
+            assert "readonly_inspection" in group_ids
+
+            # 2. Create device with custom extra_rules in extra_metadata
+            async with session_factory() as session:
+                dev = DeviceAsset(
+                    name="isolated-db-01",
+                    category="server",
+                    platform="linux",
+                    ip_address="10.0.0.99",
+                    port=22,
+                    credential_ref="vault/db01",
+                    status="online",
+                    extra_metadata={
+                        "rule_groups": ["linux_baseline"],
+                        "extra_rules": [
+                            {
+                                "id": "DEV-EXT-FLUSH",
+                                "name": "Block iptables flush on this specific machine",
+                                "pattern": r"^iptables\s+-F",
+                                "action": "BLOCK",
+                                "risk_level": "CRITICAL",
+                                "reason": "Firewall state protected by device policy",
+                            }
+                        ],
+                    },
+                )
+                session.add(dev)
+                await session.commit()
+                await session.refresh(dev)
+                dev_id = dev.id
+
+            # 3. Test dry-run with device_id inherits extra_rules
+            res_dry = await client.post(
+                "/api/v1/rules/dry-run",
+                json={
+                    "commands": ["iptables -F"],
+                    "device_id": dev_id,
+                },
+            )
+            assert res_dry.status_code == 200
+            res_json = res_dry.json()
+            assert res_json["verdict"] == "BLOCK"
+            assert "DEV-EXT-FLUSH" in res_json["matched_rules"]
+            assert res_json["details"][0]["action"] == "BLOCK"
+
+        app.dependency_overrides.clear()
+
