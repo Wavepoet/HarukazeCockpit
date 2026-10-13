@@ -122,6 +122,16 @@ class ApiClient {
     };
   }
 
+  async deleteDevice(deviceId: string): Promise<void> {
+    const res = await fetch(`/api/v1/devices/${deviceId}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => ({}));
+      throw new Error(errJson.detail || `HTTP ${res.status}: Failed to delete device`);
+    }
+  }
+
   async testConnection(deviceId: string): Promise<{
     success: boolean;
     is_alive?: boolean;

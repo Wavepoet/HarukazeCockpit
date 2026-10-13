@@ -197,15 +197,15 @@
           <!-- LLM 接口设置 -->
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
             <div class="border-b border-[var(--theme-border)] pb-3">
-              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">大模型连接端点 (LLM Provider API)</h2>
+              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.ai.title') }}</h2>
               <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-                配置驱动双 Agent（网络设备专家与服务器主机专家）的核心大模型接口
+                {{ t('settings.ai.desc') }}
               </p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="space-y-1.5">
-                <label class="text-xs font-semibold text-[var(--theme-text-title)]">API Endpoint</label>
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">{{ t('settings.ai.endpoint') }}</label>
                 <input
                   v-model="settingsStore.llmEndpoint"
                   type="text"
@@ -215,7 +215,7 @@
               </div>
 
               <div class="space-y-1.5">
-                <label class="text-xs font-semibold text-[var(--theme-text-title)]">Model Name</label>
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">{{ t('settings.ai.model') }}</label>
                 <input
                   v-model="settingsStore.llmModel"
                   type="text"
@@ -225,7 +225,7 @@
               </div>
 
               <div class="space-y-1.5 md:col-span-2">
-                <label class="text-xs font-semibold text-[var(--theme-text-title)]">API Key</label>
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">{{ t('settings.ai.apiKey') }}</label>
                 <input
                   v-model="settingsStore.llmApiKey"
                   type="password"
@@ -241,13 +241,11 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--theme-border)] pb-3">
               <div>
                 <div class="flex items-center gap-2.5">
-                  <h2 class="text-sm font-bold text-[var(--theme-text-title)]">Agent 专业运维技能库 (Skills Registry)</h2>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-muted)]">
-                    已启用 <strong class="text-[var(--theme-primary)]">{{ enabledSkillsCount }}</strong> / {{ totalSkillsCount }}
-                  </span>
+                  <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.ai.skillsTitle') }}</h2>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-muted)]" v-html="t('settings.ai.skillsEnabledCount', { enabled: enabledSkillsCount, total: totalSkillsCount })"></span>
                 </div>
                 <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-                  启用或禁用 Agent 在自动化推理过程中允许调用的专业运维技能包
+                  {{ t('settings.ai.skillsDesc') }}
                 </p>
               </div>
 
@@ -257,7 +255,7 @@
                   <input
                     v-model="skillSearchQuery"
                     type="text"
-                    placeholder="搜索技能名称或 ID..."
+                    :placeholder="t('settings.ai.skillsSearch')"
                     class="w-full pl-7 pr-2.5 py-1.5 rounded-lg text-xs bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-[var(--theme-text-title)] placeholder:text-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-primary)]"
                   />
                   <svg class="w-3.5 h-3.5 text-[var(--theme-text-muted)] absolute left-2 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -268,16 +266,16 @@
                 <button
                   @click="settingsStore.setAllSkills(true)"
                   class="px-2 py-1 rounded text-[11px] font-medium border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-primary)] text-[var(--theme-text-title)] transition-colors whitespace-nowrap cursor-pointer"
-                  title="全部启用"
+                  :title="t('settings.ai.skillsEnableAllTooltip')"
                 >
-                  全开
+                  {{ t('settings.ai.skillsEnableAll') }}
                 </button>
                 <button
                   @click="settingsStore.setAllSkills(false)"
                   class="px-2 py-1 rounded text-[11px] font-medium border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-border-active)] text-[var(--theme-text-muted)] transition-colors whitespace-nowrap cursor-pointer"
-                  title="全部停用"
+                  :title="t('settings.ai.skillsDisableAllTooltip')"
                 >
-                  全关
+                  {{ t('settings.ai.skillsDisableAll') }}
                 </button>
               </div>
             </div>
@@ -296,13 +294,13 @@
                         class="w-2 h-2 rounded-full flex-shrink-0"
                         :class="skill.enabled ? 'bg-[var(--theme-primary)] shadow-sm' : 'bg-zinc-400 dark:bg-zinc-600'"
                       ></span>
-                      <span class="text-xs font-bold text-[var(--theme-text-title)] truncate">{{ skill.name }}</span>
+                      <span class="text-xs font-bold text-[var(--theme-text-title)] truncate">{{ t('settings.skill.' + skill.id + '.name', undefined, skill.name) }}</span>
                       <span class="px-1.5 py-0.2 rounded text-[9px] font-mono bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] flex-shrink-0">
                         {{ skill.id }}
                       </span>
                     </div>
-                    <p class="text-[11px] text-[var(--theme-text-muted)] mt-1 truncate" :title="skill.description">
-                      {{ skill.description }}
+                    <p class="text-[11px] text-[var(--theme-text-muted)] mt-1 truncate" :title="t('settings.skill.' + skill.id + '.desc', undefined, skill.description)">
+                      {{ t('settings.skill.' + skill.id + '.desc', undefined, skill.description) }}
                     </p>
                   </div>
 
@@ -311,12 +309,12 @@
                     class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex-shrink-0 transition-colors cursor-pointer"
                     :class="skill.enabled ? 'bg-[var(--theme-primary)] text-white shadow-sm' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)]'"
                   >
-                    {{ skill.enabled ? '已启用' : '已停用' }}
+                    {{ skill.enabled ? t('settings.ai.skillEnabled') : t('settings.ai.skillDisabled') }}
                   </button>
                 </div>
               </div>
               <div v-else class="text-center py-6 text-xs text-[var(--theme-text-muted)] border border-dashed border-[var(--theme-border)] rounded-xl">
-                未找到匹配「{{ skillSearchQuery }}」的技能
+                {{ t('settings.ai.skillsEmpty', { query: skillSearchQuery }) }}
               </div>
             </div>
           </div>
@@ -326,13 +324,13 @@
             <div class="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
               <div>
                 <div class="flex items-center gap-2.5">
-                  <h2 class="text-sm font-bold text-[var(--theme-text-title)]">MCP 外部上下文服务器 (Model Context Protocol)</h2>
+                  <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.ai.mcpTitle') }}</h2>
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-muted)]">
-                    已接入 {{ settingsStore.mcpServers.length }} 个端点
+                    {{ t('settings.ai.mcpCount', { count: settingsStore.mcpServers.length }) }}
                   </span>
                 </div>
                 <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-                  扩展拓扑发现、监控指标等 MCP Tool 协议连接端点
+                  {{ t('settings.ai.mcpDesc') }}
                 </p>
               </div>
 
@@ -343,7 +341,7 @@
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
-                添加 MCP 端点
+                {{ t('settings.ai.mcpAddBtn') }}
               </button>
             </div>
 
@@ -361,20 +359,20 @@
                   <div class="flex items-center gap-2.5 flex-shrink-0">
                     <span class="inline-flex items-center gap-1 text-[10px] text-[var(--theme-primary)] font-bold">
                       <span class="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)]"></span>
-                      已就绪
+                      {{ t('settings.ai.mcpReady') }}
                     </span>
                     <button
                       @click="settingsStore.removeMcpServer(mcp.id)"
                       class="text-[var(--theme-danger)] hover:underline text-xs p-1 cursor-pointer"
-                      title="移除此端点"
+                      :title="t('settings.ai.mcpRemoveTooltip')"
                     >
-                      移除
+                      {{ t('settings.ai.mcpRemove') }}
                     </button>
                   </div>
                 </div>
               </div>
               <div v-else class="text-center py-6 text-xs text-[var(--theme-text-muted)] border border-dashed border-[var(--theme-border)] rounded-xl">
-                暂未添加 MCP 外部服务器。点击右上角「添加 MCP 端点」接入拓扑或监控工具。
+                {{ t('settings.ai.mcpEmpty') }}
               </div>
             </div>
           </div>
@@ -385,46 +383,46 @@
           <!-- 架构与编排模式 -->
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
             <div class="border-b border-[var(--theme-border)] pb-3">
-              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">Agent 架构与编排模式 (Architecture Mode)</h2>
+              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.arch.title') }}</h2>
               <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-                灵活选择单 Agent 全栈处理或双 Agent 专业分工模式，系统将动态编排提示词与工作台状态
+                {{ t('settings.arch.desc') }}
               </p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <!-- 1. 单 Agent 全栈运维 -->
               <div
-                @click="settingsStore.agentMode = 'single'; showToast('已切换至单 Agent 全栈运维模式', 'success')"
+                @click="settingsStore.agentMode = 'single'; showToast(t('settings.arch.switchedSingle'), 'success')"
                 class="relative p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between gap-3 interactive-card"
                 :class="settingsStore.agentMode === 'single' ? 'border-[var(--theme-primary)] bg-[var(--theme-primary-bg)]/20 shadow-md' : 'border-[var(--theme-border)] hover:border-[var(--theme-border-active)] bg-[var(--theme-bg-card-secondary)]'"
               >
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
                     <span class="w-3.5 h-3.5 rounded-full bg-[var(--theme-primary)]"></span>
-                    <span class="text-xs font-bold text-[var(--theme-text-title)]">单 Agent 全栈运维 (推荐)</span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ t('settings.arch.single') }}</span>
                   </div>
-                  <span v-if="settingsStore.agentMode === 'single'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">当前使用</span>
+                  <span v-if="settingsStore.agentMode === 'single'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">{{ t('settings.arch.current') }}</span>
                 </div>
                 <p class="text-xs text-[var(--theme-text-muted)] leading-relaxed">
-                  单会话统一统筹企业级网络设备与 Linux 主机系统。无需人工分流角色，端到端完成根因定位与排障。
+                  {{ t('settings.arch.singleDesc') }}
                 </p>
               </div>
 
               <!-- 2. 双 Agent 专业协同 -->
               <div
-                @click="settingsStore.agentMode = 'dual'; showToast('已切换至双 Agent 专业协同模式', 'success')"
+                @click="settingsStore.agentMode = 'dual'; showToast(t('settings.arch.switchedDual'), 'success')"
                 class="relative p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between gap-3 interactive-card"
                 :class="settingsStore.agentMode === 'dual' ? 'border-[var(--theme-primary)] bg-[var(--theme-primary-bg)]/20 shadow-md' : 'border-[var(--theme-border)] hover:border-[var(--theme-border-active)] bg-[var(--theme-bg-card-secondary)]'"
               >
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
                     <span class="w-3.5 h-3.5 rounded-full bg-blue-500"></span>
-                    <span class="text-xs font-bold text-[var(--theme-text-title)]">双 Agent 专业协同</span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ t('settings.arch.dual') }}</span>
                   </div>
-                  <span v-if="settingsStore.agentMode === 'dual'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">当前使用</span>
+                  <span v-if="settingsStore.agentMode === 'dual'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">{{ t('settings.arch.current') }}</span>
                 </div>
                 <p class="text-xs text-[var(--theme-text-muted)] leading-relaxed">
-                  细分【网络设备 Agent】与【服务器主机 Agent】。依据提示词意图与资产类型路由专属专家，支持双核交叉验证。
+                  {{ t('settings.arch.dualDesc') }}
                 </p>
               </div>
             </div>
@@ -433,45 +431,45 @@
           <!-- 协同与风控策略 -->
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-5">
             <div class="border-b border-[var(--theme-border)] pb-3">
-              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">Agent 协同决策与风控策略</h2>
+              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.strategy.title') }}</h2>
               <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-                设定推理反思深度、协调方式以及生产安全门禁的审批阻断阈值
+                {{ t('settings.strategy.desc') }}
               </p>
             </div>
 
             <div class="space-y-4">
               <div v-if="settingsStore.agentMode === 'dual'" class="space-y-2">
-                <label class="text-xs font-semibold text-[var(--theme-text-title)]">多 Agent 协同编排模式</label>
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">{{ t('settings.strategy.collabLabel') }}</label>
                 <select
                   v-model="settingsStore.collaborationMode"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none"
                 >
-                  <option value="autonomous">双 Agent 自主对话协商（网络与主机交叉验证，输出联合割接方案）</option>
-                  <option value="interactive">逐步向运维人员确认（每一步骤均需操作员二次复核）</option>
+                  <option value="autonomous">{{ t('settings.strategy.collabAuto') }}</option>
+                  <option value="interactive">{{ t('settings.strategy.collabInter') }}</option>
                 </select>
               </div>
 
               <div class="space-y-2">
-                <label class="text-xs font-semibold text-[var(--theme-text-title)]">思维链与反思深度 (Reflection)</label>
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">{{ t('settings.strategy.reflectionLabel') }}</label>
                 <select
                   v-model="settingsStore.reflectionDepth"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none"
                 >
-                  <option value="deep">深度推演 (Deep ReAct: 模拟配置影响，比对拓扑与路由反向补偿)</option>
-                  <option value="standard">标准推演 (Standard: 仅执行基线命令预检与常规规则匹配)</option>
-                  <option value="fast">快速输出 (Fast: 低延迟直出指令草案，适合测试环境)</option>
+                  <option value="deep">{{ t('settings.strategy.reflectionDeep') }}</option>
+                  <option value="standard">{{ t('settings.strategy.reflectionStd') }}</option>
+                  <option value="fast">{{ t('settings.strategy.reflectionFast') }}</option>
                 </select>
               </div>
 
               <div class="space-y-2">
-                <label class="text-xs font-semibold text-[var(--theme-text-title)]">安全门禁人工审批触发范围</label>
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">{{ t('settings.strategy.gateLabel') }}</label>
                 <select
                   v-model="settingsStore.approvalThreshold"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none"
                 >
-                  <option value="P0_P1">仅 P0_CRITICAL 与 P1_HIGH 风险命令强制挂起审批（推荐）</option>
-                  <option value="ALL">所有下发到真实设备的命令均强制挂起审批</option>
-                  <option value="NONE">免审批自动执行（仅做审计留存，生产环境禁用）</option>
+                  <option value="P0_P1">{{ t('settings.strategy.gateP0P1') }}</option>
+                  <option value="ALL">{{ t('settings.strategy.gateAll') }}</option>
+                  <option value="NONE">{{ t('settings.strategy.gateNone') }}</option>
                 </select>
               </div>
             </div>
@@ -481,11 +479,11 @@
         <!-- 4. 其他设置 -->
         <div v-else class="space-y-6">
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
-            <h2 class="text-sm font-bold text-[var(--theme-text-title)]">系统运行与保留策略</h2>
+            <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.other.title') }}</h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="space-y-1.5">
-                <label class="text-xs font-semibold text-[var(--theme-text-title)]">设备探针心跳周期 (秒)</label>
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">{{ t('settings.other.probeInterval') }}</label>
                 <input
                   v-model.number="settingsStore.probeIntervalSeconds"
                   type="number"
@@ -494,7 +492,7 @@
               </div>
 
               <div class="space-y-1.5">
-                <label class="text-xs font-semibold text-[var(--theme-text-title)]">审计与日志保存天数</label>
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">{{ t('settings.other.retentionDays') }}</label>
                 <input
                   v-model.number="settingsStore.logRetentionDays"
                   type="number"
@@ -525,7 +523,7 @@
     >
       <div class="w-full max-w-md bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
-          <h3 class="text-sm font-bold text-[var(--theme-text-title)]">添加 MCP 外部服务器端点</h3>
+          <h3 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.ai.mcpModalTitle') }}</h3>
           <button @click="showAddMcpModal = false" class="text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] text-lg leading-none cursor-pointer">
             &times;
           </button>
@@ -533,21 +531,21 @@
 
         <div class="space-y-3">
           <div>
-            <label class="block text-xs font-semibold text-[var(--theme-text-title)] mb-1">服务名称 / 标识</label>
+            <label class="block text-xs font-semibold text-[var(--theme-text-title)] mb-1">{{ t('settings.ai.mcpModalName') }}</label>
             <input
               v-model="newMcpName"
               type="text"
-              placeholder="例如：K8s Telemetry MCP 或 Net-Topology"
+              :placeholder="t('settings.ai.mcpModalNamePlaceholder')"
               class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)]"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-[var(--theme-text-title)] mb-1">端点 URL (Endpoint)</label>
+            <label class="block text-xs font-semibold text-[var(--theme-text-title)] mb-1">{{ t('settings.ai.mcpModalEndpoint') }}</label>
             <input
               v-model="newMcpEndpoint"
               type="text"
-              placeholder="例如：http://localhost:8080/sse 或 stdio://kubernetes-mcp"
+              :placeholder="t('settings.ai.mcpModalEndpointPlaceholder')"
               class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] font-mono focus:outline-none focus:border-[var(--theme-primary)]"
             />
           </div>
@@ -558,14 +556,14 @@
             @click="showAddMcpModal = false"
             class="px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-muted)] transition-colors cursor-pointer"
           >
-            取消
+            {{ t('settings.ai.mcpModalCancel') }}
           </button>
           <button
             @click="confirmAddMcp"
             :disabled="!newMcpName.trim() || !newMcpEndpoint.trim()"
             class="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--theme-primary)] text-white hover:opacity-90 disabled:opacity-50 transition-all shadow-sm cursor-pointer"
           >
-            确认添加
+            {{ t('settings.ai.mcpModalConfirm') }}
           </button>
         </div>
       </div>
@@ -619,7 +617,7 @@ function openAddMcpModal() {
 function confirmAddMcp() {
   if (!newMcpName.value.trim() || !newMcpEndpoint.value.trim()) return;
   settingsStore.addMcpServer(newMcpName.value.trim(), newMcpEndpoint.value.trim());
-  showToast(`已添加 MCP 服务: ${newMcpName.value.trim()}`, "success");
+  showToast(t("settings.ai.mcpAdded", { name: newMcpName.value.trim() }), "success");
   showAddMcpModal.value = false;
 }
 
@@ -633,18 +631,15 @@ function showToast(msg: string, type: "success" | "info" = "success") {
 }
 
 function handleLanguageChange() {
-  const msg = settingsStore.language === "zh-CN"
-    ? t("settings.lang.switched", undefined, "界面语言已切换至简体中文")
-    : t("settings.lang.switched", undefined, "Switched interface language to English (US)");
-  showToast(msg, "success");
+  showToast(t("settings.lang.switched"), "success");
 }
 
 async function handleProbe() {
   await modeStore.probeBackend();
   if (modeStore.backendOnline) {
-    showToast("后端网关健康探测正常 (:8000 在线)", "success");
+    showToast(t("settings.gateway.probeHealthy"), "success");
   } else {
-    showToast("后端网关未响应或离线", "info");
+    showToast(t("settings.gateway.probeOffline"), "info");
   }
 }
 

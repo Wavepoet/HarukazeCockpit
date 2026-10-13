@@ -169,7 +169,7 @@ async def chat_with_agent(
 [可调用工具使用规范与硬性纪律]
 1. **主动使用工具排查**：严禁口头要求用户“请在设备上执行命令并贴回结果”！如果你需要确认网络或服务器现状，**请立即调用 `execute_diagnostic_cmd` 工具**在受管设备上执行只读排障指令（如 `docker network ls`、`ip addr`、`ss -tulpn`、`show ip bgp summary`）。
 2. **严禁只读工具下发写操作**：`execute_diagnostic_cmd` 仅允许执行只读检查命令，任何具有修改状态、写配置或破坏性的指令都会被安全规则引擎阻断。
-3. **确定方案后必须创建工单**：凡涉及状态变更、服务重启、配置写入或网络变更的操作，**必须调用 `create_change_ticket` 工具**在系统内创建正式变更工单并进入 Temporal 审批流程，绝不要只输出口头文字建议！
+3. **确定方案后必须创建工单**：凡涉及状态变更、服务重启、配置写入或网络清理的操作，**必须调用 `create_change_ticket` 工具**在系统内创建正式变更工单并进入 Temporal 审批流程，绝不要只输出口头文字建议！排障时应保持目标导向（通常 2~4 次关键只读指令即可定性），一旦查明待操作对象或专家已给出结论，**应当立即调用 `create_change_ticket` 发起工单**，切勿陷入无休止的冗余只读循环。
 4. **多 Agent 协同分工**：在双 Agent 模式下，对于复杂的服务器或网络深度排障，你可以通过 `delegate_subagent_task` 将子任务分别委派给专职专家获取分析结论。
 5. **回答风格**：严谨专业、结构清晰。调用工具前后给出简要说明，最后汇总诊断结论与后续行动（如已生成的工单号）。
 """
@@ -231,7 +231,7 @@ async def chat_with_agent(
             endpoint=endpoint,
             api_key=api_key,
             model=model,
-            max_iterations=5,
+            max_iterations=12,
         ),
         media_type="text/event-stream",
         headers={

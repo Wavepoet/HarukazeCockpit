@@ -247,7 +247,7 @@
 
       <!-- 会话流展示区 (可滚动，940px 居中流) -->
       <div class="agent-chat-layout flex-1">
-        <div ref="streamRef" class="chat-stream-container">
+        <div ref="streamRef" class="chat-stream-container" @click="handleStreamClick">
           <!-- 空会话就绪态 (Live 模式默认无伪造聊天记录) -->
           <div v-if="chatStore.messages.length === 0" class="h-full flex flex-col items-center justify-center text-center p-8 max-w-lg mx-auto select-none my-auto">
             <div class="w-16 h-16 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] flex items-center justify-center mb-4 shadow-sm hover:scale-105 transition-all">
@@ -280,8 +280,28 @@
           >
             <!-- 用户提问消息 -->
             <div v-if="msg.role === 'user'" class="chat-row justify-end">
-              <div class="user-msg-box">
-                {{ msg.content }}
+              <div class="flex flex-col items-end max-w-[85%] group">
+                <div class="user-msg-box">
+                  {{ msg.content }}
+                </div>
+                <div class="flex items-center gap-1.5 mt-1 mr-1 text-xs">
+                  <button
+                    @click="copyText(msg.content, msg.id)"
+                    class="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity px-1.5 py-0.5 rounded text-[11px] text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-1 cursor-pointer"
+                    :class="{ '!opacity-100 !text-emerald-500': copiedId === msg.id }"
+                    :title="copiedId === msg.id ? t('cockpit.copied') : t('cockpit.copy')"
+                  >
+                    <svg v-if="copiedId !== msg.id" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <svg v-else width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>{{ copiedId === msg.id ? t('cockpit.copied') : t('cockpit.copy') }}</span>
+                  </button>
+                  <span v-if="msg.timestamp" class="text-[10px] text-[var(--theme-text-muted)] opacity-60">{{ msg.timestamp }}</span>
+                </div>
               </div>
             </div>
 
@@ -301,7 +321,25 @@
                       {{ msg.targetDevice }}
                     </span>
                   </div>
-                  <div class="card-timestamp">{{ msg.timestamp }}</div>
+                  <div class="flex items-center gap-2.5">
+                    <button
+                      v-if="msg.content"
+                      @click="copyText(msg.content, msg.id)"
+                      class="agent-copy-btn px-2 py-0.5 rounded-lg text-xs font-medium text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] hover:bg-black/5 dark:hover:bg-white/10 transition-all flex items-center gap-1.5 cursor-pointer"
+                      :class="{ '!text-emerald-500 font-semibold': copiedId === msg.id }"
+                      :title="copiedId === msg.id ? t('cockpit.copied') : t('cockpit.copy')"
+                    >
+                      <svg v-if="copiedId !== msg.id" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                      <svg v-else width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                      <span>{{ copiedId === msg.id ? t('cockpit.copied') : t('cockpit.copy') }}</span>
+                    </button>
+                    <div class="card-timestamp">{{ msg.timestamp }}</div>
+                  </div>
                 </div>
 
                 <!-- 工具调用步骤折叠卡片 (Tool Calling ReAct Steps) -->
@@ -376,9 +414,28 @@
 
                       <!-- 终端输出详情 (stdout / error / delegated / json) -->
                       <div v-if="step.result" class="text-[11px]">
-                        <div class="font-medium text-[var(--theme-text-title)] mb-1">执行结果 / 终端输出:</div>
+                        <div class="flex items-center justify-between mb-1">
+                          <span class="font-medium text-[var(--theme-text-title)]">执行结果 / 终端输出:</span>
+                          <button
+                            v-if="step.result.stdout || step.result.delegated_result"
+                            @click.stop="copyText(step.result.stdout || step.result.delegated_result || '', 'step_' + (step.tool_call_id || sIdx))"
+                            class="text-[10px] text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] flex items-center gap-1 cursor-pointer transition-colors"
+                            :title="copiedId === 'step_' + (step.tool_call_id || sIdx) ? t('cockpit.copied') : t('cockpit.copy')"
+                          >
+                            <svg v-if="copiedId !== 'step_' + (step.tool_call_id || sIdx)" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <svg v-else width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-emerald-500">
+                              <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span :class="{ 'text-emerald-500 font-semibold': copiedId === 'step_' + (step.tool_call_id || sIdx) }">
+                              {{ copiedId === 'step_' + (step.tool_call_id || sIdx) ? t('cockpit.copied') : t('cockpit.copy') }}
+                            </span>
+                          </button>
+                        </div>
                         <div v-if="step.result.stdout" class="rounded-lg overflow-hidden border border-black/10 bg-[var(--theme-bg-terminal)] text-white font-mono p-2.5 text-xs overflow-x-auto max-h-60 leading-relaxed">
-                          <pre class="text-[var(--theme-text-code)] whitespace-pre-wrap">{{ step.result.stdout }}</pre>
+                          <pre class="text-[var(--theme-text-code)] whitespace-pre-wrap select-text cursor-text">{{ step.result.stdout }}</pre>
                         </div>
                         <div v-else-if="step.result.error" class="p-2.5 rounded-lg bg-[var(--theme-danger-bg)] border border-[var(--theme-danger-border)] text-[var(--theme-danger)] text-xs">
                           {{ step.result.error }}
@@ -457,9 +514,27 @@
                 <div v-if="msg.codeBlock" class="my-3 rounded-xl overflow-hidden border border-[var(--theme-border)] bg-[var(--theme-bg-terminal)] text-white text-xs font-mono">
                   <div class="flex items-center justify-between px-3.5 py-2 bg-black/40 border-b border-white/10 text-[11px] text-gray-400">
                     <span>{{ msg.codeBlock.title }}</span>
-                    <span class="text-[10px]">{{ msg.codeBlock.sha }}</span>
+                    <div class="flex items-center gap-2.5">
+                      <button
+                        @click="copyText(msg.codeBlock.code, 'code_' + msg.id)"
+                        class="hover:text-white transition-colors flex items-center gap-1 cursor-pointer text-[10px]"
+                        :title="copiedId === 'code_' + msg.id ? t('cockpit.copied') : t('cockpit.copy')"
+                      >
+                        <svg v-if="copiedId !== 'code_' + msg.id" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        <svg v-else width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-emerald-400">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <span :class="{ 'text-emerald-400 font-semibold': copiedId === 'code_' + msg.id }">
+                          {{ copiedId === 'code_' + msg.id ? t('cockpit.copied') : t('cockpit.copy') }}
+                        </span>
+                      </button>
+                      <span v-if="msg.codeBlock.sha" class="text-[10px]">{{ msg.codeBlock.sha }}</span>
+                    </div>
                   </div>
-                  <pre class="p-3.5 text-xs overflow-x-auto text-[var(--theme-text-code)] leading-relaxed">{{ msg.codeBlock.code }}</pre>
+                  <pre class="p-3.5 text-xs overflow-x-auto text-[var(--theme-text-code)] leading-relaxed select-text cursor-text">{{ msg.codeBlock.code }}</pre>
                 </div>
 
                 <!-- 生产安全阻断门禁卡片 (Gate Morphing) -->
@@ -613,6 +688,59 @@ const streamRef = ref<HTMLElement | null>(null);
 const isDrawerOpen = ref(true);
 const editingSessionId = ref<string | null>(null);
 const editingTitle = ref("");
+
+const copiedId = ref<string | null>(null);
+let copyTimeout: number | undefined;
+
+async function copyText(text: string, id?: string) {
+  if (!text) return;
+  try {
+    if (navigator?.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      textarea.style.top = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    if (id) {
+      copiedId.value = id;
+      if (copyTimeout) clearTimeout(copyTimeout);
+      copyTimeout = window.setTimeout(() => {
+        copiedId.value = null;
+      }, 2000);
+    }
+  } catch (err) {
+    console.error("Failed to copy text:", err);
+  }
+}
+
+function handleStreamClick(event: MouseEvent) {
+  const target = (event.target as HTMLElement).closest(".code-copy-btn");
+  if (!target) return;
+  const container = target.closest(".markdown-code-block");
+  if (!container) return;
+  const pre = container.querySelector("pre");
+  if (!pre) return;
+  const code = pre.textContent || "";
+  copyText(code);
+  const statusSpan = target.querySelector(".copy-status-text");
+  if (statusSpan) {
+    const original = statusSpan.textContent;
+    statusSpan.textContent = t("cockpit.copied");
+    target.classList.add("text-emerald-400");
+    setTimeout(() => {
+      statusSpan.textContent = original;
+      target.classList.remove("text-emerald-400");
+    }, 2000);
+  }
+}
 
 function toggleDrawer() {
   isDrawerOpen.value = !isDrawerOpen.value;

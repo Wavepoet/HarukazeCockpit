@@ -45,6 +45,14 @@ export const useDeviceStore = defineStore("device", () => {
     return updated;
   }
 
+  async function deleteDevice(id: string) {
+    await api.deleteDevice(id);
+    await fetchDevices();
+    if (selectedDeviceId.value === id) {
+      selectedDeviceId.value = devices.value.length > 0 ? devices.value[0].id : "";
+    }
+  }
+
   return {
     devices,
     loading,
@@ -53,5 +61,6 @@ export const useDeviceStore = defineStore("device", () => {
     testConnection,
     triggerSnapshot,
     updateDevice,
+    deleteDevice,
   };
 });

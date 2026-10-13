@@ -235,6 +235,19 @@
                       <span v-if="testingDeviceId === dev.id" class="animate-spin inline-block mr-1">◌</span>
                       <span>{{ t('conn.testConnection') }}</span>
                     </button>
+                    <!-- 删除设备按钮 -->
+                    <button
+                      @click="handleDeleteDevice(dev)"
+                      :disabled="deletingDeviceId === dev.id"
+                      class="p-1.5 rounded-lg text-xs font-semibold text-[var(--theme-danger)] hover:bg-[var(--theme-danger-bg)] border border-transparent hover:border-[var(--theme-danger-border)] transition-colors flex items-center justify-center cursor-pointer disabled:opacity-50"
+                      :title="t('conn.deleteDevice')"
+                    >
+                      <svg v-if="deletingDeviceId !== dev.id" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                      </svg>
+                      <span v-else class="animate-spin text-[10px] w-3.5 h-3.5 flex items-center justify-center">◌</span>
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -708,12 +721,32 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-[var(--theme-border)]">
-          <button @click="showCreateModal = false" class="btn-reject text-xs py-1.5 px-3">{{ t('conn.cancel') }}</button>
-          <button @click="handleSaveDevice" :disabled="isSubmitting" class="btn-approve text-xs py-1.5 px-4">
-            <span v-if="isSubmitting" class="animate-spin mr-1">◌</span>
-            <span>{{ modalMode === 'create' ? t('conn.save') : t('conn.saveEdit') }}</span>
-          </button>
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-[var(--theme-border)]">
+          <div>
+            <button
+              v-if="modalMode === 'edit'"
+              type="button"
+              @click="handleDeleteFromModal"
+              :disabled="isDeleting"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--theme-danger-bg)] text-[var(--theme-danger)] hover:bg-[var(--theme-danger)] hover:text-white border border-[var(--theme-danger-border)] transition-all flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
+              :title="t('conn.deleteDevice')"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span v-if="isDeleting" class="animate-spin text-[10px]">◌</span>
+              <span>{{ t('conn.deleteDevice') }}</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button @click="showCreateModal = false" class="btn-reject text-xs py-1.5 px-3">{{ t('conn.cancel') }}</button>
+            <button @click="handleSaveDevice" :disabled="isSubmitting || isDeleting" class="btn-approve text-xs py-1.5 px-4">
+              <span v-if="isSubmitting" class="animate-spin mr-1">◌</span>
+              <span>{{ modalMode === 'create' ? t('conn.save') : t('conn.saveEdit') }}</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -830,6 +863,8 @@ const editingDeviceId = ref<string | null>(null);
 
 const isTestingAll = ref(false);
 const isSubmitting = ref(false);
+const isDeleting = ref(false);
+const deletingDeviceId = ref<string | null>(null);
 const testingDeviceId = ref<string | null>(null);
 const testedLatencies = ref<Record<string, number>>({});
 
@@ -1263,6 +1298,45 @@ async function handleSaveDevice() {
     showToast(`保存失败: ${err.message || err}`);
   } finally {
     isSubmitting.value = false;
+  }
+}
+
+async function handleDeleteDevice(dev: DeviceItem) {
+  const confirmMsg = t("conn.deleteConfirm", { name: dev.name });
+  if (!window.confirm(confirmMsg)) return;
+
+  deletingDeviceId.value = dev.id;
+  try {
+    await deviceStore.deleteDevice(dev.id);
+    showToast(t("conn.deleteSuccess", { name: dev.name }));
+    if (showCreateModal.value && editingDeviceId.value === dev.id) {
+      showCreateModal.value = false;
+      editingDeviceId.value = null;
+    }
+  } catch (err: any) {
+    showToast(t("conn.deleteFailed", { error: err.message || err }));
+  } finally {
+    deletingDeviceId.value = null;
+  }
+}
+
+async function handleDeleteFromModal() {
+  if (!editingDeviceId.value) return;
+  const dev = deviceStore.devices.find((d) => d.id === editingDeviceId.value);
+  const devName = dev?.name || newDevice.value.name || editingDeviceId.value;
+  const confirmMsg = t("conn.deleteConfirm", { name: devName });
+  if (!window.confirm(confirmMsg)) return;
+
+  isDeleting.value = true;
+  try {
+    await deviceStore.deleteDevice(editingDeviceId.value);
+    showToast(t("conn.deleteSuccess", { name: devName }));
+    showCreateModal.value = false;
+    editingDeviceId.value = null;
+  } catch (err: any) {
+    showToast(t("conn.deleteFailed", { error: err.message || err }));
+  } finally {
+    isDeleting.value = false;
   }
 }
 </script>

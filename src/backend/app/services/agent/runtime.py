@@ -74,7 +74,7 @@ class AgentRuntime:
         endpoint: str,
         api_key: str,
         model: str,
-        max_iterations: int = 5,
+        max_iterations: int = 12,
     ) -> AsyncGenerator[str, None]:
         """Stream chat interaction executing ReAct tool calling loops."""
         # 1. Emit meta frame immediately
@@ -290,6 +290,102 @@ class AgentRuntime:
                     "tool_call_id": t_id,
                     "content": json.dumps(tool_output, ensure_ascii=False),
                 })
+
+        # 4.5. Closing Synthesis Fallback Turn
+        # If the ReAct loop ended while the last message was still a tool result,
+        # trigger one closing completion to allow the model to summarize or generate a change ticket.
+        if current_messages and current_messages[-1].get("role") == "tool":
+            try:
+                client_cls = getattr(sys.modules.get("app.api.v1.agent"), "httpx", httpx).AsyncClient
+                async with client_cls(
+                    timeout=httpx.Timeout(connect=15.0, read=120.0, write=15.0, pool=15.0)
+                ) as client:
+                    closing_payload: dict[str, Any] = {
+                        "model": model,
+                        "messages": current_messages,
+                        "tools": AGENT_TOOLS_SCHEMA,
+                        "tool_choice": "auto",
+                        "stream": True,
+                    }
+                    async with client.stream(
+                        "POST",
+                        upstream_url,
+                        headers={
+                            "Authorization": f"Bearer {api_key}",
+                            "Content-Type": "application/json",
+                        },
+                        json=closing_payload,
+                    ) as response:
+                        if response.status_code == 200:
+                            closing_tool_calls: dict[int, dict[str, Any]] = {}
+                            async for line in response.aiter_lines():
+                                if not line or not line.startswith("data: "):
+                                    continue
+                                data_str = line[6:].strip()
+                                if data_str == "[DONE]":
+                                    break
+                                try:
+                                    chunk_json = json.loads(data_str)
+                                    choice = chunk_json.get("choices", [{}])[0]
+                                    delta = choice.get("delta", {})
+                                    delta_text = delta.get("content")
+                                    if delta_text:
+                                        final_assistant_content_chunks.append(delta_text)
+                                        yield f"event: delta\ndata: {json.dumps({'content': delta_text}, ensure_ascii=False)}\n\n"
+                                    delta_tc = delta.get("tool_calls")
+                                    if delta_tc:
+                                        for tc_d in delta_tc:
+                                            idx = tc_d.get("index", 0)
+                                            if idx not in closing_tool_calls:
+                                                closing_tool_calls[idx] = {
+                                                    "id": tc_d.get("id") or f"call_{uuid.uuid4().hex[:8]}",
+                                                    "type": "function",
+                                                    "function": {
+                                                        "name": tc_d.get("function", {}).get("name", ""),
+                                                        "arguments": "",
+                                                    },
+                                                }
+                                            else:
+                                                if tc_d.get("id"):
+                                                    closing_tool_calls[idx]["id"] = tc_d["id"]
+                                                if tc_d.get("function", {}).get("name"):
+                                                    closing_tool_calls[idx]["function"]["name"] += tc_d["function"]["name"]
+                                            arg_c = tc_d.get("function", {}).get("arguments", "")
+                                            if arg_c:
+                                                closing_tool_calls[idx]["function"]["arguments"] += arg_c
+                                except Exception:
+                                    continue
+
+                            for c_idx in sorted(closing_tool_calls.keys()):
+                                c_tc = closing_tool_calls[c_idx]
+                                c_name = c_tc.get("function", {}).get("name", "")
+                                c_args_raw = c_tc.get("function", {}).get("arguments", "{}")
+                                try:
+                                    c_args = json.loads(c_args_raw) if c_args_raw else {}
+                                except Exception:
+                                    c_args = {}
+                                c_id = c_tc.get("id", f"call_{uuid.uuid4().hex[:8]}")
+                                yield f"event: tool_call\ndata: {json.dumps({'tool_name': c_name, 'arguments': c_args, 'tool_call_id': c_id}, ensure_ascii=False)}\n\n"
+                                c_output = await dispatcher.dispatch(c_name, c_args)
+                                yield f"event: tool_result\ndata: {json.dumps({'tool_name': c_name, 'result': c_output, 'tool_call_id': c_id}, ensure_ascii=False)}\n\n"
+                                if c_name == "create_change_ticket" and c_output.get("success"):
+                                    c_meta = {
+                                        "trace_id": c_output.get("trace_id"),
+                                        "device_id": c_args.get("device_id"),
+                                        "device_name": c_output.get("device_name"),
+                                        "title": c_args.get("title"),
+                                        "commands_count": c_output.get("commands_count"),
+                                        "status": c_output.get("status"),
+                                    }
+                                    created_tickets.append(c_meta)
+                                    yield f"event: ticket\ndata: {json.dumps(c_meta, ensure_ascii=False)}\n\n"
+                                executed_tool_steps.append({
+                                    "name": c_name,
+                                    "arguments": c_args,
+                                    "result": c_output,
+                                })
+            except Exception as closing_exc:
+                logger.warning("Failed in closing synthesis turn: %s", closing_exc)
 
         # 5. Security Rule Engine Evaluation on Generated Commands (for gate compatibility)
         full_output = "".join(final_assistant_content_chunks)
