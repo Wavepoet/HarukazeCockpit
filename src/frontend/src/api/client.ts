@@ -187,6 +187,41 @@ class ApiClient {
     return Array.isArray(data) ? data : [];
   }
 
+  async createRuleGroup(payload: {
+    id?: string;
+    name: string;
+    description?: string;
+    target_category?: string;
+    rule_ids?: string[];
+  }): Promise<RuleGroupItem> {
+    const res = await fetch("/api/v1/rules/groups", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: payload.id,
+        name: payload.name,
+        description: payload.description || "",
+        target_category: payload.target_category || "all",
+        rule_ids: payload.rule_ids || [],
+      }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `HTTP ${res.status}: Failed to create rule group`);
+    }
+    return await res.json();
+  }
+
+  async deleteRuleGroup(groupId: string): Promise<void> {
+    const res = await fetch(`/api/v1/rules/groups/${encodeURIComponent(groupId)}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `HTTP ${res.status}: Failed to delete rule group`);
+    }
+  }
+
   async createRule(payload: {
     rule_id: string;
     name: string;

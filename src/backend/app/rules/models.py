@@ -165,7 +165,7 @@ class RuleGroupInfo(BaseModel):
 BUILTIN_RULE_GROUPS: dict[str, RuleGroupInfo] = {
     "linux_baseline": RuleGroupInfo(
         id="linux_baseline",
-        name="Linux 服务器基础基线安全组",
+        name="Linux 基线",
         description="针对 Linux 服务器主机的安全防线，包含只读巡检速通白名单、系统关机重启/清空防火墙审批，以及根目录清盘与裸盘格式化强制阻断。",
         target_category="server",
         is_builtin=True,
@@ -181,7 +181,7 @@ BUILTIN_RULE_GROUPS: dict[str, RuleGroupInfo] = {
     ),
     "network_baseline": RuleGroupInfo(
         id="network_baseline",
-        name="网络设备基础基线安全组",
+        name="网络基线",
         description="针对 Cisco/Huawei/H3C/Arista 网络设备的安全防线，包含 show/ping/traceroute 速通、reload/shutdown 审批，以及擦除启动配置与格式化存储介质强制阻断。",
         target_category="network",
         is_builtin=True,
@@ -196,7 +196,7 @@ BUILTIN_RULE_GROUPS: dict[str, RuleGroupInfo] = {
     ),
     "lethal_defense": RuleGroupInfo(
         id="lethal_defense",
-        name="高危破坏性操作零容忍防御组",
+        name="高危拦截",
         description="跨平台绝对防御组，汇集系统清盘、配置擦除、裸盘与存储格式化等致命毁灭性操作，凡命中一律严禁执行。",
         target_category="all",
         is_builtin=True,
@@ -209,7 +209,7 @@ BUILTIN_RULE_GROUPS: dict[str, RuleGroupInfo] = {
     ),
     "readonly_inspection": RuleGroupInfo(
         id="readonly_inspection",
-        name="只读巡检安全速通组",
+        name="只读巡检",
         description="适用于低权限 Agent 探针或自动化日常巡检，汇集全平台性能、状态、链路与端口只读诊断白名单指令。",
         target_category="all",
         is_builtin=True,

@@ -10,7 +10,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import settings
-from app.db.session import check_db_connection, close_db_engine
+from app.db.base import Base
+from app.db.session import check_db_connection, close_db_engine, engine
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +22,27 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     is_connected = await check_db_connection()
     if is_connected:
         logger.info("Database connection established successfully.")
+        try:
+            async with engine.begin() as conn:
+                import app.models  # noqa: F401
+                await conn.run_sync(Base.metadata.create_all)
+            logger.info("Database schema synchronized.")
+
+            # Load baseline rules and custom groups from DB on startup
+            try:
+                from app.db.session import async_session_maker
+                from app.rules.engine import get_shared_engine
+                from app.rules.sync import RuleSyncService
+
+                async with async_session_maker() as db_sess:
+                    sync_service = RuleSyncService()
+                    await sync_service.seed_rules_from_disk(db_sess, overwrite=False)
+                    await sync_service.refresh_engine_from_db(db_sess, get_shared_engine())
+                logger.info("Shared RuleEngine initialized with active rules and custom groups.")
+            except Exception as sync_exc:  # noqa: BLE001
+                logger.warning("Could not initialize RuleEngine during startup: %s", sync_exc)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Could not synchronize database schema: %s", exc)
     else:
         logger.warning("Database connection probe failed during startup.")
 

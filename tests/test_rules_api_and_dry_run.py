@@ -319,3 +319,174 @@ async def test_rules_groups_endpoint_and_device_overrides():
 
         app.dependency_overrides.clear()
 
+
+@pytest.mark.asyncio
+async def test_custom_rule_groups_crud_and_unbind():
+    async with init_test_db() as session_factory:
+        async def override_get_db():
+            async with session_factory() as session:
+                try:
+                    yield session
+                    await session.commit()
+                except Exception:
+                    await session.rollback()
+                    raise
+
+        app.dependency_overrides[get_db_session] = override_get_db
+
+        transport = ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            # 1. GET /api/v1/rules/groups returns built-ins with concise names
+            res_groups = await client.get("/api/v1/rules/groups")
+            assert res_groups.status_code == 200
+            groups = res_groups.json()
+            assert len(groups) >= 4
+            group_dict = {g["id"]: g for g in groups}
+            assert group_dict["linux_baseline"]["name"] == "Linux 基线"
+            assert group_dict["network_baseline"]["name"] == "网络基线"
+            assert group_dict["lethal_defense"]["name"] == "高危拦截"
+            assert group_dict["readonly_inspection"]["name"] == "只读巡检"
+
+            # 2. POST /api/v1/rules/groups with built-in ID -> 409
+            res_coll = await client.post(
+                "/api/v1/rules/groups",
+                json={
+                    "id": "linux_baseline",
+                    "name": "Collision Group",
+                    "description": "Test collision",
+                },
+            )
+            assert res_coll.status_code == 409
+
+            # 3. POST /api/v1/rules/groups -> create custom group
+            res_create = await client.post(
+                "/api/v1/rules/groups",
+                json={
+                    "id": "custom_sec_group",
+                    "name": "DMZ 隔离组",
+                    "description": "DMZ 隔离区专用规则组",
+                    "target_category": "server",
+                    "rule_ids": ["CMD-LNX-001", "CMD-LNX-002"],
+                },
+            )
+            assert res_create.status_code == 201
+            created_grp = res_create.json()
+            assert created_grp["id"] == "custom_sec_group"
+            assert created_grp["is_builtin"] is False
+            assert "CMD-LNX-001" in created_grp["rule_ids"]
+
+            # 4. Duplicate ID -> 409
+            res_dup = await client.post(
+                "/api/v1/rules/groups",
+                json={
+                    "id": "custom_sec_group",
+                    "name": "Duplicate Group",
+                },
+            )
+            assert res_dup.status_code == 409
+
+            # 5. GET /api/v1/rules/groups contains the custom group
+            res_after = await client.get("/api/v1/rules/groups")
+            assert res_after.status_code == 200
+            all_ids = [g["id"] for g in res_after.json()]
+            assert "custom_sec_group" in all_ids
+
+            # 6. Create device assigned to custom_sec_group
+            async with session_factory() as session:
+                dev = DeviceAsset(
+                    name="dmz-nginx-01",
+                    category="server",
+                    platform="linux",
+                    ip_address="192.168.10.5",
+                    port=22,
+                    credential_ref="vault/dmz01",
+                    status="online",
+                    extra_metadata={
+                        "rule_groups": ["linux_baseline", "custom_sec_group"],
+                    },
+                )
+                session.add(dev)
+                await session.commit()
+                await session.refresh(dev)
+                dev_id = dev.id
+
+            # 7. DELETE built-in group -> 400 Bad Request
+            res_del_builtin = await client.delete("/api/v1/rules/groups/linux_baseline")
+            assert res_del_builtin.status_code == 400
+
+            # 8. DELETE custom rule group -> 204 No Content
+            res_del = await client.delete("/api/v1/rules/groups/custom_sec_group")
+            assert res_del.status_code == 204
+
+            # 9. Verify group removed from list
+            res_final = await client.get("/api/v1/rules/groups")
+            final_ids = [g["id"] for g in res_final.json()]
+            assert "custom_sec_group" not in final_ids
+
+            # 10. Verify device extra_metadata had custom_sec_group automatically unbound
+            async with session_factory() as session:
+                refreshed_dev = await session.get(DeviceAsset, dev_id)
+                assert refreshed_dev is not None
+                assigned_groups = refreshed_dev.extra_metadata.get("rule_groups", [])
+                assert "custom_sec_group" not in assigned_groups
+                assert "linux_baseline" in assigned_groups
+
+        app.dependency_overrides.clear()
+
+
+    @pytest.mark.asyncio
+    async def test_rule_creation_platform_mapping_and_id_validation(
+        self,
+        setup_test_db,
+    ):
+        """Test rule category resolution and rule group ID syntax validation."""
+        engine, session_factory = setup_test_db
+
+        async def override_get_db():
+            async with session_factory() as session:
+                try:
+                    yield session
+                    await session.commit()
+                except Exception:
+                    await session.rollback()
+
+        app.dependency_overrides[get_db_session] = override_get_db
+
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            # 1. Invalid ID with slashes should fail schema validation (422)
+            res_invalid = await client.post(
+                "/api/v1/rules/groups",
+                json={
+                    "id": "invalid/group/id",
+                    "name": "Invalid Group",
+                },
+            )
+            assert res_invalid.status_code == 422
+
+            # 2. Create rule with platform="linux" -> target_category resolves to "server"
+            res_rule = await client.post(
+                "/api/v1/rules",
+                json={
+                    "rule_id": "CMD-TEST-MAP-001",
+                    "name": "Test Platform Mapping",
+                    "category": "command",
+                    "platform": "linux",
+                    "pattern": r"^dangerous_cmd\b",
+                    "action": "BLOCK",
+                    "risk_level": "CRITICAL",
+                    "description": "Rule to test platform to category mapping",
+                    "enabled": True,
+                },
+            )
+            assert res_rule.status_code == 201
+            async with session_factory() as session:
+                stmt = select(SecurityRule).where(SecurityRule.rule_id == "CMD-TEST-MAP-001")
+                db_rule = (await session.execute(stmt)).scalar_one_or_none()
+                assert db_rule is not None
+                assert db_rule.target_category == "server"
+                assert "all" in db_rule.target_platforms or "linux-all" in db_rule.target_platforms
+
+        app.dependency_overrides.clear()
+
+

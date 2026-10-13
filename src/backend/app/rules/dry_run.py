@@ -7,7 +7,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app.rules.engine import RuleEngine
+from app.rules.engine import RuleEngine, get_shared_engine
 from app.rules.models import BUILTIN_RULE_GROUPS, RuleLayer, RuleVerdict, VerdictAction
 from app.rules.registry import RuleRegistry
 
@@ -52,7 +52,7 @@ class DryRunService:
     """Provides offline rule evaluation and testing bench."""
 
     def __init__(self, rule_engine: RuleEngine | None = None):
-        self.rule_engine = rule_engine or RuleEngine()
+        self.rule_engine = rule_engine or get_shared_engine()
 
     def simulate(self, request: DryRunRequest) -> DryRunResult:
         """Execute a simulated rule check against the active engine, rule groups, and device overrides.
@@ -96,11 +96,7 @@ class DryRunService:
 
         # 2. Device Bound Rule Groups
         if request.rule_groups:
-            group_rule_ids: set[str] = set()
-            for grp_id in request.rule_groups:
-                grp_info = BUILTIN_RULE_GROUPS.get(grp_id)
-                if grp_info:
-                    group_rule_ids.update(grp_info.rule_ids)
+            group_rule_ids = RuleEngine.get_all_group_rule_ids(request.rule_groups)
 
             if group_rule_ids:
                 active_rules = list(self.rule_engine.registry._all_rules)

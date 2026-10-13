@@ -11,15 +11,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db_session
 from app.models.device import DeviceAsset
-from app.models.security_rule import SecurityRule
+from app.models.security_rule import SecurityRule, SecurityRuleGroup
 from app.rules.dry_run import DryRunRequest as RuleDryRunRequest
 from app.rules.dry_run import DryRunService
-from app.rules.engine import RuleEngine
-from app.rules.models import get_builtin_rule_groups
+from app.rules.engine import RuleEngine, get_shared_engine
+from app.rules.models import BUILTIN_RULE_GROUPS, RuleGroupInfo, get_builtin_rule_groups
 from app.rules.sync import RuleSyncService
 from app.schemas.rule import (
     DryRunRequest,
     DryRunResponse,
+    RuleGroupCreateRequest,
     RuleGroupResponse,
     SecurityRuleCreateRequest,
     SecurityRulePageResponse,
@@ -32,14 +33,24 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/rules", tags=["rules"])
 
 
+def _resolve_category_and_platforms(platform: str) -> tuple[str, list[str]]:
+    """Map platform string to asset target_category and target_platforms array."""
+    plat = (platform or "all").lower().strip()
+    if plat in ("linux", "ubuntu", "debian", "centos", "rhel", "server"):
+        return "server", ["linux-all", plat] if plat not in ("linux", "server") else ["all"]
+    elif plat in ("network", "cisco_ios", "huawei_vrp", "arista_eos"):
+        return "network", [plat] if plat != "network" else ["all"]
+    return "all", ["all"]
+
+
 def get_rule_sync_service() -> RuleSyncService:
     """Dependency injector for RuleSyncService."""
     return RuleSyncService()
 
 
 def get_dry_run_service() -> DryRunService:
-    """Dependency injector for DryRunService."""
-    return DryRunService()
+    """Dependency injector for DryRunService initialized with shared engine."""
+    return DryRunService(rule_engine=get_shared_engine())
 
 
 @router.get(
@@ -127,12 +138,13 @@ async def create_rule(
             detail=f"Security rule '{payload.rule_id}' already exists",
         )
 
+    cat, plats = _resolve_category_and_platforms(payload.platform)
     rule = SecurityRule(
         rule_id=payload.rule_id,
         name=payload.name,
         layer=payload.category,
-        target_category=payload.platform,
-        target_platforms=[payload.platform] if payload.platform != "all" else ["all"],
+        target_category=cat,
+        target_platforms=plats,
         pattern=payload.pattern,
         action=payload.action,
         risk_level=payload.risk_level,
@@ -145,7 +157,7 @@ async def create_rule(
 
     # Refresh in-memory rule engine
     try:
-        await sync_service.refresh_engine_from_db(session, RuleEngine())
+        await sync_service.refresh_engine_from_db(session, get_shared_engine())
     except Exception as exc:  # noqa: BLE001
         logger.warning("Could not hot-reload rule engine: %s", exc)
 
@@ -172,10 +184,11 @@ async def create_rule(
     status_code=status.HTTP_200_OK,
     summary="List available rule groups and their assigned rule IDs",
 )
-async def list_rule_groups() -> list[RuleGroupResponse]:
-    """Retrieve all available built-in and configured security rule groups."""
-    groups = get_builtin_rule_groups()
-    return [
+async def list_rule_groups(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> list[RuleGroupResponse]:
+    """Retrieve all available built-in and database-persisted security rule groups."""
+    groups: list[RuleGroupResponse] = [
         RuleGroupResponse(
             id=g.id,
             name=g.name,
@@ -184,8 +197,137 @@ async def list_rule_groups() -> list[RuleGroupResponse]:
             is_builtin=g.is_builtin,
             rule_ids=g.rule_ids,
         )
-        for g in groups
+        for g in get_builtin_rule_groups()
     ]
+
+    stmt = select(SecurityRuleGroup).order_by(SecurityRuleGroup.created_at.asc())
+    result = await session.execute(stmt)
+    db_groups = result.scalars().all()
+
+    for dg in db_groups:
+        groups.append(
+            RuleGroupResponse(
+                id=dg.group_id,
+                name=dg.name,
+                description=dg.description,
+                target_category=dg.target_category,
+                is_builtin=dg.is_builtin,
+                rule_ids=dg.rule_ids or [],
+            )
+        )
+
+    return groups
+
+
+@router.post(
+    "/groups",
+    response_model=RuleGroupResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a custom security rule group",
+)
+async def create_rule_group(
+    payload: RuleGroupCreateRequest,
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> RuleGroupResponse:
+    """Create a new custom rule group in database."""
+    target_id = (payload.group_id or payload.id or "").strip()
+    if not target_id:
+        import uuid
+
+        target_id = f"custom_group_{uuid.uuid4().hex[:8]}"
+
+    if target_id in BUILTIN_RULE_GROUPS:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Rule group '{target_id}' collides with a built-in rule group",
+        )
+
+    stmt = select(SecurityRuleGroup).where(SecurityRuleGroup.group_id == target_id)
+    existing = await session.execute(stmt)
+    if existing.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Rule group '{target_id}' already exists",
+        )
+
+    rule_group = SecurityRuleGroup(
+        group_id=target_id,
+        name=payload.name,
+        description=payload.description,
+        target_category=payload.target_category,
+        is_builtin=False,
+        rule_ids=list(payload.rule_ids or []),
+    )
+    session.add(rule_group)
+    await session.commit()
+    await session.refresh(rule_group)
+
+    RuleEngine.register_custom_group(
+        RuleGroupInfo(
+            id=rule_group.group_id,
+            name=rule_group.name,
+            description=rule_group.description,
+            target_category=rule_group.target_category,
+            is_builtin=False,
+            rule_ids=rule_group.rule_ids,
+        )
+    )
+
+    return RuleGroupResponse(
+        id=rule_group.group_id,
+        name=rule_group.name,
+        description=rule_group.description,
+        target_category=rule_group.target_category,
+        is_builtin=rule_group.is_builtin,
+        rule_ids=rule_group.rule_ids,
+    )
+
+
+@router.delete(
+    "/groups/{group_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete a custom security rule group",
+)
+async def delete_rule_group(
+    group_id: str,
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> None:
+    """Delete a custom rule group and unbind it from any associated devices."""
+    if group_id in BUILTIN_RULE_GROUPS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Built-in rule group '{group_id}' cannot be deleted",
+        )
+
+    stmt = select(SecurityRuleGroup).where(SecurityRuleGroup.group_id == group_id)
+    res = await session.execute(stmt)
+    db_group = res.scalar_one_or_none()
+
+    if not db_group:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Rule group '{group_id}' not found",
+        )
+
+    await session.delete(db_group)
+
+    # Automatically unbind this rule group from all devices
+    dev_stmt = select(DeviceAsset)
+    dev_res = await session.execute(dev_stmt)
+    devices = dev_res.scalars().all()
+    for dev in devices:
+        meta = dev.extra_metadata or {}
+        if isinstance(meta, dict) and "rule_groups" in meta:
+            assigned = meta.get("rule_groups")
+            if isinstance(assigned, list) and group_id in assigned:
+                new_assigned = [gid for gid in assigned if gid != group_id]
+                updated_meta = dict(meta)
+                updated_meta["rule_groups"] = new_assigned
+                dev.extra_metadata = updated_meta
+                session.add(dev)
+
+    await session.commit()
+    RuleEngine.unregister_custom_group(group_id)
 
 
 @router.get(
@@ -253,8 +395,9 @@ async def update_rule(
     if payload.category is not None:
         rule.layer = payload.category
     if payload.platform is not None:
-        rule.target_category = payload.platform
-        rule.target_platforms = [payload.platform] if payload.platform != "all" else ["all"]
+        cat, plats = _resolve_category_and_platforms(payload.platform)
+        rule.target_category = cat
+        rule.target_platforms = plats
     if payload.pattern is not None:
         rule.pattern = payload.pattern
     if payload.action is not None:
@@ -271,7 +414,7 @@ async def update_rule(
 
     # Refresh in-memory rule engine
     try:
-        await sync_service.refresh_engine_from_db(session, RuleEngine())
+        await sync_service.refresh_engine_from_db(session, get_shared_engine())
     except Exception as exc:  # noqa: BLE001
         logger.warning("Could not hot-reload rule engine: %s", exc)
 
@@ -317,7 +460,7 @@ async def delete_rule(
 
     # Refresh in-memory rule engine
     try:
-        await sync_service.refresh_engine_from_db(session, RuleEngine())
+        await sync_service.refresh_engine_from_db(session, get_shared_engine())
     except Exception as exc:  # noqa: BLE001
         logger.warning("Could not hot-reload rule engine: %s", exc)
 
@@ -339,7 +482,7 @@ async def sync_rules(
         return {"status": "success", "direction": direction, "exported_rules_count": count}
 
     inserted, skipped = await sync_service.seed_rules_from_yaml(session, overwrite=False)
-    await sync_service.refresh_engine_from_db(session, RuleEngine())
+    await sync_service.refresh_engine_from_db(session, get_shared_engine())
     return {
         "status": "success",
         "direction": "yaml_to_db",

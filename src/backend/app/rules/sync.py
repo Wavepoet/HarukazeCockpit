@@ -123,6 +123,29 @@ class RuleSyncService:
         logger.info(
             "RuleEngine hot-swapped with %d active rules from database", new_registry.total_rules
         )
+
+        try:
+            from app.models.security_rule import SecurityRuleGroup
+            from app.rules.models import RuleGroupInfo
+
+            grp_stmt = select(SecurityRuleGroup)
+            grp_res = await session.execute(grp_stmt)
+            db_groups = grp_res.scalars().all()
+            engine.clear_custom_groups()
+            for dg in db_groups:
+                engine.register_custom_group(
+                    RuleGroupInfo(
+                        id=dg.group_id,
+                        name=dg.name,
+                        description=dg.description,
+                        target_category=dg.target_category,
+                        is_builtin=dg.is_builtin,
+                        rule_ids=list(dg.rule_ids or []),
+                    )
+                )
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Could not refresh custom rule groups: %s", exc)
+
         return new_registry
 
     async def export_rules_to_yaml(

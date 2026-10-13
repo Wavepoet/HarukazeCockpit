@@ -6,7 +6,7 @@ from app.models.change_run import ChangeRun
 from app.models.chat import ChatMessage, ChatSession
 from app.models.device import DeviceAsset
 from app.models.inspection import DeviceSnapshot, InspectionProfile
-from app.models.security_rule import SecurityRule
+from app.models.security_rule import SecurityRule, SecurityRuleGroup
 
 __all__ = [
     "Base",
@@ -18,6 +18,7 @@ __all__ = [
     "DeviceSnapshot",
     "InspectionProfile",
     "SecurityRule",
+    "SecurityRuleGroup",
     "TimestampMixin",
 ]
 

@@ -87,3 +87,50 @@ class SecurityRule(Base, TimestampMixin):
 
     def __repr__(self) -> str:
         return f"<SecurityRule(id={self.id}, rule_id='{self.rule_id}', action='{self.action}', risk='{self.risk_level}')>"
+
+
+class SecurityRuleGroup(Base, TimestampMixin):
+    """Persisted security rule group entity."""
+
+    __tablename__ = "security_rule_groups"
+
+    group_id: Mapped[str] = mapped_column(
+        String(64),
+        unique=True,
+        index=True,
+        nullable=False,
+        comment="Unique identifier for rule group, e.g. custom_dmz_group",
+    )
+    name: Mapped[str] = mapped_column(
+        String(128),
+        nullable=False,
+        comment="Human-readable rule group name",
+    )
+    description: Mapped[str] = mapped_column(
+        Text,
+        default="",
+        nullable=False,
+        comment="Description of the rule group's scope and policy",
+    )
+    target_category: Mapped[str] = mapped_column(
+        String(32),
+        default="all",
+        nullable=False,
+        comment="Target asset category: all, server, network",
+    )
+    is_builtin: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        nullable=False,
+        comment="Flag indicating if the group is a protected system preset",
+    )
+    rule_ids: Mapped[list[str]] = mapped_column(
+        JSON,
+        default=list,
+        nullable=False,
+        comment="List of security rule codes belonging to this group",
+    )
+
+    def __repr__(self) -> str:
+        return f"<SecurityRuleGroup(id={self.id}, group_id='{self.group_id}', name='{self.name}')>"
+

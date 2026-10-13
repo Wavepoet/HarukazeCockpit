@@ -143,6 +143,8 @@ def test_websocket_terminal_lifecycle(tmp_path: Path, mock_rule_engine: RuleEngi
 
         # Resize control frame
         ws.send_text(json.dumps({"type": "resize", "cols": 132, "rows": 43}))
+        ws.send_text(json.dumps({"type": "ping"}))
+        assert json.loads(ws.receive_text()) == {"type": "pong"}
         mock_process.change_terminal_size.assert_called_with(132, 43)
 
         # Send safe command "uptime\r"

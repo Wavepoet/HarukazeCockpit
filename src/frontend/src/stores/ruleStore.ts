@@ -99,6 +99,33 @@ export const useRuleStore = defineStore("rule", () => {
     }
   }
 
+  async function createRuleGroup(payload: {
+    id?: string;
+    name: string;
+    description?: string;
+    target_category?: string;
+    rule_ids?: string[];
+  }) {
+    loading.value = true;
+    try {
+      const created = await api.createRuleGroup(payload);
+      ruleGroups.value.push(created);
+      return created;
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  async function deleteRuleGroup(groupId: string) {
+    loading.value = true;
+    try {
+      await api.deleteRuleGroup(groupId);
+      ruleGroups.value = ruleGroups.value.filter((g) => g.id !== groupId);
+    } finally {
+      loading.value = false;
+    }
+  }
+
   return {
     rules,
     ruleGroups,
@@ -107,6 +134,8 @@ export const useRuleStore = defineStore("rule", () => {
     fetchRules,
     fetchRuleGroups,
     createRule,
+    createRuleGroup,
+    deleteRuleGroup,
     updateRule,
     toggleRule,
     deleteRule,

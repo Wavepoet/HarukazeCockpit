@@ -82,6 +82,19 @@ class RuleGroupResponse(BaseModel):
     rule_ids: list[str] = Field(default_factory=list)
 
 
+class RuleGroupCreateRequest(BaseModel):
+    """Payload for creating a new custom security rule group."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    id: str | None = Field(default=None, max_length=64, pattern=r"^[a-zA-Z0-9_-]+$", description="Unique rule group ID (e.g. custom_web_group)")
+    group_id: str | None = Field(default=None, max_length=64, pattern=r"^[a-zA-Z0-9_-]+$", description="Alias for id")
+    name: str = Field(..., min_length=1, max_length=128, description="Human-readable rule group name")
+    description: str = Field(default="", description="Description of the rule group")
+    target_category: str = Field(default="all", max_length=32, description="Target asset category: all, server, network")
+    rule_ids: list[str] = Field(default_factory=list, description="List of rule IDs to include in this group")
+
+
 class DryRunRequest(BaseModel):
     """Payload for pre-flight dry-run evaluation."""
 

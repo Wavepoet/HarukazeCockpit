@@ -50,84 +50,383 @@
     <!-- TAB 1: 规则组与规则库 (Rule Groups & Policy Library)            -->
     <!-- ============================================================== -->
     <div v-if="activeTab === 'ruleGroups'" class="space-y-6">
-      <!-- 1.1 规则组概览卡片 (Rule Groups Grid) -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-bold text-[var(--theme-text-title)] flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-[var(--theme-primary)]"></span>
-              {{ t('perms.groups.title') }}
-            </h2>
-            <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-              {{ t('perms.groups.subtitle') }}
-            </p>
-          </div>
-          <span v-if="selectedGroupFilter" class="flex items-center gap-2">
-            <span class="text-xs text-[var(--theme-text-muted)]">已按组筛选</span>
+      <!-- SUBVIEW 1: 创建规则组子页面 (tab1Mode === 'create_group') -->
+      <div v-if="tab1Mode === 'create_group'" class="space-y-6">
+        <!-- 顶部返回条 -->
+        <div class="flex items-center justify-between pb-4 border-b border-[var(--theme-border)]">
+          <div class="flex items-center gap-3">
             <button
-              @click="selectedGroupFilter = null"
-              class="px-2 py-0.5 rounded text-xs bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] hover:bg-[var(--theme-border)]"
+              @click="tab1Mode = 'browse'"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] flex items-center gap-1.5 transition-all"
             >
-              清除组筛选
+              <span>←</span>
+              <span>{{ t('perms.createGroup.backBtn') }}</span>
             </button>
-          </span>
+            <div>
+              <h2 class="text-base font-bold text-[var(--theme-text-title)]">{{ t('perms.createGroup.title') }}</h2>
+              <p class="text-xs text-[var(--theme-text-muted)]">{{ t('perms.createGroup.subtitle') }}</p>
+            </div>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div
-            v-for="grp in ruleStore.ruleGroups"
-            :key="grp.id"
-            @click="toggleGroupFilter(grp.id)"
-            :class="[
-              'p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between gap-3',
-              selectedGroupFilter === grp.id
-                ? 'bg-[var(--theme-primary-bg)] border-[var(--theme-primary)] shadow-md'
-                : 'bg-[var(--theme-bg-card)] border-[var(--theme-border)] hover:border-[var(--theme-primary-border)] hover:shadow-sm'
-            ]"
-          >
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-[var(--theme-text-title)] truncate">{{ grp.name }}</span>
-                <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)] flex-shrink-0">
-                  {{ grp.is_builtin ? t('perms.groups.builtin') : t('perms.groups.custom') }}
-                </span>
-              </div>
-              <p class="text-[11px] text-[var(--theme-text-muted)] line-clamp-2 leading-relaxed">
-                {{ grp.description }}
-              </p>
+        <!-- 创建规则组表单卡片 -->
+        <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 组名称 -->
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-[var(--theme-text-title)] flex items-center gap-1">
+                <span>{{ t('perms.createGroup.nameLabel') }}</span>
+                <span class="text-rose-500">*</span>
+              </label>
+              <input
+                v-model="newGroupForm.name"
+                @input="handleGroupNameInput"
+                type="text"
+                :placeholder="t('perms.createGroup.namePlaceholder')"
+                class="w-full p-2.5 rounded-xl text-xs bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)]"
+              />
             </div>
 
-            <div class="space-y-2 pt-2 border-t border-[var(--theme-border-subtle)]">
-              <div class="flex items-center justify-between text-[11px]">
-                <span class="text-[var(--theme-text-muted)]">{{ t('perms.groups.rulesList') }}</span>
-                <span class="font-mono font-bold text-[var(--theme-primary)]">
-                  {{ t('perms.groups.ruleCount', { count: grp.rule_ids.length }) }}
+            <!-- 组标识 ID -->
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-[var(--theme-text-title)] flex items-center gap-1">
+                <span>{{ t('perms.createGroup.idLabel') }}</span>
+                <span class="text-rose-500">*</span>
+              </label>
+              <input
+                v-model="newGroupForm.id"
+                type="text"
+                :placeholder="t('perms.createGroup.idPlaceholder')"
+                class="w-full p-2.5 rounded-xl text-xs font-mono bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)]"
+              />
+            </div>
+
+            <!-- 适用类别 -->
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-[var(--theme-text-title)]">
+                {{ t('perms.createGroup.categoryLabel') }}
+              </label>
+              <select
+                v-model="newGroupForm.target_category"
+                class="w-full p-2.5 rounded-xl text-xs bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-[var(--theme-text-title)] focus:outline-none"
+              >
+                <option value="all">{{ t('perms.createGroup.categoryAll') }}</option>
+                <option value="server">{{ t('perms.createGroup.categoryServer') }}</option>
+                <option value="network">{{ t('perms.createGroup.categoryNetwork') }}</option>
+              </select>
+            </div>
+
+            <!-- 描述说明 -->
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-[var(--theme-text-title)]">
+                {{ t('perms.createGroup.descLabel') }}
+              </label>
+              <input
+                v-model="newGroupForm.description"
+                type="text"
+                :placeholder="t('perms.createGroup.descPlaceholder')"
+                class="w-full p-2.5 rounded-xl text-xs bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-[var(--theme-text-title)] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <!-- 规则勾选区域 -->
+          <div class="space-y-3 pt-4 border-t border-[var(--theme-border)]">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-xs font-bold text-[var(--theme-text-title)]">{{ t('perms.createGroup.rulesSection') }}</h3>
+                <span class="text-[11px] text-[var(--theme-primary)] font-semibold">
+                  {{ t('perms.createGroup.rulesSelected', { count: newGroupSelectedRuleIds.length }) }}
                 </span>
               </div>
-              <div class="flex flex-wrap gap-1 max-h-16 overflow-y-auto">
-                <span
-                  v-for="rid in grp.rule_ids"
-                  :key="rid"
-                  class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-muted)] border border-[var(--theme-border)]"
+              <div class="flex items-center gap-2">
+                <input
+                  v-model="groupRuleSearchKeyword"
+                  type="text"
+                  :placeholder="t('perms.createGroup.searchPlaceholder')"
+                  class="px-3 py-1 rounded-xl text-xs bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-[var(--theme-text-title)] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  @click="toggleSelectAllGroupRules"
+                  class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-[var(--theme-border-subtle)] hover:bg-[var(--theme-border)] text-[var(--theme-text-title)]"
                 >
-                  {{ rid }}
-                </span>
+                  {{ isAllGroupRulesSelected ? t('perms.createGroup.deselectAll') : t('perms.createGroup.selectAll') }}
+                </button>
               </div>
             </div>
+
+            <!-- 规则多选列表 -->
+            <div class="max-h-72 overflow-y-auto border border-[var(--theme-border)] rounded-xl divide-y divide-[var(--theme-border)]">
+              <div
+                v-for="r in selectableRulesForNewGroup"
+                :key="r.rule_id"
+                @click="toggleGroupRuleSelection(r.rule_id)"
+                class="p-2.5 hover:bg-[var(--theme-border-subtle)] flex items-center justify-between gap-3 text-xs cursor-pointer transition-colors"
+              >
+                <div class="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    :checked="newGroupSelectedRuleIds.includes(r.rule_id)"
+                    @click.stop="toggleGroupRuleSelection(r.rule_id)"
+                    class="rounded border-[var(--theme-border)] text-[var(--theme-primary)] focus:ring-0"
+                  />
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono font-bold text-[var(--theme-text-title)]">{{ r.rule_id }}</span>
+                      <span class="font-semibold text-[var(--theme-text-body)]">{{ r.description }}</span>
+                    </div>
+                    <div class="font-mono text-[10px] text-[var(--theme-text-muted)] truncate max-w-md">
+                      {{ r.pattern }}
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  <span
+                    :class="[
+                      'px-2 py-0.5 rounded text-[10px] font-bold font-mono',
+                      r.action === 'BLOCK' ? 'bg-rose-500/10 text-rose-500' :
+                      r.action === 'REQUIRE_APPROVAL' ? 'bg-amber-500/10 text-amber-500' :
+                      'bg-emerald-500/10 text-emerald-500'
+                    ]"
+                  >
+                    {{ r.action }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 保存与取消按钮 -->
+          <div class="flex items-center justify-end gap-3 pt-4 border-t border-[var(--theme-border)]">
+            <button
+              type="button"
+              @click="tab1Mode = 'browse'"
+              class="px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--theme-border)] hover:bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)]"
+            >
+              {{ t('perms.modal.cancel') }}
+            </button>
+            <button
+              type="button"
+              @click="submitCreateGroup"
+              :disabled="savingGroup || !newGroupForm.name.trim()"
+              class="px-5 py-2 rounded-xl text-xs font-bold bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white shadow-sm disabled:opacity-50 flex items-center gap-1.5"
+            >
+              <span v-if="savingGroup" class="animate-spin text-xs">◌</span>
+              <span>{{ t('perms.createGroup.saveBtn') }}</span>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- 1.2 安全规则总库与过滤器 (Security Rule Registry Table) -->
-      <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
-        <!-- 表格工具栏 -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[var(--theme-border)]">
-          <div>
-            <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('perms.rules.title') }}</h2>
-            <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-              共加载 {{ filteredRules.length }} 条安全拦截规则 (支持热重载)
-            </p>
+      <!-- SUBVIEW 2: 浏览与查看规则组 (tab1Mode === 'browse') -->
+      <div v-else class="space-y-6">
+        <!-- 1.1 安全规则组模块选择器 (Security Rule Group Selector Module) -->
+        <div class="p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text-muted)]">
+                {{ t('perms.selector.label') }}
+              </span>
+              <div class="flex items-center gap-2 mt-1">
+                <h2 class="text-base font-extrabold text-[var(--theme-text-title)]">
+                  {{ activeGroup?.name || t('perms.selector.selectPrompt') }}
+                </h2>
+                <span
+                  v-if="activeGroup"
+                  :class="[
+                    'px-2 py-0.5 rounded text-[10px] font-semibold border',
+                    activeGroup.is_builtin
+                      ? 'bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] border-[var(--theme-primary-border)]'
+                      : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                  ]"
+                >
+                  {{ activeGroup.is_builtin ? t('perms.groups.builtin') : t('perms.groups.custom') }}
+                </span>
+                <span v-if="activeGroup" class="px-2 py-0.5 rounded text-[10px] font-mono text-[var(--theme-text-muted)] bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)]">
+                  ID: {{ activeGroup.id }}
+                </span>
+              </div>
+            </div>
+
+            <!-- 下拉展开/切换按钮 -->
+            <div class="relative">
+              <button
+                @click="groupDropdownOpen = !groupDropdownOpen"
+                class="px-4 py-2 rounded-xl text-xs font-bold border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] flex items-center gap-2 shadow-sm transition-all"
+              >
+                <span>{{ t('perms.selector.switchGroup') }}</span>
+                <svg
+                  class="w-3.5 h-3.5 transition-transform duration-200"
+                  :class="groupDropdownOpen ? 'rotate-180' : ''"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+
+              <!-- 下拉浮层面板 -->
+              <div
+                v-if="groupDropdownOpen"
+                class="absolute right-0 mt-2 w-80 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-2xl z-30 py-2 overflow-hidden animate-in fade-in zoom-in-95 duration-100"
+              >
+                <!-- 内置安全组列表 -->
+                <div class="px-3 py-1.5 text-[10px] font-bold text-[var(--theme-text-muted)] uppercase tracking-wider">
+                  {{ t('perms.selector.builtinSection') }}
+                </div>
+                <div class="space-y-0.5 px-1.5">
+                  <div
+                    v-for="grp in builtinGroups"
+                    :key="grp.id"
+                    @click="selectActiveGroup(grp.id)"
+                    :class="[
+                      'px-3 py-2 rounded-xl text-xs flex items-center justify-between cursor-pointer transition-colors',
+                      activeGroupId === grp.id
+                        ? 'bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] font-bold'
+                        : 'hover:bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)]'
+                    ]"
+                  >
+                    <div class="flex items-center gap-2">
+                      <span class="w-1.5 h-1.5 rounded-full" :class="activeGroupId === grp.id ? 'bg-[var(--theme-primary)]' : 'bg-zinc-400'"></span>
+                      <span>{{ grp.name }}</span>
+                    </div>
+                    <span class="text-[10px] font-mono opacity-80">
+                      {{ t('perms.groups.ruleCount', { count: grp.rule_ids.length }) }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- 分割线 -->
+                <div class="my-2 border-t border-[var(--theme-border)]"></div>
+
+                <!-- 自定义安全组列表 -->
+                <div class="px-3 py-1.5 text-[10px] font-bold text-[var(--theme-text-muted)] uppercase tracking-wider">
+                  {{ t('perms.selector.customSection') }}
+                </div>
+                <div class="space-y-0.5 px-1.5">
+                  <div
+                    v-if="customGroups.length === 0"
+                    class="px-3 py-2 text-xs text-[var(--theme-text-muted)] italic"
+                  >
+                    {{ t('perms.selector.noCustom') }}
+                  </div>
+                  <div
+                    v-for="grp in customGroups"
+                    :key="grp.id"
+                    @click="selectActiveGroup(grp.id)"
+                    :class="[
+                      'px-3 py-2 rounded-xl text-xs flex items-center justify-between cursor-pointer transition-colors group',
+                      activeGroupId === grp.id
+                        ? 'bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] font-bold'
+                        : 'hover:bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)]'
+                    ]"
+                  >
+                    <div class="flex items-center gap-2 truncate pr-2">
+                      <span class="w-1.5 h-1.5 rounded-full" :class="activeGroupId === grp.id ? 'bg-[var(--theme-primary)]' : 'bg-emerald-400'"></span>
+                      <span class="truncate">{{ grp.name }}</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                      <span class="text-[10px] font-mono opacity-80">{{ grp.rule_ids.length }} 规则</span>
+                      <button
+                        @click.stop="handleDeleteGroup(grp)"
+                        class="p-1 text-zinc-400 hover:text-rose-500 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="删除该自定义安全组"
+                      >
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="3 6 5 6 21 6"></polyline>
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 底部创建安全规则组条目 -->
+                <div class="mt-2 pt-2 border-t border-[var(--theme-border)] px-1.5">
+                  <button
+                    @click="goToCreateGroup"
+                    class="w-full px-3 py-2.5 rounded-xl text-xs font-bold text-[var(--theme-primary)] bg-[var(--theme-primary-bg)] hover:bg-[var(--theme-primary)] hover:text-white transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <span>{{ t('perms.selector.createBtn') }}</span>
+                    <span>→</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
+
+          <!-- 激活安全组元信息与快捷操作 -->
+          <div v-if="activeGroup" class="p-4 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+            <div class="space-y-1">
+              <p class="text-[var(--theme-text-muted)] leading-relaxed">
+                {{ activeGroup.description || '暂无描述' }}
+              </p>
+              <div class="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-[var(--theme-text-muted)]">
+                <span>{{ t('perms.selector.rulesInGroup', { count: activeGroup.rule_ids.length }) }}</span>
+                <span>•</span>
+                <span>{{ t('perms.selector.boundDevices', { count: activeGroupBoundDeviceCount }) }}</span>
+                <span>•</span>
+                <span>适用类别: <span class="font-mono text-[var(--theme-text-title)]">{{ activeGroup.target_category }}</span></span>
+              </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <button
+                v-if="!activeGroup.is_builtin"
+                @click="handleDeleteGroup(activeGroup)"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-500 border border-rose-500/20 bg-rose-500/5 hover:bg-rose-500/10 transition-colors"
+              >
+                {{ t('perms.selector.deleteGroupBtn') }}
+              </button>
+              <span v-else class="text-[11px] text-[var(--theme-text-muted)] italic">
+                {{ t('perms.selector.builtinProtected') }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1.2 安全规则总库与过滤器 (Security Rule Registry Table) -->
+        <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
+          <!-- 表格工具栏 -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[var(--theme-border)]">
+            <div class="flex items-center gap-3 flex-wrap">
+              <div>
+                <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('perms.rules.title') }}</h2>
+                <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
+                  显示 {{ filteredRules.length }} 条安全拦截规则 (支持热重载)
+                </p>
+              </div>
+
+              <!-- 组内规则 vs 全部规则 切换胶囊 -->
+              <div class="flex items-center gap-1 p-0.5 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)]">
+                <button
+                  @click="ruleScopeMode = 'group'"
+                  :class="[
+                    'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all',
+                    ruleScopeMode === 'group'
+                      ? 'bg-[var(--theme-primary)] text-white shadow-xs'
+                      : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)]'
+                  ]"
+                >
+                  {{ t('perms.selector.currentGroupRules', { count: activeGroup?.rule_ids.length || 0 }) }}
+                </button>
+                <button
+                  @click="ruleScopeMode = 'all'"
+                  :class="[
+                    'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all',
+                    ruleScopeMode === 'all'
+                      ? 'bg-[var(--theme-primary)] text-white shadow-xs'
+                      : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)]'
+                  ]"
+                >
+                  {{ t('perms.selector.allRules', { count: ruleStore.rules.length }) }}
+                </button>
+              </div>
+            </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <!-- 导出/导入 YAML 按钮 -->
@@ -226,7 +525,7 @@
             <tbody class="divide-y divide-[var(--theme-border-subtle)]">
               <tr v-if="filteredRules.length === 0">
                 <td colspan="8" class="py-8 text-center text-xs text-[var(--theme-text-muted)]">
-                  暂无匹配规则
+                  {{ t('perms.selector.emptyRules') }}
                 </td>
               </tr>
               <tr
@@ -323,13 +622,13 @@
                       @click="openEditRuleModal(rule)"
                       class="px-2 py-1 rounded text-[11px] text-[var(--theme-text-muted)] hover:text-[var(--theme-primary)] hover:bg-[var(--theme-border-subtle)]"
                     >
-                      编辑
+                      {{ t('perms.actions.edit') }}
                     </button>
                     <button
                       @click="handleDeleteRule(rule)"
                       class="px-2 py-1 rounded text-[11px] text-rose-500 hover:bg-rose-500/10"
                     >
-                      删除
+                      {{ t('perms.actions.delete') }}
                     </button>
                   </div>
                 </td>
@@ -339,6 +638,7 @@
         </div>
       </div>
     </div>
+  </div>
 
     <!-- ============================================================== -->
     <!-- TAB 2: 设备规则治理与个性化 (Device Governance & Overrides)     -->
@@ -354,8 +654,7 @@
             </p>
           </div>
           <div class="text-[11px] px-3 py-1 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-[var(--theme-text-muted)] flex items-center gap-2">
-            <span class="font-bold text-[var(--theme-primary)]">生效优先级:</span>
-            <span>单机私有规则 > 设备绑定规则组 > 全局默认基线</span>
+            <span>{{ t('perms.priorityHint') }}</span>
           </div>
         </div>
 
@@ -454,7 +753,7 @@
                       <circle cx="12" cy="12" r="3"></circle>
                       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                     </svg>
-                    <span>配置单机覆盖</span>
+                    <span>{{ t('perms.configureHostOverride') }}</span>
                   </button>
                 </td>
               </tr>
@@ -767,7 +1066,7 @@ import { ref, computed, onMounted } from "vue";
 import { useDeviceStore } from "../stores/deviceStore";
 import { useRuleStore } from "../stores/ruleStore";
 import { useI18n } from "../i18n";
-import type { DeviceExtraRuleItem, DeviceItem, SecurityRuleItem } from "../types/models";
+import type { DeviceExtraRuleItem, DeviceItem, RuleGroupItem, SecurityRuleItem } from "../types/models";
 
 const deviceStore = useDeviceStore();
 const ruleStore = useRuleStore();
@@ -776,8 +1075,13 @@ const { t } = useI18n();
 // Tab 状态
 const activeTab = ref<"ruleGroups" | "deviceGovernance">("ruleGroups");
 
+// Tab 1 模式: 浏览安全组 vs 创建安全组
+const tab1Mode = ref<"browse" | "create_group">("browse");
+const groupDropdownOpen = ref(false);
+const activeGroupId = ref<string>("linux_baseline");
+const ruleScopeMode = ref<"group" | "all">("group");
+
 // 搜索与过滤
-const selectedGroupFilter = ref<string | null>(null);
 const searchKeyword = ref("");
 const filterCategory = ref("all");
 const filterAction = ref("all");
@@ -799,22 +1103,159 @@ function showToast(msg: string) {
 }
 
 // -------------------------------------------------------------
-// 1. 规则组与规则库过滤
+// 1. 规则组切换、统计与删除
 // -------------------------------------------------------------
-function toggleGroupFilter(groupId: string) {
-  if (selectedGroupFilter.value === groupId) {
-    selectedGroupFilter.value = null;
-  } else {
-    selectedGroupFilter.value = groupId;
+const activeGroup = computed<RuleGroupItem | null>(() => {
+  if (ruleStore.ruleGroups.length === 0) return null;
+  return ruleStore.ruleGroups.find((g) => g.id === activeGroupId.value) || ruleStore.ruleGroups[0] || null;
+});
+
+const builtinGroups = computed(() => ruleStore.ruleGroups.filter((g) => g.is_builtin));
+const customGroups = computed(() => ruleStore.ruleGroups.filter((g) => !g.is_builtin));
+
+const activeGroupBoundDeviceCount = computed(() => {
+  if (!activeGroupId.value) return 0;
+  return deviceStore.devices.filter((d) => {
+    const meta = (d as any).extra_metadata || {};
+    const groups = meta.rule_groups;
+    return Array.isArray(groups) && groups.includes(activeGroupId.value);
+  }).length;
+});
+
+function selectActiveGroup(groupId: string) {
+  activeGroupId.value = groupId;
+  groupDropdownOpen.value = false;
+}
+
+function goToCreateGroup() {
+  groupDropdownOpen.value = false;
+  newGroupForm.value = {
+    name: "",
+    id: `group_${Date.now().toString(36)}`,
+    target_category: "all",
+    description: "",
+  };
+  newGroupSelectedRuleIds.value = [];
+  groupRuleSearchKeyword.value = "";
+  tab1Mode.value = "create_group";
+}
+
+async function handleDeleteGroup(grp: RuleGroupItem) {
+  if (grp.is_builtin) return;
+  if (!confirm(t("perms.selector.deleteGroupConfirm", { name: grp.name }))) return;
+  try {
+    await ruleStore.deleteRuleGroup(grp.id);
+    showToast(t("perms.createGroup.deleteSuccessToast"));
+    if (activeGroupId.value === grp.id) {
+      activeGroupId.value = ruleStore.ruleGroups[0]?.id || "linux_baseline";
+    }
+    await deviceStore.fetchDevices();
+  } catch (err: any) {
+    showToast(`删除失败: ${err.message}`);
   }
 }
 
+// -------------------------------------------------------------
+// 2. 创建规则组表单逻辑
+// -------------------------------------------------------------
+const newGroupForm = ref<{
+  name: string;
+  id: string;
+  target_category: string;
+  description: string;
+}>({
+  name: "",
+  id: "",
+  target_category: "all",
+  description: "",
+});
+
+const newGroupSelectedRuleIds = ref<string[]>([]);
+const groupRuleSearchKeyword = ref("");
+const savingGroup = ref(false);
+
+function handleGroupNameInput() {
+  if (!newGroupForm.value.id || newGroupForm.value.id.startsWith("group_")) {
+    const slug = newGroupForm.value.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    if (slug) {
+      newGroupForm.value.id = slug;
+    }
+  }
+}
+
+const selectableRulesForNewGroup = computed(() => {
+  const kw = groupRuleSearchKeyword.value.trim().toLowerCase();
+  return ruleStore.rules.filter((r) => {
+    if (!kw) return true;
+    return (
+      (r.rule_id || "").toLowerCase().includes(kw) ||
+      (r.description || "").toLowerCase().includes(kw) ||
+      (r.pattern || "").toLowerCase().includes(kw)
+    );
+  });
+});
+
+const isAllGroupRulesSelected = computed(() => {
+  if (selectableRulesForNewGroup.value.length === 0) return false;
+  return selectableRulesForNewGroup.value.every((r) =>
+    newGroupSelectedRuleIds.value.includes(r.rule_id)
+  );
+});
+
+function toggleGroupRuleSelection(ruleId: string) {
+  const idx = newGroupSelectedRuleIds.value.indexOf(ruleId);
+  if (idx !== -1) {
+    newGroupSelectedRuleIds.value.splice(idx, 1);
+  } else {
+    newGroupSelectedRuleIds.value.push(ruleId);
+  }
+}
+
+function toggleSelectAllGroupRules() {
+  if (isAllGroupRulesSelected.value) {
+    newGroupSelectedRuleIds.value = [];
+  } else {
+    const allIds = selectableRulesForNewGroup.value.map((r) => r.rule_id);
+    newGroupSelectedRuleIds.value = Array.from(new Set([...newGroupSelectedRuleIds.value, ...allIds]));
+  }
+}
+
+async function submitCreateGroup() {
+  if (!newGroupForm.value.name.trim()) {
+    showToast(t("perms.createGroup.nameRequiredToast"));
+    return;
+  }
+  const gid = (newGroupForm.value.id || "").trim() || `group_${Date.now().toString(36)}`;
+  savingGroup.value = true;
+  try {
+    const created = await ruleStore.createRuleGroup({
+      id: gid,
+      name: newGroupForm.value.name.trim(),
+      description: newGroupForm.value.description.trim(),
+      target_category: newGroupForm.value.target_category,
+      rule_ids: newGroupSelectedRuleIds.value,
+    });
+    showToast(t("perms.createGroup.successToast"));
+    activeGroupId.value = created.id;
+    tab1Mode.value = "browse";
+  } catch (err: any) {
+    showToast(`创建失败: ${err.message}`);
+  } finally {
+    savingGroup.value = false;
+  }
+}
+
+// -------------------------------------------------------------
+// 3. 规则列表过滤
+// -------------------------------------------------------------
 const filteredRules = computed(() => {
   return ruleStore.rules.filter((r) => {
-    // 组筛选
-    if (selectedGroupFilter.value) {
-      const targetGroup = ruleStore.ruleGroups.find((g) => g.id === selectedGroupFilter.value);
-      if (targetGroup && !targetGroup.rule_ids.includes(r.rule_id)) {
+    // 组筛选 (如果处于组内视图模式)
+    if (ruleScopeMode.value === "group" && activeGroup.value) {
+      if (!activeGroup.value.rule_ids.includes(r.rule_id)) {
         return false;
       }
     }
