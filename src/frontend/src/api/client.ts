@@ -652,6 +652,12 @@ export interface AgentChatPayload {
     model?: string;
   };
   skills?: string[];
+  custom_skills?: Array<{
+    id?: string;
+    name: string;
+    description?: string;
+    content: string;
+  }>;
 }
 
 export interface AgentStreamCallbacks {

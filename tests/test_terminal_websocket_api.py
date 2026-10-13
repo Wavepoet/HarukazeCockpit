@@ -402,6 +402,8 @@ def test_websocket_terminal_unrecorded_fallback(tmp_path: Path, mock_rule_engine
             assert "Ubuntu 22.04 LTS prompt$" in banner
             # Send normal keystroke
             ws.send_text("echo hello\r")
+            import time
+            time.sleep(0.05)
             # Session did NOT crash, process received forward
             mock_ssh_process.stdin.write.assert_called()
 

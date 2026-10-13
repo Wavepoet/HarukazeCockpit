@@ -83,6 +83,19 @@ rules:
     enabled: true
     reason: "刷新清空防火墙链可能导致主机暴露或网络失联"
 
+  - id: CMD-LNX-007
+    name: "容器写操作与网络清理保护"
+    layer: command
+    target_category: server
+    target_platforms: ["linux-all", "ubuntu", "debian", "centos", "rhel"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^docker\s+(?:rm|rmi|system\s+prune|network\s+rm|volume\s+rm)(?:\s+.*)?$'
+    action: REQUIRE_APPROVAL
+    risk_level: HIGH
+    enabled: true
+    reason: "删除容器、镜像或虚拟网络可能导致生产业务中断，必须经过工单审批"
+
   - id: CMD-LNX-WL-001
     name: "系统只读监控速通白名单"
     layer: command

@@ -654,9 +654,23 @@ def test_builtin_rule_groups_definitions() -> None:
     from app.rules.models import BUILTIN_RULE_GROUPS, get_builtin_rule_groups
 
     groups = get_builtin_rule_groups()
-    assert len(groups) == 4
+    assert len(groups) == 12
     group_ids = {g.id for g in groups}
-    assert group_ids == {"linux_baseline", "network_baseline", "lethal_defense", "readonly_inspection"}
+    expected_ids = {
+        "container_ops",
+        "server_network_defense",
+        "system_power_storage",
+        "linux_readonly_diagnostic",
+        "routing_protocol_defense",
+        "interface_link_defense",
+        "network_system_config",
+        "network_readonly_telemetry",
+        "linux_baseline",
+        "network_baseline",
+        "lethal_defense",
+        "readonly_inspection",
+    }
+    assert group_ids == expected_ids
 
     linux_grp = BUILTIN_RULE_GROUPS["linux_baseline"]
     assert "CMD-LNX-001" in linux_grp.rule_ids

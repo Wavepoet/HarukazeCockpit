@@ -1,5 +1,5 @@
 <template>
-  <div class="h-full flex flex-col p-6 overflow-y-auto">
+  <div class="h-full flex flex-col p-4 md:p-6 overflow-y-auto overflow-x-hidden min-w-0">
     <!-- 顶部标题栏 -->
     <div class="flex items-center justify-between pb-4 border-b border-[var(--theme-border)] flex-shrink-0">
       <div>
@@ -16,25 +16,25 @@
     </div>
 
     <!-- 主体区域：分类 Tab + 设置内容面板 -->
-    <div class="mt-6 flex flex-col md:flex-row gap-6 flex-1 min-h-0">
-      <!-- 左侧分类侧栏导航 -->
-      <div class="w-full md:w-56 flex-shrink-0 flex flex-row md:flex-col gap-1.5 p-1.5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm h-fit">
+    <div class="mt-4 md:mt-6 flex flex-col md:flex-row gap-4 md:gap-6 flex-1 min-h-0 min-w-0">
+      <!-- 左侧分类侧栏导航：小窗口/窄屏启用横向滑轨，大屏/桌面启用纵向滑轨，彻底防止突出屏幕外 -->
+      <div class="w-full md:w-56 flex-shrink-0 flex flex-row md:flex-col gap-1.5 p-1.5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm overflow-x-auto md:overflow-y-auto md:max-h-full max-w-full scrollbar-thin">
         <button
           v-for="tab in settingTabs"
           :key="tab.id"
           @click="activeTab = tab.id"
-          class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left"
+          class="flex items-center gap-2 px-3 py-2 md:px-3.5 md:py-2.5 rounded-xl text-xs font-semibold transition-all text-left flex-shrink-0 whitespace-nowrap"
           :class="activeTab === tab.id ? 'bg-[var(--theme-primary)] text-white shadow-sm' : 'text-[var(--theme-text-body)] hover:bg-[var(--theme-border-subtle)] hover:text-[var(--theme-text-title)]'"
         >
-          <span class="w-4 h-4 flex items-center justify-center">
+          <span class="w-4 h-4 flex items-center justify-center flex-shrink-0">
             <component :is="tab.icon" class="w-4 h-4" />
           </span>
-          <span class="truncate flex-1">{{ tab.label }}</span>
+          <span class="truncate">{{ tab.label }}</span>
         </button>
       </div>
 
       <!-- 右侧设置工作台卡片 -->
-      <div class="flex-1 overflow-y-auto pr-1">
+      <div class="flex-1 overflow-y-auto min-w-0 pr-1">
         <!-- 1. 系统设置 (皮肤、运行模式、语言) -->
         <div v-if="activeTab === 'system'" class="space-y-6">
           <!-- 界面皮肤外观 -->
@@ -250,7 +250,7 @@
               </div>
 
               <!-- 搜索与快捷操作 -->
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <div class="relative w-44">
                   <input
                     v-model="skillSearchQuery"
@@ -277,6 +277,62 @@
                 >
                   {{ t('settings.ai.skillsDisableAll') }}
                 </button>
+                <button
+                  @click="triggerSkillUpload"
+                  class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[var(--theme-primary)] text-white hover:opacity-90 shadow-sm transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                  <span>{{ t('settings.ai.skillsUploadBtn') }}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 隐藏的 input[type="file"] -->
+            <input
+              ref="skillFileInputRef"
+              type="file"
+              accept=".md"
+              class="hidden"
+              @change="handleSkillFileSelect"
+            />
+
+            <!-- 拖拽上传交互区域 (Dropzone) -->
+            <div
+              @dragover.prevent="isDraggingSkill = true"
+              @dragleave.prevent="isDraggingSkill = false"
+              @drop.prevent="handleSkillFileDrop"
+              @click="triggerSkillUpload"
+              :class="[
+                'p-3.5 rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left',
+                isDraggingSkill
+                  ? 'border-[var(--theme-primary)] bg-[var(--theme-primary-bg)] shadow-md scale-[1.005]'
+                  : 'border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-primary)] hover:bg-[var(--theme-primary-bg)]/20'
+              ]"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                  :class="isDraggingSkill ? 'bg-[var(--theme-primary)] text-white' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-primary)]'"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-[var(--theme-text-title)]">
+                    {{ t('settings.ai.skillsDropzoneTitle') }}
+                  </p>
+                  <p class="text-[11px] text-[var(--theme-text-muted)] mt-0.5">
+                    {{ t('settings.ai.skillsDropzoneHint') }}
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] border border-[var(--theme-border)]">
+                  .md ONLY
+                </span>
               </div>
             </div>
 
@@ -289,12 +345,15 @@
                   class="flex items-center justify-between p-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-border-active)] transition-all group"
                 >
                   <div class="min-w-0 pr-2">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                       <span
                         class="w-2 h-2 rounded-full flex-shrink-0"
                         :class="skill.enabled ? 'bg-[var(--theme-primary)] shadow-sm' : 'bg-zinc-400 dark:bg-zinc-600'"
                       ></span>
                       <span class="text-xs font-bold text-[var(--theme-text-title)] truncate">{{ t('settings.skill.' + skill.id + '.name', undefined, skill.name) }}</span>
+                      <span v-if="skill.isCustom" class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20 flex-shrink-0">
+                        {{ t('settings.ai.skillsCustomBadge') }}
+                      </span>
                       <span class="px-1.5 py-0.2 rounded text-[9px] font-mono bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] flex-shrink-0">
                         {{ skill.id }}
                       </span>
@@ -304,13 +363,26 @@
                     </p>
                   </div>
 
-                  <button
-                    @click="settingsStore.toggleSkill(skill.id)"
-                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex-shrink-0 transition-colors cursor-pointer"
-                    :class="skill.enabled ? 'bg-[var(--theme-primary)] text-white shadow-sm' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)]'"
-                  >
-                    {{ skill.enabled ? t('settings.ai.skillEnabled') : t('settings.ai.skillDisabled') }}
-                  </button>
+                  <div class="flex items-center gap-2 flex-shrink-0">
+                    <button
+                      v-if="skill.isCustom"
+                      @click.stop="confirmDeleteCustomSkill(skill)"
+                      class="p-1 text-zinc-400 hover:text-rose-500 rounded transition-colors cursor-pointer"
+                      :title="t('settings.ai.skillsDeleteCustom')"
+                    >
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                      </svg>
+                    </button>
+                    <button
+                      @click="settingsStore.toggleSkill(skill.id)"
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer"
+                      :class="skill.enabled ? 'bg-[var(--theme-primary)] text-white shadow-sm' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)]'"
+                    >
+                      {{ skill.enabled ? t('settings.ai.skillEnabled') : t('settings.ai.skillDisabled') }}
+                    </button>
+                  </div>
                 </div>
               </div>
               <div v-else class="text-center py-6 text-xs text-[var(--theme-text-muted)] border border-dashed border-[var(--theme-border)] rounded-xl">
@@ -477,7 +549,7 @@
         </div>
 
         <!-- 4. 其他设置 -->
-        <div v-else class="space-y-6">
+        <div v-else-if="activeTab === 'other'" class="space-y-6">
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
             <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.other.title') }}</h2>
 
@@ -502,17 +574,71 @@
             </div>
           </div>
         </div>
+
+        <!-- 5. 关于模块 (独立同级 Tab: 融入本体背景的矢量 Logo + 版本号 + 仓库链接) -->
+        <div v-else-if="activeTab === 'about'" class="space-y-6">
+          <div class="p-8 sm:p-12 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col items-center justify-center text-center py-14 space-y-6">
+            <!-- 官方 Logo (hzrukazeCockpit 自带名称并自然融入本体背景，无任何多余白框和白边) -->
+            <div class="text-[var(--theme-text-title)] flex items-center justify-center max-w-xs sm:max-w-md w-full">
+              <CockpitBrandLogo class="w-full h-16 sm:h-20 max-w-full drop-shadow-sm" />
+            </div>
+
+            <!-- 版本号徽章 (无需重复写名称，Logo 图形本身已包含) -->
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[var(--theme-primary-bg)] border border-[var(--theme-primary-border)] text-[var(--theme-primary)] text-xs font-mono font-bold shadow-sm">
+                <span>1.12.0</span>
+              </div>
+            </div>
+
+            <!-- 官方仓库链接与私有状态说明 -->
+            <div class="flex flex-col sm:flex-row items-center gap-2.5 pt-2">
+              <a
+                href="https://github.com/Wavepoet/hzrukazeCockpit"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[var(--theme-bg-card-secondary)] hover:bg-[var(--theme-border-subtle)] border border-[var(--theme-border)] text-xs font-medium text-[var(--theme-text-title)] hover:text-[var(--theme-primary)] transition-all group"
+              >
+                <!-- GitHub 图标 -->
+                <svg class="w-4 h-4 text-[var(--theme-text-muted)] group-hover:text-[var(--theme-primary)] transition-colors" viewBox="0 0 24 24" fill="currentColor">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                </svg>
+                <span class="font-mono">Wavepoet/hzrukazeCockpit</span>
+                <svg class="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-opacity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </a>
+
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] text-[11px] font-medium border border-[var(--theme-border)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span>{{ t('settings.about.privateRepo') }}</span>
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- 模式切换浮动反馈 Toast -->
+    <!-- 模式切换与操作浮动反馈 Toast -->
     <Transition name="fade">
       <div
         v-if="toastMessage"
         class="fixed bottom-8 right-8 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs font-semibold shadow-2xl border backdrop-blur-md transition-all"
-        :class="toastType === 'success' ? 'bg-[var(--theme-primary-bg)] border-[var(--theme-primary-border)] text-[var(--theme-primary)]' : 'bg-[var(--theme-accent-bg)] border-[var(--theme-accent-border)] text-[var(--theme-accent)]'"
+        :class="[
+          toastType === 'success' ? 'bg-[var(--theme-primary-bg)] border-[var(--theme-primary-border)] text-[var(--theme-primary)]' : '',
+          toastType === 'error' ? 'bg-red-950/85 border-rose-500/70 text-rose-300' : '',
+          toastType === 'info' ? 'bg-[var(--theme-accent-bg)] border-[var(--theme-accent-border)] text-[var(--theme-accent)]' : '',
+        ]"
       >
-        <span class="w-2 h-2 rounded-full animate-ping" :class="toastType === 'success' ? 'bg-[var(--theme-primary)]' : 'bg-[var(--theme-accent)]'"></span>
+        <span
+          class="w-2 h-2 rounded-full animate-ping"
+          :class="[
+            toastType === 'success' ? 'bg-[var(--theme-primary)]' : '',
+            toastType === 'error' ? 'bg-rose-500' : '',
+            toastType === 'info' ? 'bg-[var(--theme-accent)]' : '',
+          ]"
+        ></span>
         <span>{{ toastMessage }}</span>
       </div>
     </Transition>
@@ -575,8 +701,10 @@
 import { ref, computed, h } from "vue";
 import { useThemeStore } from "../stores/themeStore";
 import { useModeStore } from "../stores/modeStore";
-import { useSettingsStore } from "../stores/settingsStore";
+import { useSettingsStore, type SkillItem } from "../stores/settingsStore";
 import { useI18n } from "../i18n";
+import { parseSkillMarkdown } from "../utils/skillParser";
+import CockpitBrandLogo from "../components/layout/CockpitBrandLogo.vue";
 
 const themeStore = useThemeStore();
 const modeStore = useModeStore();
@@ -585,7 +713,7 @@ const { t } = useI18n();
 
 const activeTab = ref("system");
 const toastMessage = ref("");
-const toastType = ref<"success" | "info">("success");
+const toastType = ref<"success" | "info" | "error">("success");
 let toastTimer: number | null = null;
 
 // Skills 搜索与统计
@@ -593,15 +721,72 @@ const skillSearchQuery = ref("");
 const filteredSkills = computed(() => {
   const q = skillSearchQuery.value.trim().toLowerCase();
   if (!q) return settingsStore.skills;
-  return settingsStore.skills.filter(
-    (s) =>
+  return (settingsStore.skills as SkillItem[]).filter(
+    (s: SkillItem) =>
       s.name.toLowerCase().includes(q) ||
       s.id.toLowerCase().includes(q) ||
       s.description.toLowerCase().includes(q)
   );
 });
-const enabledSkillsCount = computed(() => settingsStore.skills.filter((s) => s.enabled).length);
+const enabledSkillsCount = computed(() => (settingsStore.skills as SkillItem[]).filter((s: SkillItem) => s.enabled).length);
 const totalSkillsCount = computed(() => settingsStore.skills.length);
+
+// Skills 拖拽与上传文件处理
+const skillFileInputRef = ref<HTMLInputElement | null>(null);
+const isDraggingSkill = ref(false);
+
+function triggerSkillUpload() {
+  skillFileInputRef.value?.click();
+}
+
+async function processSkillFile(file: File) {
+  if (!file.name.toLowerCase().endsWith(".md")) {
+    showToast(t("settings.ai.skillsInvalidExt"), "error");
+    return;
+  }
+
+  try {
+    const rawText = await file.text();
+    if (!rawText.trim()) {
+      showToast(t("settings.ai.skillsEmptyFile"), "error");
+      return;
+    }
+    const parsed = parseSkillMarkdown(rawText, file.name);
+    settingsStore.importCustomSkill({
+      id: parsed.id,
+      name: parsed.name,
+      description: parsed.description,
+      content: parsed.content,
+      fileName: file.name,
+    });
+    showToast(t("settings.ai.skillsUploadSuccess", { name: parsed.name }), "success");
+  } catch (err: any) {
+    showToast(t("settings.ai.skillsInvalidFormat"), "error");
+  }
+}
+
+function handleSkillFileSelect(e: Event) {
+  const target = e.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (file) {
+    processSkillFile(file);
+  }
+  target.value = "";
+}
+
+function handleSkillFileDrop(e: DragEvent) {
+  isDraggingSkill.value = false;
+  const file = e.dataTransfer?.files?.[0];
+  if (file) {
+    processSkillFile(file);
+  }
+}
+
+function confirmDeleteCustomSkill(skill: SkillItem) {
+  if (window.confirm(t("settings.ai.skillsDeleteConfirm", { name: skill.name }))) {
+    settingsStore.removeCustomSkill(skill.id);
+  }
+}
 
 // MCP 管理状态
 const showAddMcpModal = ref(false);
@@ -621,7 +806,7 @@ function confirmAddMcp() {
   showAddMcpModal.value = false;
 }
 
-function showToast(msg: string, type: "success" | "info" = "success") {
+function showToast(msg: string, type: "success" | "info" | "error" = "success") {
   toastMessage.value = msg;
   toastType.value = type;
   if (toastTimer) clearTimeout(toastTimer);
@@ -675,6 +860,22 @@ const settingTabs = computed(() => [
   {
     id: "other",
     label: t("settings.tab.other"),
+    icon: () =>
+      h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
+        h("line", { x1: "4", y1: "21", x2: "4", y2: "14" }),
+        h("line", { x1: "4", y1: "10", x2: "4", y2: "3" }),
+        h("line", { x1: "12", y1: "21", x2: "12", y2: "12" }),
+        h("line", { x1: "12", y1: "8", x2: "12", y2: "3" }),
+        h("line", { x1: "20", y1: "21", x2: "20", y2: "16" }),
+        h("line", { x1: "20", y1: "12", x2: "20", y2: "3" }),
+        h("line", { x1: "1", y1: "14", x2: "7", y2: "14" }),
+        h("line", { x1: "9", y1: "8", x2: "15", y2: "8" }),
+        h("line", { x1: "17", y1: "16", x2: "23", y2: "16" }),
+      ]),
+  },
+  {
+    id: "about",
+    label: t("settings.tab.about"),
     icon: () =>
       h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
         h("circle", { cx: "12", cy: "12", r: "10" }),

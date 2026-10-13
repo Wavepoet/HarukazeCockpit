@@ -6,6 +6,10 @@ export interface SkillItem {
   name: string;
   description: string;
   enabled: boolean;
+  category?: "server" | "network" | "custom" | string;
+  isCustom?: boolean;
+  content?: string;
+  fileName?: string;
 }
 
 export interface McpServerItem {
@@ -17,28 +21,53 @@ export interface McpServerItem {
 
 const defaultSkills: SkillItem[] = [
   {
-    id: "bgp-inspection",
-    name: "BGP 路由与对等体防漂移巡检",
-    description: "自动对比 BGP Neighbor 状态，识别路由震荡与 Local-Preference 偏差",
+    id: "linux-host-diagnostics",
+    name: "Linux 主机与系统底层诊断",
+    description: "系统负载、CPU/内存/磁盘瓶颈与系统服务故障排障，执行只读探针诊断并排查系统日志",
     enabled: true,
+    category: "server",
   },
   {
-    id: "docker-sandbox-exec",
-    name: "容器沙箱隔离预演与验证",
-    description: "在轻量级 Docker 隔离沙箱中预检高危脚本与语法有效性",
+    id: "docker-container-ops",
+    name: "Docker 容器与虚拟网络治理",
+    description: "容器状态排障、日志巡检与桥接虚拟网络排查，涉及容器重建与网络清理必须提交工单审批",
     enabled: true,
+    category: "server",
+  },
+  {
+    id: "linux-firewall-audit",
+    name: "Linux 主机防火墙与策略审计",
+    description: "审计 Linux 宿主机 iptables/nftables/ufw 防火墙规则链、NAT 转换与监听端口一致性，严禁直接清空策略",
+    enabled: true,
+    category: "server",
+  },
+  {
+    id: "network-troubleshooter",
+    name: "网络设备全息故障排查",
+    description: "遵循 OSI 模型从物理层到路由层逐步排查交换机与路由器异常，执行状态分析与丢包定性",
+    enabled: true,
+    category: "network",
+  },
+  {
+    id: "bgp-routing-inspection",
+    name: "BGP 路由与对等体防漂移巡检",
+    description: "实时巡检 BGP Neighbor 会话状态、翻动次数与路由属性偏差，严禁直接重启 BGP 进程或清空邻居",
+    enabled: true,
+    category: "network",
+  },
+  {
+    id: "network-interface-telemetry",
+    name: "网络设备接口遥测与链路状态分析",
+    description: "分析物理端口与聚合链路错包、双工模式及光模块收发光功率衰耗，识别光衰或物理层异常",
+    enabled: true,
+    category: "network",
   },
   {
     id: "rollback-synthesis",
     name: "Saga 反向回滚指令自动合成",
     description: "基于采集的 Baseline Snapshot 动态合成 configure replace 或配置逆操作",
     enabled: true,
-  },
-  {
-    id: "linux-firewall-audit",
-    name: "Linux 主机 iptables/nftables 策略审计",
-    description: "排查主机端口监听与开放策略的一致性",
-    enabled: false,
+    category: "custom",
   },
 ];
 
@@ -52,9 +81,15 @@ function loadStoredSkills(): SkillItem[] {
     for (const item of defaultSkills) map.set(item.id, { ...item });
     for (const item of parsed) {
       if (item && item.id && map.has(item.id)) {
-        map.get(item.id)!.enabled = Boolean(item.enabled);
+        const existing = map.get(item.id)!;
+        existing.enabled = Boolean(item.enabled);
+        if (item.content) existing.content = item.content;
       } else if (item && item.id) {
-        map.set(item.id, item);
+        map.set(item.id, {
+          ...item,
+          enabled: Boolean(item.enabled),
+          isCustom: item.isCustom ?? true,
+        });
       }
     }
     return Array.from(map.values());
@@ -153,6 +188,42 @@ export const useSettingsStore = defineStore("settings", () => {
     return skills.value.filter((s) => s.enabled).map((s) => s.id);
   }
 
+  function importCustomSkill(skill: {
+    id?: string;
+    name: string;
+    description: string;
+    content: string;
+    category?: string;
+    fileName?: string;
+  }): SkillItem {
+    const id = skill.id || `custom-${Date.now()}`;
+    const existingIndex = skills.value.findIndex((s) => s.id === id || s.name === skill.name);
+    const newSkill: SkillItem = {
+      id,
+      name: skill.name,
+      description: skill.description || "自定义导入技能",
+      content: skill.content,
+      category: skill.category || "custom",
+      enabled: true,
+      isCustom: true,
+      fileName: skill.fileName,
+    };
+    if (existingIndex >= 0) {
+      skills.value[existingIndex] = newSkill;
+    } else {
+      skills.value.unshift(newSkill);
+    }
+    return newSkill;
+  }
+
+  function removeCustomSkill(id: string) {
+    skills.value = skills.value.filter((s) => s.id !== id);
+  }
+
+  function getEnabledCustomSkills(): SkillItem[] {
+    return skills.value.filter((s) => s.enabled && s.isCustom && s.content);
+  }
+
   function addMcpServer(name: string, endpoint: string) {
     mcpServers.value.push({
       id: `mcp-${Date.now()}`,
@@ -182,6 +253,9 @@ export const useSettingsStore = defineStore("settings", () => {
     toggleSkill,
     setAllSkills,
     getEnabledSkillIds,
+    importCustomSkill,
+    removeCustomSkill,
+    getEnabledCustomSkills,
     addMcpServer,
     removeMcpServer,
   };

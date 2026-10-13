@@ -268,11 +268,14 @@ async def test_rules_groups_endpoint_and_device_overrides():
             res_groups = await client.get("/api/v1/rules/groups")
             assert res_groups.status_code == 200
             groups = res_groups.json()
-            assert len(groups) == 4
+            assert len(groups) == 12
             group_ids = [g["id"] for g in groups]
             assert "linux_baseline" in group_ids
             assert "lethal_defense" in group_ids
             assert "readonly_inspection" in group_ids
+            assert "container_ops" in group_ids
+            assert "server_network_defense" in group_ids
+            assert "routing_protocol_defense" in group_ids
 
             # 2. Create device with custom extra_rules in extra_metadata
             async with session_factory() as session:

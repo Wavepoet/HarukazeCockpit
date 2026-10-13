@@ -25,6 +25,17 @@ class ChatMessageItem(BaseModel):
     content: str = Field(..., description="Text content of message")
 
 
+class CustomSkillItem(BaseModel):
+    """Custom uploaded skill metadata and instruction prompt."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    id: str | None = None
+    name: str = ""
+    description: str | None = None
+    content: str = ""
+
+
 class AgentChatRequest(BaseModel):
     """Request payload for /api/v1/agent/chat."""
 
@@ -40,6 +51,9 @@ class AgentChatRequest(BaseModel):
     llm_config: LLMConfig | None = Field(default=None, description="Optional per-request LLM configuration override")
     target_device_id: str | None = Field(default=None, description="Optional target device ID constraint")
     skills: list[str] = Field(default_factory=list, description="List of enabled skill IDs")
+    custom_skills: list[CustomSkillItem] = Field(
+        default_factory=list, description="Optional custom user-uploaded skills with instruction content"
+    )
 
 
 class AgentMetaEvent(BaseModel):

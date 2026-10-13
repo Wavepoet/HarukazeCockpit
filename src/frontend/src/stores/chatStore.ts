@@ -200,7 +200,15 @@ export const useChatStore = defineStore("chat", () => {
             api_key: settingsStore.llmApiKey,
             model: settingsStore.llmModel,
           },
-          skills: settingsStore.getEnabledSkillIds ? settingsStore.getEnabledSkillIds() : settingsStore.skills.filter((s) => s.enabled).map((s) => s.id),
+          skills: settingsStore.getEnabledSkillIds ? settingsStore.getEnabledSkillIds() : (settingsStore.skills as any[]).filter((s: any) => s.enabled).map((s: any) => s.id),
+          custom_skills: settingsStore.getEnabledCustomSkills
+            ? settingsStore.getEnabledCustomSkills().map((s: any) => ({
+                id: s.id,
+                name: s.name,
+                description: s.description,
+                content: s.content || "",
+              }))
+            : [],
         },
         {
           onMeta: (meta) => {

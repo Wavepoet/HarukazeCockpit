@@ -55,7 +55,18 @@ rules:
     action: REQUIRE_APPROVAL
     risk_level: HIGH
     enabled: true
-    reason: "链路接口启停变更可能触发STP震荡或链路中断，须审批"
+  - id: CMD-NET-005
+    name: "核心路由协议重置保护"
+    layer: command
+    target_category: network
+    target_platforms: ["network-all", "cisco", "huawei", "h3c", "arista"]
+    env_scope: ["all"]
+    pattern_type: regex
+    pattern: '^(?:clear\s+ip\s+bgp|router\s+bgp|router\s+ospf|undo\s+bgp|undo\s+ospf)\b'
+    action: REQUIRE_APPROVAL
+    risk_level: HIGH
+    enabled: true
+    reason: "动态路由协议重置或邻居中断可能引发全网路由黑洞，必须人工审批"
 
   - id: CMD-NET-WL-001
     name: "网络只读巡检速通白名单"

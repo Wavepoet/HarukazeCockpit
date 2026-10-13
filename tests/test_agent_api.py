@@ -422,3 +422,82 @@ async def test_agent_chat_with_active_skills_injection():
             app.dependency_overrides.clear()
 
 
+@pytest.mark.asyncio
+async def test_skills_catalog_endpoint():
+    """Verify GET /api/v1/agent/skills returns SRE domain skills."""
+    async with httpx.AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        res = await client.get("/api/v1/agent/skills")
+        assert res.status_code == 200
+        skills = res.json()
+        assert len(skills) >= 6
+        skill_ids = [s["id"] for s in skills]
+        assert "linux-host-diagnostics" in skill_ids
+        assert "docker-container-ops" in skill_ids
+        assert "linux-firewall-audit" in skill_ids
+        assert "network-troubleshooter" in skill_ids
+        assert "bgp-routing-inspection" in skill_ids
+        assert "network-interface-telemetry" in skill_ids
+
+
+@pytest.mark.asyncio
+async def test_agent_chat_with_custom_uploaded_skills():
+    """Verify that custom uploaded skills are dynamically mounted into system prompt."""
+    async with init_test_db() as session_factory:
+        async def override_get_db():
+            async with session_factory() as session:
+                yield session
+
+        app.dependency_overrides[get_db_session] = override_get_db
+
+        captured_messages = []
+
+        async def mock_aiter_lines():
+            yield 'data: {"choices": [{"delta": {"content": "已挂载自定义技能。"}}]}'
+            yield "data: [DONE]"
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.aiter_lines = mock_aiter_lines
+
+        @asynccontextmanager
+        async def mock_stream(*args, **kwargs):
+            if "json" in kwargs and "messages" in kwargs["json"]:
+                captured_messages.extend(kwargs["json"]["messages"])
+            yield mock_resp
+
+        mock_client = MagicMock()
+        mock_client.stream = mock_stream
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=None)
+
+        try:
+            async with httpx.AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                with patch("app.api.v1.agent.httpx.AsyncClient", return_value=mock_client):
+                    res = await client.post(
+                        "/api/v1/agent/chat",
+                        json={
+                            "message": "执行网关排障",
+                            "agent_mode": "single",
+                            "llm_config": {"api_key": "sk-custom"},
+                            "skills": ["linux-host-diagnostics"],
+                            "custom_skills": [
+                                {
+                                    "id": "custom-nginx-troubleshooter",
+                                    "name": "Nginx 网关排障技能",
+                                    "description": "排查反向代理 502/504 错误与日志审计",
+                                    "content": "检查 /var/log/nginx/error.log 并执行 nginx -t 校验配置语法。",
+                                }
+                            ],
+                        },
+                    )
+                    assert res.status_code == 200
+                    assert len(captured_messages) > 0
+                    sys_prompt = captured_messages[0]["content"]
+                    assert "【Linux 主机与系统底层诊断技能 (已激活)】" in sys_prompt
+                    assert "【Nginx 网关排障技能 (自定义技能已激活)】" in sys_prompt
+                    assert "检查 /var/log/nginx/error.log 并执行 nginx -t 校验配置语法。" in sys_prompt
+        finally:
+            app.dependency_overrides.clear()
+
+
+

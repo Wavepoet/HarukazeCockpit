@@ -163,10 +163,107 @@ class RuleGroupInfo(BaseModel):
 
 
 BUILTIN_RULE_GROUPS: dict[str, RuleGroupInfo] = {
+    # 1. 细粒度 Linux 领域安全组
+    "container_ops": RuleGroupInfo(
+        id="container_ops",
+        name="容器治理",
+        description="针对 Docker、Podman 等容器环境的操作防线，对容器与虚拟网络清理、镜像删除要求审批，只读诊断放行。",
+        target_category="server",
+        is_builtin=True,
+        rule_ids=[
+            "CMD-LNX-007",
+            "CMD-LNX-WL-001",
+        ],
+    ),
+    "server_network_defense": RuleGroupInfo(
+        id="server_network_defense",
+        name="主机网络防线",
+        description="针对 Linux 宿主机网络与防火墙策略的防线，对清空 iptables/nftables 规则链等高危网络阻断操作实施拦截与审批。",
+        target_category="server",
+        is_builtin=True,
+        rule_ids=[
+            "CMD-LNX-006",
+            "CMD-LNX-WL-001",
+        ],
+    ),
+    "system_power_storage": RuleGroupInfo(
+        id="system_power_storage",
+        name="系统底层防线",
+        description="守护 Linux 主机底层存储与电源状态，对清盘、裸盘格式化、扇区直写、关机和重启强制阻断或审批。",
+        target_category="server",
+        is_builtin=True,
+        rule_ids=[
+            "CMD-LNX-001",
+            "CMD-LNX-002",
+            "CMD-LNX-003",
+            "CMD-LNX-004",
+            "CMD-LNX-005",
+        ],
+    ),
+    "linux_readonly_diagnostic": RuleGroupInfo(
+        id="linux_readonly_diagnostic",
+        name="主机只读诊断",
+        description="适用于低权限巡检探针与日常状态摸底，包含 top、free、df、ps、uname、uptime 等常规安全指令免审速通。",
+        target_category="server",
+        is_builtin=True,
+        rule_ids=[
+            "CMD-LNX-WL-001",
+        ],
+    ),
+
+    # 2. 细粒度网络设备领域安全组
+    "routing_protocol_defense": RuleGroupInfo(
+        id="routing_protocol_defense",
+        name="核心路由协议保护",
+        description="针对 BGP、OSPF 等动态路由协议的防线，对对等体重置与进程重启强制审批，防止引发全网路由漂移或黑洞。",
+        target_category="network",
+        is_builtin=True,
+        rule_ids=[
+            "CMD-NET-005",
+            "CMD-NET-WL-001",
+            "CMD-NET-WL-002",
+        ],
+    ),
+    "interface_link_defense": RuleGroupInfo(
+        id="interface_link_defense",
+        name="核心接口防护",
+        description="针对交换机与路由器物理接口、聚合链路（Trunk/Port-Channel）的状态变更实施保护，关闭接口强制审批。",
+        target_category="network",
+        is_builtin=True,
+        rule_ids=[
+            "CMD-NET-004",
+            "CMD-NET-WL-001",
+        ],
+    ),
+    "network_system_config": RuleGroupInfo(
+        id="network_system_config",
+        name="网络系统红线",
+        description="针对网络设备操作系统与存储的绝对安全红线，严禁擦除启动配置（write erase）、格式化 flash 与无序重启。",
+        target_category="network",
+        is_builtin=True,
+        rule_ids=[
+            "CMD-NET-001",
+            "CMD-NET-002",
+            "CMD-NET-003",
+        ],
+    ),
+    "network_readonly_telemetry": RuleGroupInfo(
+        id="network_readonly_telemetry",
+        name="网络全息遥测",
+        description="针对网络设备全套只读状态采集（show、display、ping、traceroute），提供零阻断免审速通通道。",
+        target_category="network",
+        is_builtin=True,
+        rule_ids=[
+            "CMD-NET-WL-001",
+            "CMD-NET-WL-002",
+        ],
+    ),
+
+    # 3. 跨领域聚合基线与历史兼容别名 (Composite Baseline Aliases)
     "linux_baseline": RuleGroupInfo(
         id="linux_baseline",
         name="Linux 基线",
-        description="针对 Linux 服务器主机的安全防线，包含只读巡检速通白名单、系统关机重启/清空防火墙审批，以及根目录清盘与裸盘格式化强制阻断。",
+        description="针对 Linux 服务器主机的综合基线，涵盖系统底层、主机网络、容器治理与只读诊断全套规则。",
         target_category="server",
         is_builtin=True,
         rule_ids=[
@@ -176,13 +273,14 @@ BUILTIN_RULE_GROUPS: dict[str, RuleGroupInfo] = {
             "CMD-LNX-004",
             "CMD-LNX-005",
             "CMD-LNX-006",
+            "CMD-LNX-007",
             "CMD-LNX-WL-001",
         ],
     ),
     "network_baseline": RuleGroupInfo(
         id="network_baseline",
         name="网络基线",
-        description="针对 Cisco/Huawei/H3C/Arista 网络设备的安全防线，包含 show/ping/traceroute 速通、reload/shutdown 审批，以及擦除启动配置与格式化存储介质强制阻断。",
+        description="针对 Cisco/Huawei/H3C/Arista 网络设备的综合基线，涵盖配置红线、接口保护、路由防漂移与全息遥测。",
         target_category="network",
         is_builtin=True,
         rule_ids=[
@@ -190,6 +288,7 @@ BUILTIN_RULE_GROUPS: dict[str, RuleGroupInfo] = {
             "CMD-NET-002",
             "CMD-NET-003",
             "CMD-NET-004",
+            "CMD-NET-005",
             "CMD-NET-WL-001",
             "CMD-NET-WL-002",
         ],

@@ -271,7 +271,7 @@
               <!-- 下拉浮层面板 -->
               <div
                 v-if="groupDropdownOpen"
-                class="absolute right-0 mt-2 w-80 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-2xl z-30 py-2 overflow-hidden animate-in fade-in zoom-in-95 duration-100"
+                class="absolute right-0 mt-2 w-80 max-h-[28rem] overflow-y-auto rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-2xl z-30 py-2 animate-in fade-in zoom-in-95 duration-100"
               >
                 <!-- 内置安全组列表 -->
                 <div class="px-3 py-1.5 text-[10px] font-bold text-[var(--theme-text-muted)] uppercase tracking-wider">
