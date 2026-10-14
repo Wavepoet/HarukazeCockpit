@@ -43,7 +43,7 @@ const defaultSkills: SkillItem[] = [
   },
   {
     id: "network-troubleshooter",
-    name: "网络设备全息故障排查",
+    name: "网络设备故障排查",
     description: "遵循 OSI 模型从物理层到路由层逐步排查交换机与路由器异常，执行状态分析与丢包定性",
     enabled: true,
     category: "network",

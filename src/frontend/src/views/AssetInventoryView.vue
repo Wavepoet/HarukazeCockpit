@@ -5,7 +5,7 @@
       <div>
         <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">设备与资产拓扑</h1>
         <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-          Agentless 零侵入免客户端纳管（Linux 原生管道 / 网络设备 SSH AAA 状态机），支持声明式巡检命令集与 SHA-256 快照存证
+          支持通过 SSH 等协议直连纳管 Linux 与网络设备，支持命令巡检与配置快照校验
         </p>
       </div>
 

@@ -491,8 +491,8 @@
               class="px-2.5 py-1.5 rounded-xl text-xs bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-[var(--theme-text-title)] focus:outline-none"
             >
               <option value="all">{{ t('perms.rules.filterCategory') }}: {{ t('perms.rules.all') }}</option>
-              <option value="command">命令级 (command)</option>
-              <option value="code">代码审计 (code)</option>
+              <option value="command">命令级</option>
+              <option value="code">代码审计</option>
             </select>
 
             <select
@@ -500,9 +500,9 @@
               class="px-2.5 py-1.5 rounded-xl text-xs bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-[var(--theme-text-title)] focus:outline-none"
             >
               <option value="all">{{ t('perms.rules.filterAction') }}: {{ t('perms.rules.all') }}</option>
-              <option value="ALLOW">白名单 (ALLOW)</option>
-              <option value="REQUIRE_APPROVAL">审批 (REQUIRE_APPROVAL)</option>
-              <option value="BLOCK">阻断 (BLOCK)</option>
+              <option value="ALLOW">白名单</option>
+              <option value="REQUIRE_APPROVAL">审批</option>
+              <option value="BLOCK">阻断</option>
             </select>
           </div>
         </div>
@@ -822,7 +822,7 @@
                 v-model="ruleForm.platform"
                 class="w-full p-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-[var(--theme-text-title)] focus:outline-none"
               >
-                <option value="all">全平台通用 (all)</option>
+                <option value="all">全平台通用</option>
                 <option value="linux">Linux 服务器主机</option>
                 <option value="network">通用网络设备</option>
                 <option value="cisco_ios">Cisco IOS</option>
@@ -870,10 +870,10 @@
                 v-model="ruleForm.risk_level"
                 class="w-full p-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-[var(--theme-text-title)] focus:outline-none"
               >
-                <option value="CRITICAL">严重 (CRITICAL)</option>
-                <option value="HIGH">高危 (HIGH)</option>
-                <option value="MEDIUM">中度 (MEDIUM)</option>
-                <option value="LOW">低危 (LOW)</option>
+                <option value="CRITICAL">严重</option>
+                <option value="HIGH">高危</option>
+                <option value="MEDIUM">中度</option>
+                <option value="LOW">低危</option>
               </select>
             </div>
           </div>
@@ -1007,18 +1007,18 @@
               v-model="newExtraRule.action"
               class="p-2 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-title)] focus:outline-none"
             >
-              <option value="BLOCK">严禁执行 (BLOCK)</option>
-              <option value="REQUIRE_APPROVAL">人工审批 (REQUIRE_APPROVAL)</option>
-              <option value="ALLOW">单机放行 (ALLOW)</option>
+              <option value="BLOCK">严禁执行</option>
+              <option value="REQUIRE_APPROVAL">人工审批</option>
+              <option value="ALLOW">单机放行</option>
             </select>
             <select
               v-model="newExtraRule.risk_level"
               class="p-2 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-title)] focus:outline-none"
             >
-              <option value="CRITICAL">严重 (CRITICAL)</option>
-              <option value="HIGH">高危 (HIGH)</option>
-              <option value="MEDIUM">中度 (MEDIUM)</option>
-              <option value="LOW">低危 (LOW)</option>
+              <option value="CRITICAL">严重</option>
+              <option value="HIGH">高危</option>
+              <option value="MEDIUM">中度</option>
+              <option value="LOW">低危</option>
             </select>
           </div>
           <input

@@ -5,7 +5,7 @@
       <div>
         <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">执行流与审批中心</h1>
         <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-          Temporal 分布式 Saga 长任务流水线追踪、防漂移二次核验与操作员前置确认门禁
+          Temporal 分布式 Saga 任务执行追踪、防漂移核验与人工确认
         </p>
       </div>
 
@@ -19,7 +19,7 @@
             <polyline points="1 20 1 14 7 14"></polyline>
             <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
           </svg>
-          <span>触发 SSE 实时推流演练</span>
+          <span>触发实时模拟测试</span>
         </button>
       </div>
     </div>
@@ -75,7 +75,7 @@
             @click="showRollbackModal = true"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--theme-danger)] hover:bg-[var(--theme-danger-bg)] border border-[var(--theme-danger-border)] transition-all flex items-center gap-1.5"
           >
-            <span>触发级联逆向回滚</span>
+            <span>触发配置回滚</span>
           </button>
         </div>
 
@@ -136,7 +136,7 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-[var(--theme-danger)] animate-ping"></span>
-              <span class="font-bold text-sm text-[var(--theme-danger)]">生产安全拦截门禁待处理 (Approval Gate)</span>
+              <span class="font-bold text-sm text-[var(--theme-danger)]">安全拦截待审批</span>
             </div>
             <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[var(--theme-danger-bg)] text-[var(--theme-danger)]">
               {{ workflowStore.activeRun.pending_approval.risk_level }} 风险
@@ -157,13 +157,13 @@
               @click="workflowStore.rejectGate(workflowStore.activeRun.id)"
               class="px-4 py-2 rounded-xl text-xs font-semibold text-[var(--theme-danger)] hover:bg-[var(--theme-danger-bg)] border border-[var(--theme-danger-border)] transition-colors"
             >
-              驳回操作 (Reject)
+              驳回操作
             </button>
             <button
               @click="workflowStore.approveGate(workflowStore.activeRun.id)"
               class="px-5 py-2 rounded-xl text-xs font-semibold bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white shadow-md transition-all flex items-center gap-1.5"
             >
-              <span>核准并放行 (Pass)</span>
+              <span>核准并放行</span>
             </button>
           </div>
         </div>
@@ -181,13 +181,13 @@
             ⚠
           </div>
           <div>
-            <h3 class="font-bold text-sm text-[var(--theme-text-title)]">操作员前置确认：级联逆向回滚</h3>
-            <p class="text-xs text-[var(--theme-text-muted)]">严禁盲目自动回滚，请核验环境基线快照</p>
+            <h3 class="font-bold text-sm text-[var(--theme-text-title)]">确认：配置回滚</h3>
+            <p class="text-xs text-[var(--theme-text-muted)]">请核验环境基线快照</p>
           </div>
         </div>
 
         <div class="text-xs text-[var(--theme-text-body)] leading-relaxed space-y-2 p-3 rounded-xl bg-[var(--theme-border-subtle)]">
-          <p><strong>回退策略优先级</strong>：优先下发整机 <code>configure replace</code> 覆盖；失败时降级调用沙箱提取 <code>no</code> 逆向补偿脚本。</p>
+          <p><strong>回退策略优先级</strong>：优先下发整机 <code>configure replace</code> 覆盖；失败时降级调用沙箱提取 <code>no</code> 补偿脚本。</p>
           <p class="font-mono text-[10px] text-[var(--theme-text-muted)]">快照哈希锚点: {{ (workflowStore.activeRun as any)?.snapshot_diff_ref || (workflowStore.activeRun?.trace_id ? 'sha256:' + workflowStore.activeRun.trace_id.substring(0, 16) : '基线配置已锁定') }}</p>
         </div>
 

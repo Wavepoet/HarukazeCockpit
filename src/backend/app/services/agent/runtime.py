@@ -7,6 +7,7 @@ import logging
 import re
 import sys
 import uuid
+import time
 from collections.abc import AsyncGenerator
 from typing import Any
 
@@ -256,14 +257,23 @@ class AgentRuntime:
                 except Exception:
                     parsed_args = {}
 
-                # Emit tool call notification frame to UI
-                yield f"event: tool_call\ndata: {json.dumps({'tool_name': fn_name, 'arguments': parsed_args, 'tool_call_id': t_id}, ensure_ascii=False)}\n\n"
+                # Emit tool call notification frames to UI (supporting both tool_start and legacy tool_call)
+                tool_start_payload = {
+                    "tool_name": fn_name,
+                    "arguments": parsed_args,
+                    "tool_call_id": t_id,
+                    "status": "running",
+                }
+                yield f"event: tool_start\ndata: {json.dumps(tool_start_payload, ensure_ascii=False)}\n\n"
+                yield f"event: tool_call\ndata: {json.dumps(tool_start_payload, ensure_ascii=False)}\n\n"
 
-                # Execute tool function
+                # Execute tool function with execution timing
+                start_time = time.perf_counter()
                 tool_output = await dispatcher.dispatch(fn_name, parsed_args)
+                duration_ms = round((time.perf_counter() - start_time) * 1000, 2)
 
                 # Emit tool result frame to UI
-                yield f"event: tool_result\ndata: {json.dumps({'tool_name': fn_name, 'result': tool_output, 'tool_call_id': t_id}, ensure_ascii=False)}\n\n"
+                yield f"event: tool_result\ndata: {json.dumps({'tool_name': fn_name, 'result': tool_output, 'tool_call_id': t_id, 'duration_ms': duration_ms}, ensure_ascii=False)}\n\n"
 
                 # If this was create_change_ticket, emit ticket frame
                 if fn_name == "create_change_ticket" and tool_output.get("ticket_created"):

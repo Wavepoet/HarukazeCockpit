@@ -192,7 +192,7 @@ const displayLogs = computed(() => {
       al.sha256 ? `#${al.sha256.substring(0, 12)}` : "#audit",
     ],
     command: al.command,
-    output: `[防线判决: ${al.verdict}] 响应耗时: ${al.duration_ms}ms | 操作员: ${al.operator} | 校验存证: ${al.sha256 || 'N/A'}`,
+    output: `[裁决结果: ${al.verdict}] 响应耗时: ${al.duration_ms}ms | 操作员: ${al.operator} | 校验哈希: ${al.sha256 || 'N/A'}`,
     timestamp: al.timestamp,
   }));
 });

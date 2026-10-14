@@ -419,7 +419,7 @@ function syncWorkflowApproved() {
     
     const nodeLabel = approvalNode.querySelector(".node-label");
     if (nodeLabel) {
-      nodeLabel.textContent = "审批已核准 (Pass)";
+      nodeLabel.textContent = "审批已核准";
       nodeLabel.style.color = "var(--teal-primary)";
     }
     

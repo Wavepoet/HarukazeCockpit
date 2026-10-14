@@ -3,9 +3,9 @@
     <!-- 顶部概览栏与筛选控制 -->
     <div class="flex items-center justify-between pb-4 border-b border-[var(--theme-border)] flex-shrink-0">
       <div>
-        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">审计日志与存证中心</h1>
+        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">审计日志</h1>
         <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-          全链路命令交互流水存证、高危阻断审计追溯及 Asciinema v2 (.cast) 会话指纹核验
+          命令交互记录、高危阻断审计追溯及 Asciinema v2 (.cast) 会话记录核验
         </p>
       </div>
 
@@ -17,7 +17,7 @@
           :class="auditStore.onlyBlocked ? 'bg-rose-500/10 text-rose-500 border-rose-500/20' : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-title)] border-[var(--theme-border)] hover:bg-[var(--theme-border-subtle)]'"
         >
           <span class="w-2 h-2 rounded-full" :class="auditStore.onlyBlocked ? 'bg-rose-500' : 'bg-gray-400'"></span>
-          <span>仅看阻断事件 (BLOCK)</span>
+          <span>仅看阻断事件</span>
         </button>
 
         <button
@@ -39,9 +39,9 @@
               <th class="py-2.5 px-3">操作人员</th>
               <th class="py-2.5 px-3">目标资产</th>
               <th class="py-2.5 px-4">执行命令</th>
-              <th class="py-2.5 px-3">仲裁裁决</th>
+              <th class="py-2.5 px-3">裁决结果</th>
               <th class="py-2.5 px-2">耗时</th>
-              <th class="py-2.5 px-3">存证录像 / 哈希</th>
+              <th class="py-2.5 px-3">录像 / 哈希</th>
               <th class="py-2.5 px-3 text-right">操作</th>
             </tr>
           </thead>
@@ -101,7 +101,7 @@
       <div class="w-full max-w-2xl p-6 rounded-3xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-2xl flex flex-col gap-4 animate-decision-pop">
         <div class="flex items-center justify-between pb-2 border-b border-[var(--theme-border)]">
           <div class="flex items-center gap-2">
-            <h3 class="font-bold text-sm text-[var(--theme-text-title)]">Asciinema v2 会话流存证核验</h3>
+            <h3 class="font-bold text-sm text-[var(--theme-text-title)]">Asciinema v2 会话回放与校验</h3>
             <span class="font-mono text-xs text-[var(--theme-primary)]">[{{ selectedLog.recording_id }}]</span>
           </div>
           <button
@@ -117,7 +117,7 @@
           <div>目标设备: {{ selectedLog.device_name }}</div>
           <div>时间戳: {{ selectedLog.timestamp }}</div>
           <div>耗时: {{ selectedLog.duration_ms }}ms</div>
-          <div class="col-span-2 truncate">SHA-256 存证: {{ selectedLog.sha256 }}</div>
+          <div class="col-span-2 truncate">SHA-256 哈希: {{ selectedLog.sha256 }}</div>
         </div>
 
         <!-- 模拟回放控制台视图 -->

@@ -384,17 +384,17 @@ class ApiClient {
         status: runStatus,
         steps: [
           { name: "环境前置快照采集", status: p >= 20 ? "completed" : "running", detail: "SHA-256 快照哈希检验" },
-          { name: "安全规则引擎离线预演", status: p >= 40 ? "completed" : p >= 20 ? "running" : "pending", detail: "Dry-Run 规则沙箱" },
-          { name: "生产安全门禁审批挂起", status: r.status === "AWAITING_APPROVAL" ? "suspended" : p >= 60 ? "completed" : "pending", detail: r.status === "AWAITING_APPROVAL" ? "等待操作员审批" : "门禁评估通过" },
+          { name: "安全规则离线预检", status: p >= 40 ? "completed" : p >= 20 ? "running" : "pending", detail: "Dry-Run 规则沙箱" },
+          { name: "安全审批挂起", status: r.status === "AWAITING_APPROVAL" ? "suspended" : p >= 60 ? "completed" : "pending", detail: r.status === "AWAITING_APPROVAL" ? "等待操作员审批" : "规则评估通过" },
           { name: "设备适配层配置下发", status: p >= 80 ? "completed" : p >= 60 ? "running" : "pending", detail: "远程配置下发" },
-          { name: "环境后置核验与逆向补偿", status: p >= 100 ? "completed" : p >= 80 ? "running" : "pending", detail: "后置防漂移校验" },
+          { name: "环境后置核验与配置回滚", status: p >= 100 ? "completed" : p >= 80 ? "running" : "pending", detail: "后置防漂移校验" },
         ],
         pending_approval: r.status === "AWAITING_APPROVAL" ? {
           approval_id: r.trace_id,
           command: r.pending_command || "待审批高危配置变更",
           risk_level: r.pending_risk || "HIGH",
           matched_rule: r.matched_rule || "CMD_APPROVAL_HIGH_RISK",
-          reason: r.error_summary || "变更触发高危规则审批门禁",
+          reason: r.error_summary || "变更触发高危规则审批",
           requested_at: new Date(r.updated_at || r.created_at).toLocaleTimeString(),
         } : undefined,
       };
@@ -412,7 +412,7 @@ class ApiClient {
       }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}: Approval failed`);
-    return { success: true, message: `门禁工单 ${approvalId} 已核准放行` };
+    return { success: true, message: `工单 ${approvalId} 已放行` };
   }
 
   async rejectGate(approvalId: string): Promise<{ success: boolean; message: string }> {
@@ -426,7 +426,7 @@ class ApiClient {
       }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}: Rejection failed`);
-    return { success: true, message: `门禁工单 ${approvalId} 已驳回` };
+    return { success: true, message: `工单 ${approvalId} 已驳回` };
   }
 
   async confirmRollback(runId: string): Promise<{ success: boolean; message: string }> {
@@ -440,7 +440,7 @@ class ApiClient {
       }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}: Confirm rollback failed`);
-    return { success: true, message: `已确认启动级联逆向回滚` };
+    return { success: true, message: `已确认启动配置回滚` };
   }
 
   // 4. 审计日志
@@ -519,10 +519,14 @@ class ApiClient {
                 callbacks.onMeta?.(dataObj);
               } else if (currentEvent === "delta") {
                 callbacks.onDelta?.(dataObj.content || "");
+              } else if (currentEvent === "tool_start") {
+                callbacks.onToolStart?.(dataObj);
               } else if (currentEvent === "tool_call") {
                 callbacks.onToolCall?.(dataObj);
               } else if (currentEvent === "tool_result") {
                 callbacks.onToolResult?.(dataObj);
+              } else if (currentEvent === "subagent_delta") {
+                callbacks.onSubagentDelta?.(dataObj);
               } else if (currentEvent === "ticket") {
                 callbacks.onTicket?.(dataObj);
               } else if (currentEvent === "gate") {
@@ -663,6 +667,12 @@ export interface AgentChatPayload {
 export interface AgentStreamCallbacks {
   onMeta?: (meta: { session_id?: string; agent_role: string; agent_name: string; target_device?: string }) => void;
   onDelta?: (delta: string) => void;
+  onToolStart?: (toolStart: {
+    tool_name: string;
+    arguments: Record<string, any>;
+    tool_call_id: string;
+    status: string;
+  }) => void;
   onToolCall?: (toolCall: {
     tool_name: string;
     arguments: Record<string, any>;
@@ -672,6 +682,12 @@ export interface AgentStreamCallbacks {
     tool_name: string;
     result: Record<string, any>;
     tool_call_id: string;
+    duration_ms?: number;
+  }) => void;
+  onSubagentDelta?: (data: {
+    delta: string;
+    role: string;
+    specialist_name: string;
   }) => void;
   onTicket?: (ticket: {
     trace_id: string;

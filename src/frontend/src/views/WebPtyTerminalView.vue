@@ -78,7 +78,7 @@
           class="px-4 py-2 bg-[var(--theme-danger-bg)] border-b border-[var(--theme-danger-border)] flex items-center justify-between text-xs text-[var(--theme-danger)] flex-shrink-0"
         >
           <div class="flex items-center gap-2">
-            <span class="font-bold">⚠️ 会话已断开 (Session Disconnected)</span>
+            <span class="font-bold">⚠️ 会话已断开</span>
             <span class="text-[11px] opacity-80">远程连接或 WebSocket 已关闭，击键将无法传输。</span>
           </div>
           <button

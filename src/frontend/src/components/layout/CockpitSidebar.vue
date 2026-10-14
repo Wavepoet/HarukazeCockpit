@@ -93,11 +93,8 @@
         </span>
         <span v-if="!isCollapsed" class="truncate flex-1 tracking-tight">{{ item.label }}</span>
 
-        <!-- AI 标 / 待审批计数角标 -->
+        <!-- 待审批计数角标 -->
         <template v-if="!isCollapsed">
-          <span v-if="item.id === 'view-chat'" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-[var(--theme-accent-bg)] text-[var(--theme-accent)] border border-[var(--theme-accent-border)]">
-            AI
-          </span>
           <span
             v-if="item.id === 'view-monitor' && workflowStore.pendingApprovalsCount > 0"
             class="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-[var(--theme-danger)] text-white shadow-sm badge-count"

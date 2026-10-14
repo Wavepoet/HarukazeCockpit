@@ -3,9 +3,9 @@
     <!-- 顶部概览栏与操作区 -->
     <div class="flex items-center justify-between pb-4 border-b border-[var(--theme-border)] flex-shrink-0">
       <div>
-        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">安全策略与沙箱演练</h1>
+        <h1 class="text-xl font-bold text-[var(--theme-text-title)] tracking-tight">安全策略与沙箱测试</h1>
         <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">
-          微秒级正则索引匹配池、DB 与 YAML 双向热重载同步及零副作用 Dry-Run 离线预演
+          正则索引匹配池、DB 与 YAML 双向同步及 Dry-Run 离线预检
         </p>
       </div>
 
@@ -21,7 +21,7 @@
           @click="handleSync('db_to_yaml')"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] hover:text-white border border-[var(--theme-primary-border)] transition-all flex items-center gap-1.5"
         >
-          <span>DB 导出为 YAML (GitOps)</span>
+          <span>DB 导出为 YAML</span>
         </button>
       </div>
     </div>
@@ -41,8 +41,8 @@
               class="px-2 py-1 rounded bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[11px] text-[var(--theme-text-title)] focus:outline-none"
             >
               <option value="all">全量规则</option>
-              <option value="command">命令拦截 (Command)</option>
-              <option value="code">代码静态 (Code)</option>
+              <option value="command">命令拦截</option>
+              <option value="code">代码静态</option>
             </select>
           </div>
         </div>
@@ -98,8 +98,8 @@
       <!-- 2. 右侧/下半部：零副作用沙箱演练控制台 (5列) -->
       <div class="col-span-5 flex flex-col gap-3 overflow-hidden">
         <h3 class="font-bold text-xs text-[var(--theme-text-title)] uppercase tracking-wider flex items-center justify-between">
-          <span>Dry-Run 仿真预演演练台</span>
-          <span class="text-[10px] text-[var(--theme-text-muted)] font-normal">零副作用离线沙箱仲裁</span>
+          <span>Dry-Run 沙箱测试台</span>
+          <span class="text-[10px] text-[var(--theme-text-muted)] font-normal">离线沙箱预检</span>
         </h3>
 
         <!-- 输入区域 -->
@@ -123,7 +123,7 @@
               :disabled="ruleStore.loading"
               class="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white shadow-sm transition-all"
             >
-              {{ ruleStore.loading ? "正在沙箱推演..." : "执行仿真演练" }}
+              {{ ruleStore.loading ? "正在测试..." : "执行沙箱测试" }}
             </button>
           </div>
         </div>
@@ -135,7 +135,7 @@
         >
           <div class="flex items-center justify-between pb-2 border-b border-[var(--theme-border)]">
             <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-[var(--theme-text-title)]">综合仲裁裁定:</span>
+              <span class="text-xs font-bold text-[var(--theme-text-title)]">裁决结果:</span>
               <span
                 class="px-2 py-0.5 rounded text-xs font-bold"
                 :class="getActionBadgeClass(ruleStore.dryRunResult.overall_verdict)"

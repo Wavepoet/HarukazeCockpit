@@ -34,6 +34,7 @@ class AgentCoordinator:
         role: str,
         device_id: int | None,
         task_description: str,
+        stream_callback: Any | None = None,
     ) -> dict[str, Any]:
         """Execute a subtask with a domain-specialized subagent and return structured findings."""
         target_role = (role or "server").lower()
@@ -93,32 +94,74 @@ class AgentCoordinator:
             }
 
         try:
-            async with httpx.AsyncClient(timeout=httpx.Timeout(connect=15.0, read=60.0, write=15.0, pool=15.0)) as client:
-                resp = await client.post(
-                    f"{self.endpoint}/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {self.api_key}",
-                        "Content-Type": "application/json",
-                    },
-                    json={
-                        "model": self.model,
-                        "messages": upstream_messages,
-                        "stream": False,
-                        "temperature": 0.2,
-                    },
-                )
-                if resp.status_code != 200:
-                    return {
-                        "success": False,
-                        "error": f"Specialist subagent LLM error (HTTP {resp.status_code}): {resp.text[:300]}",
-                    }
+            async with httpx.AsyncClient(timeout=httpx.Timeout(connect=15.0, read=90.0, write=15.0, pool=15.0)) as client:
+                findings_text = ""
+                # Check if client has stream context manager method
+                if hasattr(client, "stream") and callable(client.stream):
+                    try:
+                        async with client.stream(
+                            "POST",
+                            f"{self.endpoint}/chat/completions",
+                            headers={
+                                "Authorization": f"Bearer {self.api_key}",
+                                "Content-Type": "application/json",
+                            },
+                            json={
+                                "model": self.model,
+                                "messages": upstream_messages,
+                                "stream": True,
+                                "temperature": 0.2,
+                            },
+                        ) as resp:
+                            if resp.status_code == 200:
+                                findings_chunks: list[str] = []
+                                async for line in resp.aiter_lines():
+                                    if not line or not line.startswith("data: "):
+                                        continue
+                                    data_str = line[6:].strip()
+                                    if data_str == "[DONE]":
+                                        break
+                                    try:
+                                        chunk_json = json.loads(data_str)
+                                        delta_content = chunk_json.get("choices", [{}])[0].get("delta", {}).get("content", "")
+                                        if delta_content:
+                                            findings_chunks.append(delta_content)
+                                            if stream_callback:
+                                                await stream_callback(delta_content, target_role, specialist_name)
+                                    except Exception:
+                                        continue
+                                findings_text = "".join(findings_chunks)
+                    except Exception as stream_err:
+                        logger.debug("client.stream failed, falling back to client.post: %s", stream_err)
 
-                body = resp.json()
-                findings_text = (
-                    body.get("choices", [{}])[0]
-                    .get("message", {})
-                    .get("content", "")
-                )
+                # Fallback to direct client.post if stream was empty or not supported
+                if not findings_text and hasattr(client, "post"):
+                    resp = await client.post(
+                        f"{self.endpoint}/chat/completions",
+                        headers={
+                            "Authorization": f"Bearer {self.api_key}",
+                            "Content-Type": "application/json",
+                        },
+                        json={
+                            "model": self.model,
+                            "messages": upstream_messages,
+                            "stream": False,
+                            "temperature": 0.2,
+                        },
+                    )
+                    if resp.status_code == 200:
+                        body = resp.json()
+                        findings_text = (
+                            body.get("choices", [{}])[0]
+                            .get("message", {})
+                            .get("content", "")
+                        )
+                    else:
+                        return {
+                            "success": False,
+                            "error": f"Specialist subagent LLM error (HTTP {resp.status_code}): {resp.text[:300]}",
+                        }
+
                 return {
                     "success": True,
                     "role": target_role,

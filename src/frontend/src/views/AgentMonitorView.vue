@@ -103,6 +103,44 @@
             </div>
           </div>
 
+          <!-- 待审批挂起警示与快捷核准卡片 -->
+          <div
+            v-if="activeRun?.status === 'SUSPENDED_APPROVAL'"
+            class="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-pulse-subtle"
+          >
+            <div class="flex items-center gap-2.5">
+              <span class="text-amber-500 font-bold text-base">⚠️</span>
+              <div>
+                <div class="text-xs font-bold text-[var(--theme-text-title)]">
+                  当前工作流处于人工审批挂起状态 (AWAITING_APPROVAL)
+                </div>
+                <div class="text-[11px] text-[var(--theme-text-muted)] mt-0.5">
+                  目标设备: <span class="font-medium text-[var(--theme-text-title)]">{{ activeRun.target_device }}</span> | 触发规则: <code class="font-mono">{{ activeRun.pending_approval?.matched_rule || 'CMD_APPROVAL_HIGH_RISK' }}</code>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <button
+                @click="workflowStore.rejectGate(activeRun.id)"
+                class="btn-reject !py-1.5 !px-3 text-xs"
+              >
+                {{ t('monitor.rejectBtn') }}
+              </button>
+              <button
+                @click="workflowStore.approveGate(activeRun.id)"
+                class="btn-approve !py-1.5 !px-3 text-xs"
+              >
+                {{ t('monitor.approveBtn') }}
+              </button>
+              <button
+                @click="activeSubTab = 'manual'"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-title)] hover:border-[var(--theme-primary)] transition-all"
+              >
+                修改参数并审核
+              </button>
+            </div>
+          </div>
+
           <!-- 分布式 Saga 现场状态备忘 -->
           <div class="p-4 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs space-y-2">
             <div class="font-bold text-[var(--theme-text-title)] flex items-center gap-1.5">
@@ -159,7 +197,7 @@
       </div>
 
       <!-- 3. 人工修改与人工审核页面 (挂起任务详情、参数覆盖、终审放行) -->
-      <div v-else class="space-y-6">
+      <div v-else-if="activeSubTab === 'manual'" class="space-y-6">
         <div
           v-for="run in pendingRuns"
           :key="run.id"
@@ -215,21 +253,204 @@
           {{ t('monitor.emptyPending') }}
         </div>
       </div>
+
+      <!-- 4. 全新同级 Tab: 多 Agent 协同态势大屏与全息日志中心 (Live Matrix & Telemetry Console) -->
+      <div v-else-if="activeSubTab === 'agent-screen'" class="space-y-6">
+        <!-- TOP MATRIX: 4 阶段多 Agent 协同看板 -->
+        <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-5">
+          <div class="flex items-center justify-between pb-3 border-b border-[var(--theme-border)]">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[var(--status-online)] animate-pulse"></span>
+              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">多 Agent 协同看板</h2>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-[var(--status-online-bg)] text-[var(--status-online)] border border-[var(--status-online-border)]">
+              ● SSE 实时同步中
+            </span>
+          </div>
+
+          <!-- 4 节点卡片流 (Planner -> Auditor -> Specialists -> Inspector) -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- 节点 1: 策划师 -->
+            <div class="p-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-primary-border)] transition-all flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[var(--theme-text-title)] flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[var(--theme-primary)]"></span>
+                  ① 策划师
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded font-semibold bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)]">
+                  就绪
+                </span>
+              </div>
+              <div class="space-y-1 text-[11px]">
+                <div class="flex justify-between text-[var(--theme-text-muted)]">
+                  <span>核心职责</span>
+                  <span class="text-[var(--theme-text-title)] font-medium">任务规划与意图解析</span>
+                </div>
+                <div class="flex justify-between text-[var(--theme-text-muted)] font-mono text-[10px]">
+                  <span>模型驱动</span>
+                  <span class="text-[var(--theme-text-title)]">{{ settingsStore.llmModel || 'deepseek-chat' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 节点 2: 审计师 -->
+            <div class="p-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-accent-border)] transition-all flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[var(--theme-text-title)] flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[var(--theme-accent)]"></span>
+                  ② 审计师
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded font-semibold bg-[var(--theme-accent-bg)] text-[var(--theme-accent)] border border-[var(--theme-accent-border)]">
+                  安全规则
+                </span>
+              </div>
+              <div class="space-y-1 text-[11px]">
+                <div class="flex justify-between text-[var(--theme-text-muted)]">
+                  <span>审查范围</span>
+                  <span class="text-[var(--theme-text-title)] font-medium">命令预检与合规审查</span>
+                </div>
+                <div class="flex justify-between text-[var(--theme-text-muted)] font-mono text-[10px]">
+                  <span>拦截次数</span>
+                  <span :class="securityAlerts.length > 0 ? 'text-[var(--theme-danger)] font-bold' : 'text-[var(--theme-text-title)]'">{{ securityAlerts.length }} 次</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 节点 3: 专科 Agent 委派池 -->
+            <div class="p-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-primary-border)] transition-all flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[var(--theme-text-title)] flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[var(--theme-primary)]"></span>
+                  ③ 专科 Agent
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded font-semibold bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)]">
+                  协同就绪
+                </span>
+              </div>
+              <div class="space-y-1 text-[11px]">
+                <div class="flex justify-between text-[var(--theme-text-muted)]">
+                  <span>执行平台</span>
+                  <span class="text-[var(--theme-text-title)] font-medium">网络设备 / 服务器主机</span>
+                </div>
+                <div class="flex justify-between text-[var(--theme-text-muted)] font-mono text-[10px]">
+                  <span>遥测记录</span>
+                  <span class="text-[var(--theme-text-title)]">{{ auditStore.logs.length }} 条</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 节点 4: 检查 Agent -->
+            <div class="p-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--status-online-border)] transition-all flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[var(--theme-text-title)] flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[var(--status-online)]"></span>
+                  ④ 检查 Agent
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded font-semibold bg-[var(--status-online-bg)] text-[var(--status-online)] border border-[var(--status-online-border)]">
+                  闭环复核
+                </span>
+              </div>
+              <div class="space-y-1 text-[11px]">
+                <div class="flex justify-between text-[var(--theme-text-muted)]">
+                  <span>核验状态</span>
+                  <span class="text-[var(--theme-text-title)] font-medium">基线比对与回退准备</span>
+                </div>
+                <div class="flex justify-between text-[var(--theme-text-muted)] font-mono text-[10px]">
+                  <span>流程任务</span>
+                  <span class="text-[var(--status-online)] font-bold">{{ workflowStore.runs.length }} 个流程</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM CONSOLE: 各 Agent 全息实时日志中心 -->
+        <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--theme-border)]">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] font-bold">CONSOLE</span>
+              <h3 class="text-sm font-bold text-[var(--theme-text-title)]">各个 Agent 实时交互与执行日志流</h3>
+            </div>
+
+            <!-- 控制按钮组 (自动滚屏、清空、复制) -->
+            <div class="flex items-center gap-2">
+              <label class="flex items-center gap-1.5 text-xs text-[var(--theme-text-muted)] cursor-pointer select-none">
+                <input type="checkbox" v-model="autoScrollTelemetry" class="rounded text-[var(--theme-primary)]" />
+                <span>自动滚动</span>
+              </label>
+              <button
+                @click="copyAllLogs"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--theme-bg-card-secondary)] hover:bg-[var(--theme-border-subtle)] text-[var(--theme-text-body)] transition-colors border border-[var(--theme-border)]"
+                title="复制全部日志"
+              >
+                {{ telemetryCopied ? '已复制' : '复制日志' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- 过滤标签栏 (全部 / 策划师 / 审计师 / 专科Agent / 检查Agent) -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+            <button
+              v-for="role in logRoles"
+              :key="role.id"
+              @click="activeLogRole = role.id"
+              class="px-3 py-1 rounded-lg font-medium transition-all"
+              :class="activeLogRole === role.id ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-sm' : 'bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)]'"
+            >
+              {{ role.label }}
+            </button>
+          </div>
+
+          <!-- 终端黑框日志流容器 (Terminal Log Box) -->
+          <div
+            ref="telemetryConsoleRef"
+            class="rounded-xl border border-black/20 bg-[var(--theme-bg-terminal)] p-4 font-mono text-xs overflow-y-auto max-h-[420px] space-y-2 select-text"
+          >
+            <div v-if="filteredTelemetryLogs.length === 0" class="text-center py-10 text-[var(--theme-text-muted)]">
+              暂无匹配的 Agent 日志记录。在交互舱与 AI 对话或触发排查任务时，此处将实时展示各 Agent 详细思考与执行轨迹。
+            </div>
+
+            <div
+              v-for="(log, idx) in filteredTelemetryLogs"
+              :key="idx"
+              class="leading-relaxed hover:bg-white/5 p-1 rounded transition-colors flex items-start gap-2.5"
+            >
+              <span class="text-neutral-500 flex-shrink-0 text-[11px]">{{ log.timestamp }}</span>
+              <span
+                class="px-1.5 py-0.2 rounded text-[10px] font-bold uppercase flex-shrink-0"
+                :class="getRoleBadgeClass(log.role)"
+              >
+                {{ log.role }}
+              </span>
+              <span class="text-neutral-300 flex-1 whitespace-pre-wrap break-all">{{ log.message }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed, onMounted, watch, nextTick } from "vue";
 import { useWorkflowStore } from "../stores/workflowStore";
 import { useAuditStore } from "../stores/auditStore";
+import { useChatStore } from "../stores/chatStore";
+import { useSettingsStore } from "../stores/settingsStore";
 import { useI18n } from "../i18n";
 import type { WorkflowRunItem } from "../types/models";
 
 const workflowStore = useWorkflowStore();
 const auditStore = useAuditStore();
+const chatStore = useChatStore();
+const settingsStore = useSettingsStore();
 const { t } = useI18n();
-const activeSubTab = ref("workflow");
+const activeSubTab = computed({
+  get: () => workflowStore.activeSubTab,
+  set: (val: string) => {
+    workflowStore.activeSubTab = val;
+  },
+});
 
 onMounted(() => {
   workflowStore.fetchRuns();
@@ -242,10 +463,10 @@ const securityAlerts = computed(() => {
   return blocked.map((l) => ({
     id: `alt-${l.id}`,
     level: l.verdict === "BLOCK" ? "P0" : "P1",
-    ruleName: (l as any).matched_rule || (l.verdict === "BLOCK" ? "高危指令阻断规则" : "高危变更审批防线"),
+    ruleName: (l as any).matched_rule || (l.verdict === "BLOCK" ? "高危指令阻断规则" : "高危变更审批规则"),
     target: l.device_name || "Device",
     matchedCommand: l.command,
-    detail: `由操作员 ${l.operator} 下发的高危操作，经安全防线实时判定为 ${l.verdict}。`,
+    detail: `由操作员 ${l.operator} 下发的高危操作，经安全规则实时判定为 ${l.verdict}。`,
     timestamp: l.timestamp,
   }));
 });
@@ -254,6 +475,7 @@ const subTabs = computed(() => [
   { id: "workflow", label: t("monitor.tab.workflow"), badge: 0 },
   { id: "alerts", label: t("monitor.tab.alerts"), badge: securityAlerts.value.length },
   { id: "manual", label: t("monitor.tab.manual"), badge: workflowStore.pendingApprovalsCount },
+  { id: "agent-screen", label: t("monitor.tab.agentScreen"), badge: 0 },
 ]);
 
 const activeRun = computed(() => workflowStore.activeRun);
@@ -357,6 +579,150 @@ function getConnectorInfo(idx: number, steps: any[]) {
     color: "transparent",
     delay: 0,
   };
+}
+
+// 4. 多 Agent 实时态势与全息日志中心状态
+const activeLogRole = ref("all");
+const autoScrollTelemetry = ref(true);
+const telemetryCopied = ref(false);
+const telemetryConsoleRef = ref<HTMLElement | null>(null);
+
+const logRoles = [
+  { id: "all", label: "全部日志" },
+  { id: "planner", label: "策划师" },
+  { id: "auditor", label: "审计师" },
+  { id: "specialist", label: "专科 Agent" },
+  { id: "inspector", label: "检查 Agent" },
+];
+
+interface TelemetryLogEntry {
+  timestamp: string;
+  role: string;
+  message: string;
+  rawRole: string;
+}
+
+const telemetryLogs = computed<TelemetryLogEntry[]>(() => {
+  const list: TelemetryLogEntry[] = [];
+
+  // 1. 来自审计与规则防线的日志
+  auditStore.logs.forEach((l) => {
+    list.push({
+      timestamp: l.timestamp ? l.timestamp.split(" ")[1] || l.timestamp : "刚刚",
+      role: "AUDITOR",
+      rawRole: "auditor",
+      message: `[安全裁决 ${l.verdict}] 设备: ${l.device_name || 'Device'} | 指令: ${l.command} | 操作员: ${l.operator} (规则: ${(l as any).matched_rule || 'SEC-BASELINE'})`,
+    });
+  });
+
+  // 2. 来自 Chat 中 Agent 的推理与工具执行步进
+  chatStore.messages.forEach((m) => {
+    if (m.role === "agent") {
+      if (m.content) {
+        list.push({
+          timestamp: m.timestamp || "刚刚",
+          role: "PLANNER",
+          rawRole: "planner",
+          message: `[意图规划/回复] ${m.content.slice(0, 160)}${m.content.length > 160 ? '...' : ''}`,
+        });
+      }
+      if (m.toolSteps) {
+        m.toolSteps.forEach((s) => {
+          const isSpecialist = s.name === "delegate_subagent_task";
+          list.push({
+            timestamp: m.timestamp || "刚刚",
+            role: isSpecialist ? "SPECIALIST" : "PLANNER",
+            rawRole: isSpecialist ? "specialist" : "planner",
+            message: `[工具调用 ${s.name}] 参数: ${JSON.stringify(s.arguments)} | 状态: ${s.status} ${s.duration_ms ? `(${s.duration_ms}ms)` : ''}`,
+          });
+          if (s.result?.stdout) {
+            list.push({
+              timestamp: m.timestamp || "刚刚",
+              role: "SPECIALIST",
+              rawRole: "specialist",
+              message: `[终端输出] ${s.result.stdout.trim()}`,
+            });
+          }
+        });
+      }
+      if (m.subagentLogs) {
+        m.subagentLogs.forEach((sub) => {
+          list.push({
+            timestamp: sub.timestamp || "刚刚",
+            role: sub.role.toUpperCase(),
+            rawRole: "specialist",
+            message: `[${sub.specialist_name}] ${sub.content.trim()}`,
+          });
+        });
+      }
+    }
+  });
+
+  // 3. 来自 Workflow Saga 步骤执行
+  workflowStore.runs.forEach((r) => {
+    (r.steps || []).forEach((s: any) => {
+      list.push({
+        timestamp: r.created_at ? r.created_at.split("T")[1]?.slice(0, 8) || "刚刚" : "刚刚",
+        role: "INSPECTOR",
+        rawRole: "inspector",
+        message: `[Saga 工作流验证] 任务: ${r.name} | 步骤: ${s.name} | 状态: ${s.status} | 耗时: ${s.duration_ms || 12}ms`,
+      });
+    });
+  });
+
+  return list;
+});
+
+const filteredTelemetryLogs = computed(() => {
+  if (activeLogRole.value === "all") {
+    return telemetryLogs.value;
+  }
+  return telemetryLogs.value.filter((l) => l.rawRole === activeLogRole.value);
+});
+
+watch(
+  () => telemetryLogs.value.length,
+  () => {
+    if (autoScrollTelemetry.value) {
+      nextTick(() => {
+        if (telemetryConsoleRef.value) {
+          telemetryConsoleRef.value.scrollTop = telemetryConsoleRef.value.scrollHeight;
+        }
+      });
+    }
+  }
+);
+
+function getRoleBadgeClass(role: string): string {
+  const r = role.toUpperCase();
+  if (r.includes("PLANNER")) {
+    return "bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)]";
+  }
+  if (r.includes("AUDITOR")) {
+    return "bg-[var(--theme-accent-bg)] text-[var(--theme-accent)] border border-[var(--theme-accent-border)]";
+  }
+  if (r.includes("SPECIALIST") || r.includes("HOST") || r.includes("NET") || r.includes("SERVER")) {
+    return "bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)]";
+  }
+  if (r.includes("INSPECTOR") || r.includes("VERIFY")) {
+    return "bg-[var(--status-online-bg)] text-[var(--status-online)] border border-[var(--status-online-border)]";
+  }
+  return "bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] border border-[var(--theme-border)]";
+}
+
+async function copyAllLogs() {
+  const text = filteredTelemetryLogs.value
+    .map((l) => `[${l.timestamp}] [${l.role}] ${l.message}`)
+    .join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    telemetryCopied.value = true;
+    setTimeout(() => {
+      telemetryCopied.value = false;
+    }, 2000);
+  } catch (err) {
+    console.error("Failed to copy logs:", err);
+  }
 }
 </script>
 

@@ -10,6 +10,7 @@ export interface ToolStep {
   result?: Record<string, any>;
   tool_call_id?: string;
   status?: "running" | "completed" | "error";
+  duration_ms?: number;
 }
 
 export interface TicketCard {
@@ -34,6 +35,12 @@ export interface ChatMessage {
     sha?: string;
   };
   toolSteps?: ToolStep[];
+  subagentLogs?: Array<{
+    role: string;
+    specialist_name: string;
+    content: string;
+    timestamp: string;
+  }>;
   tickets?: TicketCard[];
   gate?: {
     id: string;
@@ -52,6 +59,8 @@ export const useChatStore = defineStore("chat", () => {
   const isLoadingSessions = ref(false);
   const isLoadingMessages = ref(false);
   const isTyping = ref(false);
+  const isOrchestrationActive = ref(false);
+  const isOrchestrationDrawerOpen = ref(false);
   const messages = ref<ChatMessage[]>([]);
   let currentAbortController: AbortController | null = null;
 
@@ -224,16 +233,56 @@ export const useChatStore = defineStore("chat", () => {
           onDelta: (chunk) => {
             agentMsg.content += chunk;
           },
+          onToolStart: (toolStart) => {
+            if (!agentMsg.toolSteps) {
+              agentMsg.toolSteps = [];
+            }
+            if (toolStart.tool_name === "delegate_subagent_task") {
+              isOrchestrationActive.value = true;
+            }
+            const existing = agentMsg.toolSteps.find((s) => s.tool_call_id === toolStart.tool_call_id);
+            if (!existing) {
+              agentMsg.toolSteps.push({
+                name: toolStart.tool_name,
+                arguments: toolStart.arguments,
+                tool_call_id: toolStart.tool_call_id,
+                status: "running",
+              });
+            }
+          },
           onToolCall: (toolCall) => {
             if (!agentMsg.toolSteps) {
               agentMsg.toolSteps = [];
             }
-            agentMsg.toolSteps.push({
-              name: toolCall.tool_name,
-              arguments: toolCall.arguments,
-              tool_call_id: toolCall.tool_call_id,
-              status: "running",
-            });
+            if (toolCall.tool_name === "delegate_subagent_task") {
+              isOrchestrationActive.value = true;
+            }
+            const existing = agentMsg.toolSteps.find((s) => s.tool_call_id === toolCall.tool_call_id);
+            if (!existing) {
+              agentMsg.toolSteps.push({
+                name: toolCall.tool_name,
+                arguments: toolCall.arguments,
+                tool_call_id: toolCall.tool_call_id,
+                status: "running",
+              });
+            }
+          },
+          onSubagentDelta: (subagentData) => {
+            isOrchestrationActive.value = true;
+            if (!agentMsg.subagentLogs) {
+              agentMsg.subagentLogs = [];
+            }
+            const lastLog = agentMsg.subagentLogs[agentMsg.subagentLogs.length - 1];
+            if (lastLog && lastLog.role === subagentData.role) {
+              lastLog.content += subagentData.delta;
+            } else {
+              agentMsg.subagentLogs.push({
+                role: subagentData.role,
+                specialist_name: subagentData.specialist_name,
+                content: subagentData.delta,
+                timestamp: new Date().toLocaleTimeString(),
+              });
+            }
           },
           onToolResult: (toolResult) => {
             if (!agentMsg.toolSteps) {
@@ -245,6 +294,9 @@ export const useChatStore = defineStore("chat", () => {
             if (step) {
               step.result = toolResult.result;
               step.status = toolResult.result?.error ? "error" : "completed";
+              if (toolResult.duration_ms) {
+                step.duration_ms = toolResult.duration_ms;
+              }
             } else {
               agentMsg.toolSteps.push({
                 name: toolResult.tool_name,
@@ -252,6 +304,7 @@ export const useChatStore = defineStore("chat", () => {
                 result: toolResult.result,
                 tool_call_id: toolResult.tool_call_id,
                 status: toolResult.result?.error ? "error" : "completed",
+                duration_ms: toolResult.duration_ms,
               });
             }
           },
@@ -317,15 +370,28 @@ export const useChatStore = defineStore("chat", () => {
 
     // 联动 workflowStore
     const workflowStore = useWorkflowStore();
-    const run = workflowStore.runs.find(
-      (r) => r.id === gateId || r.pending_approval?.approval_id === gateId
-    );
-    if (run) {
-      if (action === "approve") {
-        await workflowStore.approveGate(run.id);
-      } else {
-        await workflowStore.rejectGate(run.id);
+    if (action === "approve") {
+      await workflowStore.approveGate(gateId);
+    } else {
+      await workflowStore.rejectGate(gateId);
+    }
+  }
+
+  async function resolveTicket(traceId: string, action: "approve" | "reject") {
+    for (const msg of messages.value) {
+      if (msg.tickets) {
+        const ticket = msg.tickets.find((t) => t.trace_id === traceId);
+        if (ticket) {
+          ticket.status = action === "approve" ? "APPROVED" : "REJECTED";
+        }
       }
+    }
+
+    const workflowStore = useWorkflowStore();
+    if (action === "approve") {
+      await workflowStore.approveGate(traceId);
+    } else {
+      await workflowStore.rejectGate(traceId);
     }
   }
 
@@ -336,6 +402,8 @@ export const useChatStore = defineStore("chat", () => {
     isLoadingMessages,
     messages,
     isTyping,
+    isOrchestrationActive,
+    isOrchestrationDrawerOpen,
     syncWithMode,
     fetchSessions,
     selectSession,
@@ -345,5 +413,6 @@ export const useChatStore = defineStore("chat", () => {
     sendMessage,
     stopStreaming,
     resolveGate,
+    resolveTicket,
   };
 });

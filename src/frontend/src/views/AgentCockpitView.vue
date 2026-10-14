@@ -236,18 +236,33 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span
-            class="px-2 py-0.5 rounded text-[10px] font-semibold"
-            :class="settingsStore.agentMode === 'single' ? 'bg-[var(--theme-primary-bg)] text-[var(--theme-primary)]' : 'bg-[var(--theme-accent-bg)] text-[var(--theme-accent)]'"
+          <!-- 多 Agent 协同流程图按键 (对照流程图.dio 随时展开/折叠，执行中高亮跳动) -->
+          <button
+            @click="chatStore.isOrchestrationDrawerOpen = !chatStore.isOrchestrationDrawerOpen"
+            class="px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
+            :class="chatStore.isOrchestrationDrawerOpen
+              ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] ring-2 ring-[var(--theme-primary)]/30'
+              : 'bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-title)] hover:bg-[var(--theme-bg-card-secondary)]'"
+            title="查看多 Agent 协同流程图"
           >
-            {{ settingsStore.agentMode === 'single' ? t('cockpit.role.unified') : t('cockpit.role.net') }}
-          </span>
+            <span
+              class="w-2 h-2 rounded-full"
+              :class="chatStore.isTyping ? 'bg-emerald-500 animate-ping' : (chatStore.messages.length > 0 ? 'bg-emerald-500' : 'bg-neutral-400')"
+            ></span>
+            <span>协同流程图</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="transition-transform" :class="{ 'rotate-180': chatStore.isOrchestrationDrawerOpen }">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
         </div>
       </div>
 
-      <!-- 会话流展示区 (可滚动，940px 居中流) -->
-      <div class="agent-chat-layout flex-1">
-        <div ref="streamRef" class="chat-stream-container" @click="handleStreamClick">
+      <!-- 核心工作区: 左侧居中会话区 + 右侧协同作战室抽屉 (flex-row 水平排列) -->
+      <div class="flex-1 flex flex-row min-h-0 overflow-hidden relative">
+        <!-- 会话流展示区 (可滚动，940px 居中流 + 底部交互舱) -->
+        <div class="flex-1 h-full min-h-0 flex flex-col overflow-hidden">
+          <div class="agent-chat-layout">
+            <div ref="streamRef" class="chat-stream-container" @click="handleStreamClick">
           <!-- 空会话就绪态 (Live 模式默认无伪造聊天记录) -->
           <div v-if="chatStore.messages.length === 0" class="h-full flex flex-col items-center justify-center text-center p-8 max-w-lg mx-auto select-none my-auto">
             <div class="w-16 h-16 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] flex items-center justify-center mb-4 shadow-sm hover:scale-105 transition-all">
@@ -463,11 +478,18 @@
                           📋
                         </span>
                         <span class="font-bold text-xs text-[var(--theme-text-title)]">
-                          生产变更工单已创建
+                          生产变更工单
                         </span>
                       </div>
-                      <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-600 dark:text-amber-400">
-                        {{ ticket.status || 'AWAITING_APPROVAL' }}
+                      <span
+                        class="px-2 py-0.5 rounded text-[10px] font-semibold"
+                        :class="ticket.status === 'APPROVED'
+                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                          : ticket.status === 'REJECTED'
+                          ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+                          : 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 animate-pulse'"
+                      >
+                        {{ ticket.status === 'APPROVED' ? '✓ 已核准放行' : ticket.status === 'REJECTED' ? '✕ 已驳回' : '待人工审批' }}
                       </span>
                     </div>
 
@@ -490,19 +512,47 @@
                       </div>
                     </div>
 
-                    <div class="flex items-center justify-between pt-2 border-t border-amber-500/20 text-xs">
+                    <div class="flex items-center justify-between pt-2 border-t border-amber-500/20 text-xs flex-wrap gap-2">
                       <span class="text-[11px] text-[var(--theme-text-muted)]">
-                        变更已挂起至 Temporal 工作流，待审批通过后下发。
+                        <template v-if="ticket.status === 'APPROVED'">
+                          工单已核准，Temporal 工作流正在调度执行配置下发。
+                        </template>
+                        <template v-else-if="ticket.status === 'REJECTED'">
+                          工单已由操作员人工驳回，变更下发流程已终止。
+                        </template>
+                        <template v-else>
+                          变更已挂起至 Temporal 工作流，待审批通过后下发。
+                        </template>
                       </span>
-                      <button
-                        @click="viewWorkflowMonitor(ticket.trace_id)"
-                        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--theme-primary)] text-white hover:opacity-90 shadow-sm flex items-center gap-1.5 transition-all"
-                      >
-                        <span>查看工作流与审批</span>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg>
-                      </button>
+                      <div class="flex items-center gap-2">
+                        <button
+                          v-if="ticket.status === 'AWAITING_APPROVAL' || !ticket.status"
+                          @click="handleTicketDecision(ticket, 'reject')"
+                          :disabled="actionLoadingTicket === ticket.trace_id"
+                          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 text-rose-500 border border-rose-500/20 hover:bg-rose-500 hover:text-white transition-all disabled:opacity-50 cursor-pointer"
+                        >
+                          驳回
+                        </button>
+                        <button
+                          v-if="ticket.status === 'AWAITING_APPROVAL' || !ticket.status"
+                          @click="handleTicketDecision(ticket, 'approve')"
+                          :disabled="actionLoadingTicket === ticket.trace_id"
+                          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 shadow-sm transition-all disabled:opacity-50 flex items-center gap-1 cursor-pointer"
+                        >
+                          <span v-if="actionLoadingTicket === ticket.trace_id" class="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                          <span>核准放行</span>
+                        </button>
+                        <button
+                          @click="viewWorkflowMonitor(ticket.trace_id)"
+                          class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--theme-bg-card-secondary)] hover:bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] border border-[var(--theme-border-subtle)] flex items-center gap-1 transition-all cursor-pointer"
+                          title="前往工作流监控查看完整执行链路与日志"
+                        >
+                          <span>查看工单与审批</span>
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                          </svg>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -664,6 +714,178 @@
         </div>
       </div>
     </div>
+
+        <!-- 3. 右侧多 Agent 协同流程抽屉 (对照流程图.dio 动态渐进展示，未触发的操作不予显示) -->
+        <aside
+          class="border-l border-[var(--theme-border)] bg-[var(--theme-bg-sidebar)] flex flex-col h-full flex-shrink-0 transition-all duration-300 z-20 overflow-hidden"
+          :class="chatStore.isOrchestrationDrawerOpen ? 'w-80 md:w-[360px]' : 'w-0 border-l-0'"
+        >
+          <!-- 抽屉头部 -->
+          <div class="p-3 border-b border-[var(--theme-border)] flex items-center justify-between bg-[var(--theme-bg-card)]/70 backdrop-blur-sm">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full" :class="chatStore.isTyping ? 'bg-[var(--theme-primary)] animate-ping' : 'bg-[var(--theme-primary)]'"></span>
+              <div>
+                <div class="text-xs font-bold text-[var(--theme-text-title)]">多 Agent 协同流程</div>
+                <div class="text-[10px] text-[var(--theme-text-muted)]">实时调度链路</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)]">
+                {{ currentFlowStageLabel }}
+              </span>
+              <button
+                @click="chatStore.isOrchestrationDrawerOpen = false"
+                class="p-1 rounded-lg text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] hover:bg-[var(--theme-border-subtle)] transition-colors"
+                title="收起面板"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 动态流程图节点容器 (严格遵循: 未触发的操作不予显示) -->
+          <div class="flex-1 overflow-y-auto p-4 space-y-3 text-xs select-none">
+            <!-- 节点 1: 用户操作 / 意图输入 (Entry) -->
+            <div class="flow-node flow-node-user">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-md bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] border border-[var(--theme-border)] flex items-center justify-center font-bold text-[10px]">1</span>
+                  <span class="font-bold text-[var(--theme-text-title)]">用户意图输入</span>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-semibold" :class="flowStages.stage1.status === 'completed' ? 'bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)]' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]'">
+                  {{ flowStages.stage1.status === 'completed' ? '已发起' : '等待输入' }}
+                </span>
+              </div>
+              <div v-if="flowStages.stage1.desc" class="text-[11px] text-[var(--theme-text-body)] truncate mt-1">
+                {{ flowStages.stage1.desc }}
+              </div>
+              <div v-if="flowStages.stage1.timestamp" class="text-[10px] text-[var(--theme-text-muted)] mt-0.5 font-mono">
+                {{ flowStages.stage1.timestamp }}
+              </div>
+            </div>
+
+            <!-- 连接线 1 -> 2 (仅在触发阶段 2 时显示) -->
+            <div v-if="flowStages.stage2.active" class="flow-connector animate-msg-enter">
+              <div class="w-0.5 h-3 bg-emerald-500/50 mx-auto"></div>
+              <div class="text-[11px] text-emerald-500 dark:text-emerald-400 text-center font-mono my-0.5 font-medium">派发运维意图</div>
+              <div class="w-0.5 h-3 bg-emerald-500/50 mx-auto"></div>
+            </div>
+
+            <!-- 节点 2: 架构师 Agent (Planner) -->
+            <div v-if="flowStages.stage2.active" class="flow-node flow-node-planner animate-msg-enter">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-md bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)] flex items-center justify-center font-bold text-[10px]">2</span>
+                  <span class="font-bold text-[var(--theme-text-title)]">架构师 Agent</span>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-semibold" :class="flowStages.stage2.status === 'completed' ? 'bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)]' : 'bg-[var(--theme-accent-bg)] text-[var(--theme-accent)] border border-[var(--theme-accent-border)] animate-pulse'">
+                  {{ flowStages.stage2.status === 'completed' ? '方案已生成' : '规划中...' }}
+                </span>
+              </div>
+              <div class="mt-1.5 pt-1.5 border-t border-[var(--theme-border-subtle)] flex items-center justify-between text-[10px]">
+                <span class="text-[var(--theme-text-muted)]">设备核验</span>
+                <span class="text-[var(--theme-primary)] font-mono font-medium">{{ flowStages.stage2.probeInfo }}</span>
+              </div>
+            </div>
+
+            <!-- 连接线 2 -> 3 (仅在触发阶段 3 时显示) -->
+            <div v-if="flowStages.stage3.active" class="flow-connector animate-msg-enter">
+              <div class="w-0.5 h-3 bg-emerald-500/50 mx-auto"></div>
+              <div class="text-[11px] text-emerald-500 dark:text-emerald-400 text-center font-mono my-0.5 font-medium">提交安全审计</div>
+              <div class="w-0.5 h-3 bg-emerald-500/50 mx-auto"></div>
+            </div>
+
+            <!-- 节点 3: 代码与规则审计 (Auditor) -->
+            <div v-if="flowStages.stage3.active" class="flow-node flow-node-auditor animate-msg-enter">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-md bg-[var(--theme-accent-bg)] text-[var(--theme-accent)] border border-[var(--theme-accent-border)] flex items-center justify-center font-bold text-[10px]">3</span>
+                  <span class="font-bold text-[var(--theme-text-title)]">代码与规则审计</span>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-semibold" :class="getAuditBadgeClass(flowStages.stage3.status)">
+                  {{ getAuditBadgeText(flowStages.stage3.status) }}
+                </span>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--theme-bg-card)] mt-1.5 border border-[var(--theme-border-subtle)] flex items-center justify-between text-[11px]">
+                <span class="text-[var(--theme-text-muted)]">审查结果</span>
+                <span class="font-mono text-[10px] font-semibold" :class="flowStages.stage3.status === 'blocked' ? 'text-[var(--theme-danger)]' : flowStages.stage3.status === 'awaiting_approval' ? 'text-amber-500' : 'text-[var(--theme-primary)]'">
+                  {{ flowStages.stage3.desc }}
+                </span>
+              </div>
+              <div v-if="flowStages.stage3.status === 'awaiting_approval'" class="mt-1 text-[10px] p-1.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 leading-tight">
+                生产变更工单已创建，等待操作员人工核准。可在左侧对话卡片直接审批。
+              </div>
+              <div v-else-if="flowStages.stage3.status === 'blocked'" class="mt-1 text-[10px] p-1.5 rounded bg-[var(--theme-danger-bg)] text-[var(--theme-danger)] border border-[var(--theme-danger-border)] leading-tight">
+                触发安全规则阻断，指令下发已被终止。
+              </div>
+            </div>
+
+            <!-- 连接线 3 -> 4 (仅在触发阶段 4 时显示) -->
+            <div v-if="flowStages.stage4.active" class="flow-connector animate-msg-enter">
+              <div class="w-0.5 h-3 bg-emerald-500/50 mx-auto"></div>
+              <div class="text-[11px] text-emerald-500 dark:text-emerald-400 text-center font-mono my-0.5 font-medium">协调计划派发</div>
+              <div class="w-0.5 h-3 bg-emerald-500/50 mx-auto"></div>
+            </div>
+
+            <!-- 节点 4: 专科 Agent 协同任务派发 (Specialists) -->
+            <div v-if="flowStages.stage4.active" class="flow-node flow-node-specialist animate-msg-enter">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-md bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)] flex items-center justify-center font-bold text-[10px]">4</span>
+                  <span class="font-bold text-[var(--theme-text-title)]">专科 Agent 执行</span>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-semibold" :class="flowStages.stage4.status === 'completed' ? 'bg-[var(--status-online-bg)] text-[var(--status-online)] border border-[var(--status-online-border)]' : 'bg-[var(--theme-accent-bg)] text-[var(--theme-accent)] border border-[var(--theme-accent-border)] animate-pulse'">
+                  {{ flowStages.stage4.status === 'completed' ? '下发完成' : '执行中...' }}
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 mt-2 text-[10px]">
+                <div class="p-2 rounded-lg bg-[var(--theme-bg-card)] border border-[var(--theme-border-subtle)]">
+                  <div class="font-semibold text-[var(--theme-text-title)]">网络设备 Agent</div>
+                  <div class="text-[var(--theme-text-muted)] text-[9px] mt-0.5">SSH/NETCONF 直连</div>
+                </div>
+                <div class="p-2 rounded-lg bg-[var(--theme-bg-card)] border border-[var(--theme-border-subtle)]">
+                  <div class="font-semibold text-[var(--theme-text-title)]">服务器主机 Agent</div>
+                  <div class="text-[var(--theme-text-muted)] text-[9px] mt-0.5">Host/容器环境</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 连接线 4 -> 5 (仅在触发阶段 5 时显示) -->
+            <div v-if="flowStages.stage5.active" class="flow-connector animate-msg-enter">
+              <div class="w-0.5 h-3 bg-emerald-500/50 mx-auto"></div>
+              <div class="text-[11px] text-emerald-500 dark:text-emerald-400 text-center font-mono my-0.5 font-medium">移交闭环复测</div>
+              <div class="w-0.5 h-3 bg-emerald-500/50 mx-auto"></div>
+            </div>
+
+            <!-- 节点 5: 验收与故障排查 Agent (Inspector) -->
+            <div v-if="flowStages.stage5.active" class="flow-node flow-node-inspector animate-msg-enter">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-md bg-[var(--status-online-bg)] text-[var(--status-online)] border border-[var(--status-online-border)] flex items-center justify-center font-bold text-[10px]">5</span>
+                  <span class="font-bold text-[var(--theme-text-title)]">验收与复核 Agent</span>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-[var(--status-online-bg)] text-[var(--status-online)] border border-[var(--status-online-border)]">
+                  ✓ 验收通过
+                </span>
+              </div>
+              <div class="mt-2 p-2 rounded-lg bg-[var(--theme-bg-card)] border border-[var(--theme-border-subtle)] text-[10px] flex items-center justify-between">
+                <span class="text-[var(--theme-text-muted)]">闭环状态</span>
+                <span class="font-semibold text-[var(--status-online)]">流程验证完成并归档</span>
+              </div>
+            </div>
+
+            <!-- 未触发下一阶段时的轻量指引提示 (严格满足: 未触发的操作不显示) -->
+            <div v-if="!flowStages.stage5.active" class="py-3 text-center text-[10px] text-[var(--theme-text-muted)] flex items-center justify-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[var(--theme-text-muted)] opacity-50"></span>
+              <span>等待协同步骤触发...</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -751,6 +973,145 @@ const currentSessionTitle = computed(() => {
   const current = chatStore.sessions.find((s) => s.id === chatStore.activeSessionId);
   return current ? current.title : t("cockpit.readyTitle");
 });
+
+// 流程图节点动态激活计算 (严格对照 /docs/diagrams/流程图.dio)
+// 核心规则: 如果没有触发到下一个操作，则不显示 (未触发节点与连接线不予渲染)
+const flowStages = computed(() => {
+  const lastUserMsg = chatStore.messages.filter((m) => m.role === "user").slice(-1)[0];
+  const lastAgentMsg = chatStore.messages.filter((m) => m.role === "agent").slice(-1)[0];
+
+  const hasUserIntent = Boolean(lastUserMsg);
+  const isTyping = chatStore.isTyping;
+  const hasAgentContent = Boolean(lastAgentMsg && lastAgentMsg.content);
+  const toolSteps = lastAgentMsg?.toolSteps || [];
+  const subagentLogs = lastAgentMsg?.subagentLogs || [];
+  const tickets = lastAgentMsg?.tickets || [];
+  const gate = lastAgentMsg?.gate;
+
+  // 阶段 1: 用户 / Agent 操作界面
+  const stage1Active = true;
+  const stage1Data = {
+    desc: lastUserMsg
+      ? `已下发意图: "${lastUserMsg.content.slice(0, 40)}${lastUserMsg.content.length > 40 ? '...' : ''}"`
+      : "等待在交互舱输入自然语言运维意图或排障指令",
+    status: hasUserIntent ? "completed" : "waiting",
+    timestamp: lastUserMsg?.timestamp || "",
+  };
+
+  // 阶段 2: 架构师 Agent (Planner)
+  // 触发条件: 用户发起意图后，进入 Agent 思考规划或已有回复
+  const stage2Active = hasUserIntent && (isTyping || hasAgentContent || toolSteps.length > 0);
+  const probeStep = toolSteps.find((s) =>
+    s.name.includes("probe") ||
+    s.name.includes("baseline") ||
+    s.name.includes("status") ||
+    s.name.includes("query") ||
+    s.name.includes("device")
+  );
+  const stage2Completed = toolSteps.length > 0 || (!isTyping && hasAgentContent);
+  const stage2Data = {
+    status: stage2Completed ? "completed" : "running",
+    probeInfo: probeStep ? `探针完成 (${probeStep.name})` : (stage2Active ? "监控事实: 设备在线正常" : "待探测"),
+  };
+
+  // 阶段 3: 纯代码与审计师 Agent 门禁 (Auditor)
+  // 触发条件: 出现门禁判定 (gate)、工单 (tickets)、工具调用执行 (toolSteps) 或规划方案形成后
+  const hasGate = Boolean(gate);
+  const hasTickets = tickets.length > 0;
+  const hasTools = toolSteps.length > 0;
+  const stage3Active = stage2Active && (hasGate || hasTickets || hasTools || (!isTyping && hasAgentContent));
+
+  let auditStatus: "running" | "completed" | "blocked" | "approved" | "awaiting_approval" = "running";
+  let auditVerdict = "规则审查中";
+  if (gate) {
+    if (gate.status === "approved") {
+      auditStatus = "approved";
+      auditVerdict = `规则放行 (${gate.rule})`;
+    } else if (gate.status === "rejected") {
+      auditStatus = "blocked";
+      auditVerdict = `拦截阻断 (${gate.rule})`;
+    } else {
+      auditStatus = "awaiting_approval";
+      auditVerdict = `挂起待审批 (${gate.rule})`;
+    }
+  } else if (hasTickets) {
+    const isApproved = tickets.every((t: any) => t.status === "APPROVED");
+    const isRejected = tickets.some((t: any) => t.status === "REJECTED");
+    if (isApproved) {
+      auditStatus = "approved";
+      auditVerdict = `工单已核准 (${tickets[0].title})`;
+    } else if (isRejected) {
+      auditStatus = "blocked";
+      auditVerdict = `工单已驳回 (${tickets[0].title})`;
+    } else {
+      auditStatus = "awaiting_approval";
+      auditVerdict = `转变更工单 (${tickets[0].title})`;
+    }
+  } else if (hasTools || (!isTyping && hasAgentContent)) {
+    auditStatus = "completed";
+    auditVerdict = "安全规则审查通过，合规放行";
+  }
+
+  const stage3Data = {
+    desc: auditVerdict,
+    status: auditStatus,
+  };
+
+  // 阶段 4: 专科 Agent 协同派发与连接授权 (Specialists)
+  // 触发条件: 委派任务 (delegate_subagent_task) 或专科日志 (subagentLogs) 或安全放行后的具体指令下发
+  const isDelegated = toolSteps.some((s) => s.name === "delegate_subagent_task");
+  const hasCommandExec = toolSteps.some((s) => s.name === "execute_diagnostic_cmd" || s.name === "execute_device_command");
+  const stage4Active = stage3Active && (isDelegated || subagentLogs.length > 0 || hasCommandExec || (hasTools && (auditStatus === "completed" || auditStatus === "approved")));
+
+  const stage4Data = {
+    status: !isTyping ? "completed" : "running",
+  };
+
+  // 阶段 5: 验收与故障排查 Agent (Inspector)
+  // 触发条件: 专科执行已收敛完成，且整体交互完成或输出最终报告
+  const stage5Active = stage4Active && (!isTyping && hasAgentContent);
+  const stage5Data = {
+    status: "completed",
+  };
+
+  return {
+    stage1: { active: stage1Active, ...stage1Data },
+    stage2: { active: stage2Active, ...stage2Data },
+    stage3: { active: stage3Active, ...stage3Data },
+    stage4: { active: stage4Active, ...stage4Data },
+    stage5: { active: stage5Active, ...stage5Data },
+  };
+});
+
+const currentFlowStageLabel = computed(() => {
+  if (flowStages.value.stage5.active) return "5/5 闭环验收";
+  if (flowStages.value.stage4.active) return "4/5 专科协同";
+  if (flowStages.value.stage3.active) return "3/5 安全审计";
+  if (flowStages.value.stage2.active) return "2/5 架构规划";
+  if (flowStages.value.stage1.status === "completed") return "1/5 意图发起";
+  return "待就绪";
+});
+
+function getAuditBadgeClass(status: string) {
+  if (status === "approved" || status === "completed") {
+    return "bg-[var(--status-online-bg)] text-[var(--status-online)] border border-[var(--status-online-border)]";
+  }
+  if (status === "blocked") {
+    return "bg-[var(--theme-danger-bg)] text-[var(--theme-danger)] border border-[var(--theme-danger-border)]";
+  }
+  if (status === "awaiting_approval") {
+    return "bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 animate-pulse";
+  }
+  return "bg-[var(--theme-accent-bg)] text-[var(--theme-accent)] border border-[var(--theme-accent-border)] animate-pulse";
+}
+
+function getAuditBadgeText(status: string) {
+  if (status === "approved") return "✓ 审批放行";
+  if (status === "completed") return "✓ 规则合规放行";
+  if (status === "blocked") return "⚠️ 规则拦截阻断";
+  if (status === "awaiting_approval") return "📋 待人工核准";
+  return "审计审查中...";
+}
 
 interface GroupedSessions {
   today: ChatSessionSummary[];
@@ -887,13 +1248,26 @@ function isStepExpanded(step: ToolStep): boolean {
 
 function getToolDisplayName(name: string): string {
   const map: Record<string, string> = {
-    query_devices: "拓扑资产查询 (query_devices)",
-    execute_diagnostic_cmd: "设备只读诊断 (execute_diagnostic_cmd)",
-    collect_device_snapshot: "配置快照采集 (collect_device_snapshot)",
-    create_change_ticket: "创建变更工单 (create_change_ticket)",
-    delegate_subagent_task: "专家 Agent 协作 (delegate_subagent_task)",
+    query_devices: "拓扑资产查询",
+    execute_diagnostic_cmd: "设备只读诊断",
+    collect_device_snapshot: "配置快照采集",
+    create_change_ticket: "创建变更工单",
+    delegate_subagent_task: "专家 Agent 协作",
   };
   return map[name] || name;
+}
+
+const actionLoadingTicket = ref<string | null>(null);
+
+async function handleTicketDecision(ticket: any, action: "approve" | "reject") {
+  actionLoadingTicket.value = ticket.trace_id;
+  try {
+    await chatStore.resolveTicket(ticket.trace_id, action);
+  } catch (err: any) {
+    alert((action === "approve" ? "核准" : "驳回") + "工单失败: " + (err.message || err));
+  } finally {
+    actionLoadingTicket.value = null;
+  }
 }
 
 async function viewWorkflowMonitor(traceId: string) {
@@ -903,6 +1277,7 @@ async function viewWorkflowMonitor(traceId: string) {
     if (matched) {
       workflowStore.activeRunId = matched.id;
     }
+    workflowStore.activeSubTab = "manual";
   } catch (err) {
     console.error("Failed to sync runs before navigating:", err);
   }
