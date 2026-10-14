@@ -1,7 +1,14 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 
-export type SkinTheme = "warm" | "warm-dark" | "notion" | "notion-dark";
+export type SkinTheme =
+  | "warm"
+  | "warm-dark"
+  | "hzrukaze"
+  | "hzrukaze-dark"
+  | "pure-light"
+  | "pure-dark"
+  | "blue-pink";
 
 export const useThemeStore = defineStore("theme", () => {
   const currentTheme = ref<SkinTheme>("warm");
@@ -19,13 +26,25 @@ export const useThemeStore = defineStore("theme", () => {
   }
 
   function initTheme() {
-    let saved: SkinTheme | null = null;
+    let saved: string | null = null;
     try {
-      saved = localStorage.getItem("hzrukaze_skin_theme") as SkinTheme | null;
+      saved = localStorage.getItem("hzrukaze_skin_theme");
     } catch {
       saved = null;
     }
-    const validThemes: SkinTheme[] = ["warm", "warm-dark", "notion", "notion-dark"];
+    // Backward-compatibility: map legacy "notion" / "notion-dark" to "hzrukaze" / "hzrukaze-dark"
+    if (saved === "notion") saved = "hzrukaze";
+    if (saved === "notion-dark") saved = "hzrukaze-dark";
+
+    const validThemes: SkinTheme[] = [
+      "warm",
+      "warm-dark",
+      "hzrukaze",
+      "hzrukaze-dark",
+      "pure-light",
+      "pure-dark",
+      "blue-pink",
+    ];
     const themeToApply = validThemes.includes(saved as SkinTheme) ? (saved as SkinTheme) : "warm";
     applyTheme(themeToApply);
   }
@@ -33,9 +52,12 @@ export const useThemeStore = defineStore("theme", () => {
   function toggleTheme() {
     const cycleMap: Record<SkinTheme, SkinTheme> = {
       warm: "warm-dark",
-      "warm-dark": "notion",
-      notion: "notion-dark",
-      "notion-dark": "warm",
+      "warm-dark": "hzrukaze",
+      hzrukaze: "hzrukaze-dark",
+      "hzrukaze-dark": "pure-light",
+      "pure-light": "pure-dark",
+      "pure-dark": "blue-pink",
+      "blue-pink": "warm",
     };
     applyTheme(cycleMap[currentTheme.value] || "warm");
   }

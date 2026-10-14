@@ -30,10 +30,10 @@
         :key="tab.id"
         @click="activeRepoTab = tab.id"
         class="px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2"
-        :class="activeRepoTab === tab.id ? 'bg-[var(--theme-primary)] text-white shadow-sm' : 'text-[var(--theme-text-body)] hover:bg-[var(--theme-bg-card)] hover:text-[var(--theme-text-title)]'"
+        :class="activeRepoTab === tab.id ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-sm' : 'text-[var(--theme-text-body)] hover:bg-[var(--theme-bg-card)] hover:text-[var(--theme-text-title)]'"
       >
         <span>{{ tab.label }}</span>
-        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono" :class="activeRepoTab === tab.id ? 'bg-white text-[var(--theme-primary)]' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]'">
+        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono" :class="activeRepoTab === tab.id ? 'bg-[var(--theme-primary-text)] text-[var(--theme-primary)]' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]'">
           {{ tab.count }}
         </span>
       </button>
@@ -44,7 +44,7 @@
       <!-- 1. 日志仓库 (Log Repository - 按设备分类、Tag过滤) -->
       <div v-if="activeRepoTab === 'logs'" class="space-y-4">
         <div v-if="filteredLogs.length === 0" class="p-12 text-center rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-muted)] text-xs space-y-2">
-          <div class="w-10 h-10 rounded-full bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] mx-auto flex items-center justify-center font-bold mb-2">
+          <div class="w-10 h-10 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 mx-auto flex items-center justify-center font-bold mb-2">
             ✓
           </div>
           <div class="font-bold text-sm text-[var(--theme-text-title)]">{{ t('logs.emptyLogsTitle') }}</div>
@@ -62,7 +62,7 @@
               <span class="font-bold text-xs text-[var(--theme-text-title)]">{{ log.deviceName }}</span>
               <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]">{{ log.targetIp }}</span>
               <!-- Tags -->
-              <span v-for="tag in log.tags" :key="tag" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary-bg)] text-[var(--theme-primary)]">
+              <span v-for="tag in log.tags" :key="tag" class="px-2 py-0.5 rounded text-[10px] font-bold" :class="getTagBadgeClass(tag)">
                 {{ tag }}
               </span>
             </div>
@@ -151,7 +151,7 @@
 
           <div class="flex items-center justify-between text-xs text-[var(--theme-text-body)]">
             <span>{{ t('logs.insTarget') }} <code class="font-mono">{{ ins.targetDevice }}</code></span>
-            <span class="font-bold text-[var(--theme-primary)]">{{ t('logs.insVerdict') }} {{ ins.verdict }}</span>
+            <span class="font-bold" :class="getVerdictClass(ins.verdict)">{{ t('logs.insVerdict') }} {{ ins.verdict }}</span>
           </div>
           <p class="text-[11px] text-[var(--theme-text-muted)] leading-relaxed">{{ ins.detail }}</p>
         </div>
@@ -253,4 +253,29 @@ const filteredInspectors = computed(() => {
       i.tags.some((t) => t.toLowerCase().includes(q))
   );
 });
+
+function getTagBadgeClass(tag: string) {
+  const lower = tag.toLowerCase();
+  if (lower.includes('allow') || lower.includes('pass') || lower.includes('ok')) {
+    return 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20';
+  }
+  if (lower.includes('block') || lower.includes('fail') || lower.includes('critical')) {
+    return 'bg-rose-500/10 text-rose-500 border border-rose-500/20';
+  }
+  if (lower.includes('approval') || lower.includes('warn') || lower.includes('high')) {
+    return 'bg-amber-500/10 text-amber-500 border border-amber-500/20';
+  }
+  return 'bg-[var(--theme-primary-bg)] text-[var(--theme-primary)]';
+}
+
+function getVerdictClass(verdict: string) {
+  const v = (verdict || '').toUpperCase();
+  if (v.includes('PASS') || v.includes('ALLOW') || v.includes('OK')) {
+    return 'text-emerald-500';
+  }
+  if (v.includes('FAIL') || v.includes('BLOCK') || v.includes('VIOLATION')) {
+    return 'text-rose-500';
+  }
+  return 'text-amber-500';
+}
 </script>

@@ -119,27 +119,27 @@
       <div v-if="!isCollapsed" class="flex flex-col gap-1 text-[10px] text-[var(--theme-text-muted)] font-mono">
         <div class="flex items-center justify-between">
           <span>{{ settingsStore.agentMode === 'single' ? t('sidebar.status.unifiedAgent') : t('sidebar.status.dualAgent') }}</span>
-          <span class="text-[var(--theme-primary)] font-bold">
+          <span class="text-emerald-500 font-bold">
             {{ settingsStore.agentMode === 'single' ? t('sidebar.status.singleOnline') : t('sidebar.status.dualOnline') }}
           </span>
         </div>
         <div
           class="flex items-center justify-between p-2 -mx-1 rounded-xl border select-none shadow-sm transition-all"
-          :class="modeStore.backendOnline ? 'bg-[var(--theme-primary-bg)]/30 border-[var(--theme-primary-border)]' : 'bg-[var(--theme-danger-bg)]/30 border-[var(--theme-danger-border)]'"
+          :class="modeStore.backendOnline ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-rose-500/10 border-rose-500/30'"
         >
           <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full" :class="modeStore.backendOnline ? 'bg-[var(--theme-primary)] animate-pulse' : 'bg-[var(--theme-danger)]'"></span>
-            <span class="font-bold text-[11px]" :class="modeStore.backendOnline ? 'text-[var(--theme-primary)]' : 'text-[var(--theme-danger)]'">
+            <span class="w-2 h-2 rounded-full" :class="modeStore.backendOnline ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'"></span>
+            <span class="font-bold text-[11px]" :class="modeStore.backendOnline ? 'text-emerald-500' : 'text-rose-500'">
               {{ modeStore.backendOnline ? t('sidebar.status.live') : t('sidebar.status.offline') }}
             </span>
           </div>
-          <span class="text-[9px] px-1.5 py-0.5 rounded font-mono font-bold" :class="modeStore.backendOnline ? 'bg-[var(--theme-primary)] text-white' : 'bg-[var(--theme-danger)] text-white'">
+          <span class="text-[9px] px-1.5 py-0.5 rounded font-mono font-bold text-white" :class="modeStore.backendOnline ? 'bg-emerald-500' : 'bg-rose-500'">
             {{ modeStore.backendOnline ? ':8000' : 'OFFLINE' }}
           </span>
         </div>
         <div class="flex items-center justify-between">
           <span>{{ t('sidebar.status.temporal') }}</span>
-          <span class="text-[var(--theme-primary)]">:7233</span>
+          <span class="text-emerald-500 font-mono font-semibold">:7233</span>
         </div>
       </div>
 
@@ -147,11 +147,11 @@
       <div
         v-if="workflowStore.pendingApprovalsCount > 0"
         @click="selectTab('view-monitor')"
-        class="pending-alert-badge cursor-pointer p-2 rounded-lg bg-[var(--theme-danger-bg)] border border-[var(--theme-danger-border)] text-[var(--theme-danger)] flex items-center justify-between text-xs"
+        class="pending-alert-badge cursor-pointer p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-500 flex items-center justify-between text-xs"
         :title="t('sidebar.nav.monitor')"
       >
         <span v-if="!isCollapsed" class="font-semibold text-[11px]">{{ t('sidebar.pendingApproval') }}</span>
-        <span class="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-[var(--theme-danger)] text-white badge-count">
+        <span class="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-amber-500 text-white badge-count">
           {{ workflowStore.pendingApprovalsCount }}
         </span>
       </div>
@@ -179,10 +179,16 @@ const themeLabel = computed(() => {
       return "Warm";
     case "warm-dark":
       return "Warm Dark";
-    case "notion":
-      return "Notion";
-    case "notion-dark":
-      return "Notion Dark";
+    case "hzrukaze":
+      return "hzrukaze";
+    case "hzrukaze-dark":
+      return "hzrukaze Dark";
+    case "pure-light":
+      return "Pure Light";
+    case "pure-dark":
+      return "Pure Dark";
+    case "blue-pink":
+      return "Blue & Pink (MTF)";
     default:
       return "Warm";
   }

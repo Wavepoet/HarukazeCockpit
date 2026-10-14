@@ -16,7 +16,7 @@
           :class="[
             'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5',
             activeTab === 'ruleGroups'
-              ? 'bg-[var(--theme-primary)] text-white shadow-sm'
+              ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-sm'
               : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)]'
           ]"
         >
@@ -31,7 +31,7 @@
           :class="[
             'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5',
             activeTab === 'deviceGovernance'
-              ? 'bg-[var(--theme-primary)] text-white shadow-sm'
+              ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-sm'
               : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)]'
           ]"
         >
@@ -408,7 +408,7 @@
                   :class="[
                     'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all',
                     ruleScopeMode === 'group'
-                      ? 'bg-[var(--theme-primary)] text-white shadow-xs'
+                      ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
                       : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)]'
                   ]"
                 >
@@ -419,7 +419,7 @@
                   :class="[
                     'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all',
                     ruleScopeMode === 'all'
-                      ? 'bg-[var(--theme-primary)] text-white shadow-xs'
+                      ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
                       : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)]'
                   ]"
                 >

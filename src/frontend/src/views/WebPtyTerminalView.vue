@@ -136,15 +136,15 @@ const terminalCols = ref(80);
 const terminalRows = ref(24);
 
 const statusTextClass = computed(() => {
-  if (terminalClientStatus.value === "CONNECTED") return "text-[var(--theme-primary)]";
-  if (terminalClientStatus.value === "CONNECTING") return "text-[var(--theme-accent)]";
-  return "text-[var(--theme-danger)]";
+  if (terminalClientStatus.value === "CONNECTED") return "text-emerald-500 font-bold";
+  if (terminalClientStatus.value === "CONNECTING") return "text-amber-500 font-bold";
+  return "text-rose-500 font-bold";
 });
 
 const statusDotClass = computed(() => {
-  if (terminalClientStatus.value === "CONNECTED") return "bg-[var(--theme-primary)] animate-pulse";
-  if (terminalClientStatus.value === "CONNECTING") return "bg-[var(--theme-accent)] animate-ping";
-  return "bg-[var(--theme-danger)]";
+  if (terminalClientStatus.value === "CONNECTED") return "bg-emerald-500 animate-pulse";
+  if (terminalClientStatus.value === "CONNECTING") return "bg-amber-500 animate-ping";
+  return "bg-rose-500";
 });
 
 let term: Terminal | null = null;
@@ -208,11 +208,11 @@ function getXtermTheme(theme: string) {
       brightCyan: "#99f6e4",
       brightWhite: "#ffffff",
     };
-  } else if (theme === "notion-dark") {
+  } else if (theme === "hzrukaze-dark" || theme === "notion-dark") {
     return {
-      background: "#121212", // pitch dark notion canvas
+      background: "#121212", // pitch dark canvas
       foreground: "#ececec",
-      cursor: "#eb5757",     // notion red
+      cursor: "#eb5757",     // hzrukaze red
       cursorAccent: "#121212",
       selectionBackground: "rgba(235, 87, 87, 0.35)",
       selectionForeground: "#ffffff",
@@ -233,17 +233,92 @@ function getXtermTheme(theme: string) {
       brightCyan: "#22d3ee",
       brightWhite: "#ffffff",
     };
+  } else if (theme === "pure-light") {
+    return {
+      background: "#f8fafc", // ultra light canvas
+      foreground: "#0f172a",
+      cursor: "#0f172a",
+      cursorAccent: "#f8fafc",
+      selectionBackground: "rgba(15, 23, 42, 0.2)",
+      selectionForeground: "#000000",
+      black: "#1e293b",
+      red: "#ef4444",
+      green: "#10b981",
+      yellow: "#f59e0b",
+      blue: "#2563eb",
+      magenta: "#9333ea",
+      cyan: "#0891b2",
+      white: "#f8fafc",
+      brightBlack: "#64748b",
+      brightRed: "#dc2626",
+      brightGreen: "#059669",
+      brightYellow: "#d97706",
+      brightBlue: "#1d4ed8",
+      brightMagenta: "#7e22ce",
+      brightCyan: "#0e7490",
+      brightWhite: "#0f172a",
+    };
+  } else if (theme === "pure-dark") {
+    return {
+      background: "#000000", // true black
+      foreground: "#f8fafc",
+      cursor: "#ffffff",
+      cursorAccent: "#000000",
+      selectionBackground: "rgba(255, 255, 255, 0.3)",
+      selectionForeground: "#ffffff",
+      black: "#18181b",
+      red: "#ef4444",
+      green: "#10b981",
+      yellow: "#f59e0b",
+      blue: "#3b82f6",
+      magenta: "#c084fc",
+      cyan: "#06b6d4",
+      white: "#f8fafc",
+      brightBlack: "#52525b",
+      brightRed: "#f87171",
+      brightGreen: "#34d399",
+      brightYellow: "#fde047",
+      brightBlue: "#60a5fa",
+      brightMagenta: "#d8b4fe",
+      brightCyan: "#22d3ee",
+      brightWhite: "#ffffff",
+    };
+  } else if (theme === "blue-pink") {
+    return {
+      background: "#0f172a", // deep midnight slate
+      foreground: "#e2e8f0",
+      cursor: "#f5a9b8",     // MTF soft pink cursor
+      cursorAccent: "#0f172a",
+      selectionBackground: "rgba(91, 206, 250, 0.35)",
+      selectionForeground: "#ffffff",
+      black: "#1e293b",
+      red: "#f43f5e",
+      green: "#10b981",
+      yellow: "#fbbf24",
+      blue: "#5bcefa",       // MTF sky blue
+      magenta: "#f5a9b8",    // MTF soft pink
+      cyan: "#5bcefa",
+      white: "#f8fafc",
+      brightBlack: "#475569",
+      brightRed: "#fb7185",
+      brightGreen: "#34d399",
+      brightYellow: "#fde047",
+      brightBlue: "#7cd7fb",
+      brightMagenta: "#f8bec9",
+      brightCyan: "#7cd7fb",
+      brightWhite: "#ffffff",
+    };
   } else {
-    // Notion Minimalist
+    // hzrukaze Minimalist (notion)
     return {
       background: "#18181b", // deep zinc / obsidian
       foreground: "#f4f4f5",
-      cursor: "#eb5757",     // notion signature red
+      cursor: "#eb5757",     // hzrukaze signature red
       cursorAccent: "#18181b",
       selectionBackground: "rgba(235, 87, 87, 0.3)",
       selectionForeground: "#ffffff",
       black: "#27272a",
-      red: "#eb5757",        // notion red
+      red: "#eb5757",        // red
       green: "#10b981",      // emerald
       yellow: "#dfab01",     // amber
       blue: "#3b82f6",

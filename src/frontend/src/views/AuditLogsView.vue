@@ -14,9 +14,9 @@
         <button
           @click="auditStore.toggleBlockedFilter"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 border"
-          :class="auditStore.onlyBlocked ? 'bg-[var(--theme-danger-bg)] text-[var(--theme-danger)] border-[var(--theme-danger-border)]' : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-title)] border-[var(--theme-border)] hover:bg-[var(--theme-border-subtle)]'"
+          :class="auditStore.onlyBlocked ? 'bg-rose-500/10 text-rose-500 border-rose-500/20' : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-title)] border-[var(--theme-border)] hover:bg-[var(--theme-border-subtle)]'"
         >
-          <span class="w-2 h-2 rounded-full" :class="auditStore.onlyBlocked ? 'bg-[var(--theme-danger)]' : 'bg-gray-400'"></span>
+          <span class="w-2 h-2 rounded-full" :class="auditStore.onlyBlocked ? 'bg-rose-500' : 'bg-gray-400'"></span>
           <span>仅看阻断事件 (BLOCK)</span>
         </button>
 
@@ -155,9 +155,9 @@ const auditStore = useAuditStore();
 const selectedLog = ref<AuditRecordItem | null>(null);
 
 function getVerdictBadgeClass(verdict: string) {
-  if (verdict === "BLOCK") return "bg-red-100 text-red-700 border border-red-200";
-  if (verdict === "REQUIRE_APPROVAL") return "bg-amber-100 text-amber-800 border border-amber-200";
-  return "bg-emerald-100 text-emerald-700 border border-emerald-200";
+  if (verdict === "BLOCK") return "bg-rose-500/10 text-rose-500 border border-rose-500/20";
+  if (verdict === "REQUIRE_APPROVAL") return "bg-amber-500/10 text-amber-500 border border-amber-500/20";
+  return "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20";
 }
 
 function openReplay(log: AuditRecordItem) {

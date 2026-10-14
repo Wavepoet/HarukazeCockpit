@@ -10,7 +10,7 @@
       <div class="flex items-center gap-2.5">
         <button
           @click="showAddWidgetModal = true"
-          class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white shadow-sm flex items-center gap-1.5 transition-all"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] shadow-sm flex items-center gap-1.5 transition-all"
         >
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -55,7 +55,7 @@
       <div class="interactive-card p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between cursor-default">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-[var(--theme-text-muted)]">{{ t('dashboard.stat.devices') }}</span>
-          <span class="text-xs font-mono font-bold text-[var(--theme-primary)]">{{ connectionRate }}%</span>
+          <span class="text-xs font-mono font-bold" :class="connectionRateColorClass">{{ connectionRate }}%</span>
         </div>
         <div class="my-3 flex items-baseline gap-2">
           <span class="text-2xl font-bold text-[var(--theme-text-title)]">{{ deviceStore.devices.length }}</span>
@@ -108,7 +108,7 @@
       <div class="lg:col-span-2 p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between">
         <div class="flex items-center justify-between pb-3 border-b border-[var(--theme-border)]">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full" :class="displayThroughputBars.length > 0 ? 'bg-[var(--theme-primary)] animate-pulse' : 'bg-gray-400'"></span>
+            <span class="w-2.5 h-2.5 rounded-full" :class="displayThroughputBars.length > 0 ? 'bg-emerald-500 animate-pulse' : 'bg-gray-400'"></span>
             <span class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('dashboard.chart.title') }}</span>
           </div>
           <span class="text-xs text-[var(--theme-text-muted)] font-mono">{{ throughputStatusText }}</span>
@@ -162,7 +162,7 @@
                 <div class="text-xs font-bold text-[var(--theme-text-title)]">{{ widget.title }}</div>
                 <div class="text-[11px] text-[var(--theme-text-muted)] mt-0.5">{{ widget.desc }}</div>
               </div>
-              <span class="text-[10px] px-2 py-0.5 rounded font-mono bg-[var(--theme-primary-bg)] text-[var(--theme-primary)]">
+              <span class="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                 Active
               </span>
             </div>
@@ -236,6 +236,12 @@ const onlineDeviceCount = computed(() => {
 const connectionRate = computed(() => {
   if (deviceStore.devices.length === 0) return 100;
   return Math.round((onlineDeviceCount.value / deviceStore.devices.length) * 100);
+});
+
+const connectionRateColorClass = computed(() => {
+  if (connectionRate.value >= 90) return "text-emerald-500";
+  if (connectionRate.value >= 70) return "text-amber-500";
+  return "text-rose-500";
 });
 
 const allowedCount = computed(() => {

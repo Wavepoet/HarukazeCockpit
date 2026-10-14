@@ -9,7 +9,7 @@
       <div class="p-3.5 border-b border-[var(--theme-border)] flex items-center justify-between gap-2">
         <button
           @click="handleNewChat"
-          class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white text-xs font-semibold shadow-sm transition-all active:scale-[0.98]"
+          class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] text-xs font-semibold shadow-sm transition-all active:scale-[0.98]"
           :title="t('cockpit.session.new')"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
@@ -547,16 +547,16 @@
                   <div v-if="msg.gate.status === 'pending'" class="flex flex-col gap-3">
                     <div class="flex items-center justify-between">
                       <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[var(--theme-danger)] animate-ping"></span>
-                        <span class="font-bold text-xs text-[var(--theme-danger)]">{{ t('cockpit.gate.title') }}</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                        <span class="font-bold text-xs text-rose-500">{{ t('cockpit.gate.title') }}</span>
                       </div>
-                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-danger-bg)] text-[var(--theme-danger)] border border-[var(--theme-danger-border)]">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20">
                         {{ msg.gate.risk }}
                       </span>
                     </div>
 
                     <div class="text-xs text-[var(--theme-text-body)] leading-relaxed">
-                      匹配规则：<code class="font-mono text-[var(--theme-danger)]">{{ msg.gate.rule }}</code>
+                      匹配规则：<code class="font-mono text-rose-500">{{ msg.gate.rule }}</code>
                       <div class="text-[11px] text-[var(--theme-text-muted)] mt-1">
                         核心路由与 BGP 宣告变更严禁自动化静默下发，必须由运维工程师确认后方可调度 Temporal 工作流。
                       </div>
@@ -580,11 +580,11 @@
 
                   <!-- 已核准通过状态 -->
                   <div v-else-if="msg.gate.status === 'approved'" class="animate-decision-pop flex items-start gap-3">
-                    <div class="w-7 h-7 rounded-full bg-[var(--theme-primary)] text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+                    <div class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
                       ✓
                     </div>
                     <div class="flex flex-col">
-                      <span class="font-bold text-xs text-[var(--theme-primary)]">{{ t('cockpit.gate.approved') }}</span>
+                      <span class="font-bold text-xs text-emerald-500">{{ t('cockpit.gate.approved') }}</span>
                       <span class="text-xs text-[var(--theme-text-muted)] mt-0.5">
                         已向 Temporal 注入决策信号 <code>approval_decision -&gt; APPROVED</code>，工作流已恢复调度下发。
                       </span>
@@ -593,11 +593,11 @@
 
                   <!-- 已驳回阻断状态 -->
                   <div v-else class="animate-decision-pop flex items-start gap-3">
-                    <div class="w-7 h-7 rounded-full bg-[var(--theme-danger)] text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+                    <div class="w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
                       ✕
                     </div>
                     <div class="flex flex-col">
-                      <span class="font-bold text-xs text-[var(--theme-danger)]">{{ t('cockpit.gate.rejected') }}</span>
+                      <span class="font-bold text-xs text-rose-500">{{ t('cockpit.gate.rejected') }}</span>
                       <span class="text-xs text-[var(--theme-text-muted)] mt-0.5">
                         该指令下发已就地终止，审计系统已记录 <code>REJECTED</code> 阻断动作，防范网络震荡。
                       </span>
@@ -857,12 +857,12 @@ function formatMessageContent(raw: string): string {
 
 function getGateCardClass(status: string) {
   if (status === "approved") {
-    return "bg-[var(--theme-primary-bg)] border-[var(--theme-primary-border)]";
+    return "bg-emerald-500/10 border-emerald-500/20";
   }
   if (status === "rejected") {
-    return "bg-[var(--theme-danger-bg)] border-[var(--theme-danger-border)]";
+    return "bg-rose-500/10 border-rose-500/20";
   }
-  return "bg-[var(--theme-danger-bg)]/40 border-[var(--theme-danger-border)]";
+  return "bg-amber-500/10 border-amber-500/30";
 }
 
 const navigateToView = inject<(view: string) => void>("navigateToView");

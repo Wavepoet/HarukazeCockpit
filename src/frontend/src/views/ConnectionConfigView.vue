@@ -29,7 +29,7 @@
           <div class="flex items-center gap-2">
             <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('conn.tableTitle') }}</h2>
             <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]">
-              {{ t('conn.onlineDevices', { count: deviceStore.devices.length }) }}
+              {{ t('conn.onlineDevices', { count: onlineDevicesCount }) }}
             </span>
           </div>
 
@@ -91,7 +91,7 @@
           <button
             @click="selectedFilterTag = null"
             class="px-2 py-0.5 rounded-lg text-[11px] font-medium transition-all"
-            :class="selectedFilterTag === null ? 'bg-[var(--theme-primary)] text-white shadow-xs' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-body)] hover:bg-[var(--theme-border)]'"
+            :class="selectedFilterTag === null ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-body)] hover:bg-[var(--theme-border)]'"
           >
             {{ t('conn.filterAllTags') }}
           </button>
@@ -100,7 +100,7 @@
             :key="tagItem.name"
             @click="toggleTagFilter(tagItem.name)"
             class="px-2 py-0.5 rounded-lg text-[11px] font-mono transition-all flex items-center gap-1"
-            :class="selectedFilterTag === tagItem.name ? 'bg-[var(--theme-primary)] text-white shadow-xs' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-body)] hover:bg-[var(--theme-border)]'"
+            :class="selectedFilterTag === tagItem.name ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-body)] hover:bg-[var(--theme-border)]'"
           >
             <span>#{{ tagItem.name }}</span>
             <span class="text-[9px] opacity-75">({{ tagItem.count }})</span>
@@ -180,11 +180,11 @@
                 </td>
                 <td class="py-3.5 px-3">
                   <span
-                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
-                    :class="dev.status === 'online' ? 'bg-[var(--theme-primary-bg)] text-[var(--theme-primary)]' : 'bg-[var(--theme-danger-bg)] text-[var(--theme-danger)]'"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
+                    :class="dev.status === 'online' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : dev.status === 'warning' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30'"
                   >
-                    <span class="w-1.5 h-1.5 rounded-full" :class="dev.status === 'online' ? 'bg-[var(--theme-primary)]' : 'bg-[var(--theme-danger)]'"></span>
-                    {{ dev.status === 'online' ? (testedLatencies[dev.id] ? t('conn.statusLatency', { latency: testedLatencies[dev.id] }) : t('conn.statusReady')) : t('conn.statusOffline') }}
+                    <span class="w-1.5 h-1.5 rounded-full" :class="dev.status === 'online' ? 'bg-emerald-500 animate-pulse' : dev.status === 'warning' ? 'bg-amber-500 animate-ping' : 'bg-rose-500'"></span>
+                    {{ dev.status === 'online' ? (testedLatencies[dev.id] ? t('conn.statusLatency', { latency: testedLatencies[dev.id] }) : t('conn.statusReady')) : dev.status === 'warning' ? 'DEGRADED' : t('conn.statusOffline') }}
                   </span>
                 </td>
                 <td class="py-3.5 px-3 text-right">
@@ -313,7 +313,7 @@
                 @click="selectProtocol(p.id)"
                 class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-center transition-all flex flex-col items-center justify-center gap-0.5 border"
                 :class="newDevice.protocol === p.id
-                  ? 'bg-[var(--theme-primary)] text-white border-[var(--theme-primary)] shadow-sm'
+                  ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] border-[var(--theme-primary)] shadow-sm'
                   : 'bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-body)] hover:text-[var(--theme-text-title)] border-[var(--theme-border)] hover:bg-[var(--theme-border-subtle)]'"
               >
                 <span class="tracking-wide font-mono text-[11px]">{{ p.name }}</span>
@@ -867,6 +867,7 @@ const isDeleting = ref(false);
 const deletingDeviceId = ref<string | null>(null);
 const testingDeviceId = ref<string | null>(null);
 const testedLatencies = ref<Record<string, number>>({});
+const onlineDevicesCount = computed(() => deviceStore.devices.filter((d) => d.status === "online").length);
 
 // 搜索与 Tag 筛选逻辑
 const searchQuery = ref("");

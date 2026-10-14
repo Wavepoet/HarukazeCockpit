@@ -24,7 +24,7 @@
           :key="tab.id"
           @click="activeTab = tab.id"
           class="flex items-center gap-2 px-3 py-2 md:px-3.5 md:py-2.5 rounded-xl text-xs font-semibold transition-all text-left flex-shrink-0 whitespace-nowrap"
-          :class="activeTab === tab.id ? 'bg-[var(--theme-primary)] text-white shadow-sm' : 'text-[var(--theme-text-body)] hover:bg-[var(--theme-border-subtle)] hover:text-[var(--theme-text-title)]'"
+          :class="activeTab === tab.id ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-sm' : 'text-[var(--theme-text-body)] hover:bg-[var(--theme-border-subtle)] hover:text-[var(--theme-text-title)]'"
         >
           <span class="w-4 h-4 flex items-center justify-center flex-shrink-0">
             <component :is="tab.icon" class="w-4 h-4" />
@@ -43,88 +43,34 @@
               <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.theme.title') }}</h2>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
-              <!-- 1. 暖色仪表盘 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pt-1">
               <div
-                @click="themeStore.applyTheme('warm')"
+                v-for="item in themeOptions"
+                :key="item.id"
+                @click="themeStore.applyTheme(item.id)"
                 class="relative p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between gap-3 interactive-card"
-                :class="themeStore.currentTheme === 'warm' ? 'border-[var(--theme-primary)] bg-[var(--theme-primary-bg)]/20 shadow-md' : 'border-[var(--theme-border)] hover:border-[var(--theme-border-active)] bg-[var(--theme-bg-card-secondary)]'"
+                :class="themeStore.currentTheme === item.id ? `${item.activeBorder} ${item.activeBg} shadow-md` : 'border-[var(--theme-border)] hover:border-[var(--theme-border-active)] bg-[var(--theme-bg-card-secondary)]'"
               >
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
-                    <span class="w-3.5 h-3.5 rounded-full bg-[#d4a088] border border-black/10"></span>
-                    <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ t('settings.theme.warm') }}</span>
+                    <span class="w-3.5 h-3.5 rounded-full border" :style="{ backgroundColor: item.dotBg }" :class="item.dotBorder"></span>
+                    <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ t(item.nameKey) }}</span>
                   </div>
-                  <span v-if="themeStore.currentTheme === 'warm'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">{{ t('settings.theme.active') }}</span>
+                  <span
+                    v-if="themeStore.currentTheme === item.id"
+                    class="px-2 py-0.5 rounded text-[10px] font-bold shadow-xs"
+                    :class="[item.activeBadgeBg, item.activeBadgeText || 'text-white']"
+                  >
+                    {{ t('settings.theme.active') }}
+                  </span>
                 </div>
                 <div class="flex gap-1.5 pt-1">
-                  <span class="w-4 h-4 rounded-full bg-[#d4a088]"></span>
-                  <span class="w-4 h-4 rounded-full bg-[#faf8f5] border border-gray-300"></span>
-                  <span class="w-4 h-4 rounded-full bg-[#4a9d9a]"></span>
-                  <span class="w-4 h-4 rounded-full bg-[#c17767]"></span>
-                </div>
-              </div>
-
-              <!-- 2. 暖色暗色 -->
-              <div
-                @click="themeStore.applyTheme('warm-dark')"
-                class="relative p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between gap-3 interactive-card"
-                :class="themeStore.currentTheme === 'warm-dark' ? 'border-[var(--theme-primary)] bg-[var(--theme-primary-bg)]/20 shadow-md' : 'border-[var(--theme-border)] hover:border-[var(--theme-border-active)] bg-[var(--theme-bg-card-secondary)]'"
-              >
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2">
-                    <span class="w-3.5 h-3.5 rounded-full bg-[#1e1917] border border-[#56aba8]/60"></span>
-                    <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ t('settings.theme.warmDark') }}</span>
-                  </div>
-                  <span v-if="themeStore.currentTheme === 'warm-dark'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">{{ t('settings.theme.active') }}</span>
-                </div>
-                <div class="flex gap-1.5 pt-1">
-                  <span class="w-4 h-4 rounded-full bg-[#1e1917] border border-white/20"></span>
-                  <span class="w-4 h-4 rounded-full bg-[#2a221f] border border-white/10"></span>
-                  <span class="w-4 h-4 rounded-full bg-[#56aba8]"></span>
-                  <span class="w-4 h-4 rounded-full bg-[#d98573]"></span>
-                </div>
-              </div>
-
-              <!-- 3. Notion 极简风 -->
-              <div
-                @click="themeStore.applyTheme('notion')"
-                class="relative p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between gap-3 interactive-card"
-                :class="themeStore.currentTheme === 'notion' ? 'border-[#eb5757] bg-[#fdebec]/30 shadow-md' : 'border-[var(--theme-border)] hover:border-[var(--theme-border-active)] bg-[var(--theme-bg-card-secondary)]'"
-              >
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2">
-                    <span class="w-3.5 h-3.5 rounded-full bg-[#eb5757]"></span>
-                    <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ t('settings.theme.notion') }}</span>
-                  </div>
-                  <span v-if="themeStore.currentTheme === 'notion'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#eb5757] text-white">{{ t('settings.theme.active') }}</span>
-                </div>
-                <div class="flex gap-1.5 pt-1">
-                  <span class="w-4 h-4 rounded-full bg-[#f7f6f3] border border-gray-300"></span>
-                  <span class="w-4 h-4 rounded-full bg-[#ffffff] border border-gray-300"></span>
-                  <span class="w-4 h-4 rounded-full bg-[#eb5757]"></span>
-                  <span class="w-4 h-4 rounded-full bg-[#37352f]"></span>
-                </div>
-              </div>
-
-              <!-- 4. Notion 暗色 -->
-              <div
-                @click="themeStore.applyTheme('notion-dark')"
-                class="relative p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between gap-3 interactive-card"
-                :class="themeStore.currentTheme === 'notion-dark' ? 'border-[#eb5757] bg-[#eb5757]/15 shadow-md' : 'border-[var(--theme-border)] hover:border-[var(--theme-border-active)] bg-[var(--theme-bg-card-secondary)]'"
-              >
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2">
-                    <span class="w-3.5 h-3.5 rounded-full bg-[#191919] border border-[#eb5757]/60"></span>
-                    <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ t('settings.theme.notionDark') }}</span>
-                  </div>
-                  <span v-if="themeStore.currentTheme === 'notion-dark'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#eb5757] text-white">{{ t('settings.theme.active') }}</span>
-                </div>
-                <div class="flex gap-1.5 pt-1">
-                  <span class="w-4 h-4 rounded-full bg-[#191919] border border-white/20"></span>
-                  <span class="w-4 h-4 rounded-full bg-[#202020] border border-white/10"></span>
-                  <span class="w-4 h-4 rounded-full bg-[#eb5757]"></span>
-                  <span class="w-4 h-4 rounded-full bg-[#ececec]"></span>
+                  <span
+                    v-for="(color, cIdx) in item.palette"
+                    :key="cIdx"
+                    class="w-4 h-4 rounded-full border border-black/10 dark:border-white/10"
+                    :style="{ backgroundColor: color }"
+                  ></span>
                 </div>
               </div>
             </div>
@@ -149,15 +95,15 @@
 
             <div class="p-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <span class="w-3 h-3 rounded-full" :class="modeStore.backendOnline ? 'bg-[var(--theme-primary)] animate-pulse' : 'bg-[var(--theme-danger)]'"></span>
+                <span class="w-3 h-3 rounded-full" :class="modeStore.backendOnline ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'"></span>
                 <div class="flex flex-col">
                   <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-[var(--theme-text-title)]">
                       {{ modeStore.backendOnline ? t('settings.gateway.online') : t('settings.gateway.offline') }}
                     </span>
                     <span
-                      class="px-2 py-0.5 rounded text-[10px] font-bold"
-                      :class="modeStore.backendOnline ? 'bg-[var(--theme-primary-bg)] text-[var(--theme-primary)]' : 'bg-[var(--theme-danger-bg)] text-[var(--theme-danger)]'"
+                      class="px-2 py-0.5 rounded text-[10px] font-bold border"
+                      :class="modeStore.backendOnline ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30'"
                     >
                       {{ modeStore.backendOnline ? t('settings.gateway.healthy') : t('settings.gateway.unhealthy') }}
                     </span>
@@ -473,7 +419,7 @@
                     <span class="w-3.5 h-3.5 rounded-full bg-[var(--theme-primary)]"></span>
                     <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ t('settings.arch.single') }}</span>
                   </div>
-                  <span v-if="settingsStore.agentMode === 'single'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">{{ t('settings.arch.current') }}</span>
+                  <span v-if="settingsStore.agentMode === 'single'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-[var(--theme-primary-text)]">{{ t('settings.arch.current') }}</span>
                 </div>
                 <p class="text-xs text-[var(--theme-text-muted)] leading-relaxed">
                   {{ t('settings.arch.singleDesc') }}
@@ -491,7 +437,7 @@
                     <span class="w-3.5 h-3.5 rounded-full bg-blue-500"></span>
                     <span class="text-xs font-bold text-[var(--theme-text-title)]">{{ t('settings.arch.dual') }}</span>
                   </div>
-                  <span v-if="settingsStore.agentMode === 'dual'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-white">{{ t('settings.arch.current') }}</span>
+                  <span v-if="settingsStore.agentMode === 'dual'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--theme-primary)] text-[var(--theme-primary-text)]">{{ t('settings.arch.current') }}</span>
                 </div>
                 <p class="text-xs text-[var(--theme-text-muted)] leading-relaxed">
                   {{ t('settings.arch.dualDesc') }}
@@ -699,7 +645,7 @@
 
 <script setup lang="ts">
 import { ref, computed, h } from "vue";
-import { useThemeStore } from "../stores/themeStore";
+import { useThemeStore, type SkinTheme } from "../stores/themeStore";
 import { useModeStore } from "../stores/modeStore";
 import { useSettingsStore, type SkillItem } from "../stores/settingsStore";
 import { useI18n } from "../i18n";
@@ -710,6 +656,93 @@ const themeStore = useThemeStore();
 const modeStore = useModeStore();
 const settingsStore = useSettingsStore();
 const { t } = useI18n();
+
+interface ThemeOption {
+  id: SkinTheme;
+  nameKey: string;
+  dotBg: string;
+  dotBorder?: string;
+  palette: string[];
+  activeBorder: string;
+  activeBg: string;
+  activeBadgeBg: string;
+  activeBadgeText?: string;
+}
+
+const themeOptions: ThemeOption[] = [
+  {
+    id: "warm",
+    nameKey: "settings.theme.warm",
+    dotBg: "#d4a088",
+    dotBorder: "border-black/10",
+    palette: ["#d4a088", "#faf8f5", "#4a9d9a", "#c17767"],
+    activeBorder: "border-[#4a9d9a]",
+    activeBg: "bg-[#e6f4f3]/30",
+    activeBadgeBg: "bg-[#4a9d9a]",
+  },
+  {
+    id: "warm-dark",
+    nameKey: "settings.theme.warmDark",
+    dotBg: "#1e1917",
+    dotBorder: "border-[#56aba8]/60",
+    palette: ["#1e1917", "#2a221f", "#56aba8", "#d98573"],
+    activeBorder: "border-[#56aba8]",
+    activeBg: "bg-[#56aba8]/15",
+    activeBadgeBg: "bg-[#56aba8]",
+  },
+  {
+    id: "hzrukaze",
+    nameKey: "settings.theme.hzrukaze",
+    dotBg: "#eb5757",
+    dotBorder: "border-transparent",
+    palette: ["#f7f6f3", "#ffffff", "#eb5757", "#37352f"],
+    activeBorder: "border-[#eb5757]",
+    activeBg: "bg-[#fdebec]/40",
+    activeBadgeBg: "bg-[#eb5757]",
+  },
+  {
+    id: "hzrukaze-dark",
+    nameKey: "settings.theme.hzrukazeDark",
+    dotBg: "#191919",
+    dotBorder: "border-[#eb5757]/60",
+    palette: ["#191919", "#202020", "#eb5757", "#ececec"],
+    activeBorder: "border-[#eb5757]",
+    activeBg: "bg-[#eb5757]/15",
+    activeBadgeBg: "bg-[#eb5757]",
+  },
+  {
+    id: "pure-light",
+    nameKey: "settings.theme.pureLight",
+    dotBg: "#ffffff",
+    dotBorder: "border-black/30",
+    palette: ["#f8fafc", "#ffffff", "#18181b", "#64748b"],
+    activeBorder: "border-[#18181b]",
+    activeBg: "bg-black/5",
+    activeBadgeBg: "bg-[#18181b]",
+  },
+  {
+    id: "pure-dark",
+    nameKey: "settings.theme.pureDark",
+    dotBg: "#000000",
+    dotBorder: "border-white/40",
+    palette: ["#000000", "#09090b", "#ffffff", "#71717a"],
+    activeBorder: "border-white",
+    activeBg: "bg-white/10",
+    activeBadgeBg: "bg-white",
+    activeBadgeText: "text-black font-bold",
+  },
+  {
+    id: "blue-pink",
+    nameKey: "settings.theme.bluePink",
+    dotBg: "#5bcefa",
+    dotBorder: "border-[#f5a9b8]",
+    palette: ["#5bcefa", "#ffffff", "#f5a9b8", "#0f172a"],
+    activeBorder: "border-[#5bcefa]",
+    activeBg: "bg-[#5bcefa]/15",
+    activeBadgeBg: "bg-gradient-to-r from-[#5bcefa] to-[#f5a9b8]",
+    activeBadgeText: "text-slate-900 font-bold",
+  },
+];
 
 const activeTab = ref("system");
 const toastMessage = ref("");

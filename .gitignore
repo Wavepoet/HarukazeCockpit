@@ -87,3 +87,8 @@ data/reports/*
 
 # Process PID files
 *.pid
+
+# docs
+docs/video_demo
+docs/report
+docs/report_assets

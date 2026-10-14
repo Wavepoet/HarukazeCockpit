@@ -13,7 +13,7 @@
           :key="subTab.id"
           @click="activeSubTab = subTab.id"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5"
-          :class="activeSubTab === subTab.id ? 'bg-[var(--theme-primary)] text-white shadow-sm' : 'text-[var(--theme-text-body)] hover:text-[var(--theme-text-title)]'"
+          :class="activeSubTab === subTab.id ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-sm' : 'text-[var(--theme-text-body)] hover:text-[var(--theme-text-title)]'"
         >
           <span>{{ subTab.label }}</span>
           <span
@@ -119,7 +119,7 @@
       <!-- 2. 警告界面 (实时异常与高危阻断事件聚合) -->
       <div v-else-if="activeSubTab === 'alerts'" class="space-y-4">
         <div v-if="securityAlerts.length === 0" class="p-12 text-center rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-muted)] text-xs space-y-2">
-          <div class="w-10 h-10 rounded-full bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] mx-auto flex items-center justify-center font-bold mb-2">
+          <div class="w-10 h-10 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 mx-auto flex items-center justify-center font-bold mb-2">
             ✓
           </div>
           <div class="font-bold text-sm text-[var(--theme-text-title)]">{{ t('monitor.emptyAlertsTitle') }}</div>
@@ -136,7 +136,7 @@
             <div class="flex items-center gap-2">
               <span
                 class="px-2 py-0.5 rounded text-[10px] font-bold"
-                :class="alert.level === 'P0' ? 'bg-[var(--theme-danger-bg)] text-[var(--theme-danger)] border border-[var(--theme-danger-border)]' : 'bg-[var(--theme-accent-bg)] text-[#9c6c22]'"
+                :class="alert.level === 'P0' ? 'bg-rose-500/10 text-rose-500 border border-rose-500/20' : 'bg-amber-500/10 text-amber-500 border border-amber-500/20'"
               >
                 {{ t('monitor.severeAlert', { level: alert.level }) }}
               </span>
@@ -144,14 +144,14 @@
               <span class="text-[11px] font-mono text-[var(--theme-text-muted)]">{{ alert.target }}</span>
             </div>
             <div class="text-xs text-[var(--theme-text-body)]">
-              {{ t('monitor.matchedRule') }}<code class="font-mono text-[var(--theme-danger)] bg-[var(--theme-border-subtle)] px-1.5 py-0.5 rounded">{{ alert.matchedCommand }}</code>
+              {{ t('monitor.matchedRule') }}<code class="font-mono text-rose-500 bg-[var(--theme-border-subtle)] px-1.5 py-0.5 rounded">{{ alert.matchedCommand }}</code>
             </div>
             <p class="text-[11px] text-[var(--theme-text-muted)]">{{ alert.detail }}</p>
           </div>
 
           <div class="flex items-center gap-2 flex-shrink-0">
             <span class="text-xs font-mono text-[var(--theme-text-muted)]">{{ alert.timestamp }}</span>
-            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[var(--theme-danger-bg)] text-[var(--theme-danger)]">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20">
               {{ t('monitor.blocked') }}
             </span>
           </div>
@@ -168,9 +168,9 @@
           <div class="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
             <div>
               <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-[var(--theme-danger)]">{{ t('monitor.needReview') }}</span>
+                <span class="text-xs font-bold text-amber-500">{{ t('monitor.needReview') }}</span>
                 <span class="text-sm font-bold text-[var(--theme-text-title)]">{{ run.name }}</span>
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--theme-danger-bg)] text-[var(--theme-danger)]">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-rose-500/10 text-rose-500 border border-rose-500/20">
                   {{ run.pending_approval?.risk_level || 'CRITICAL' }}
                 </span>
               </div>

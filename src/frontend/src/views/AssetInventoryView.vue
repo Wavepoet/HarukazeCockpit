@@ -48,8 +48,8 @@
 
             <!-- 在线状态点 -->
             <span
-              class="px-2 py-0.5 rounded text-[10px] font-bold"
-              :class="dev.status === 'online' ? 'bg-[var(--theme-primary-bg)] text-[var(--theme-primary)]' : 'bg-[var(--theme-danger-bg)] text-[var(--theme-danger)]'"
+              class="px-2 py-0.5 rounded text-[10px] font-bold border"
+              :class="dev.status === 'online' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : dev.status === 'warning' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30'"
             >
               {{ dev.status.toUpperCase() }}
             </span>
@@ -71,7 +71,12 @@
             </div>
             <div class="col-span-2 flex flex-col pt-1 border-t border-[var(--theme-border)]">
               <span class="text-[10px] text-[var(--theme-text-muted)]">BGP / 路由状态</span>
-              <span class="font-mono text-[11px] text-[var(--theme-primary)] truncate">{{ dev.bgp_state }}</span>
+              <span
+                class="font-mono text-[11px] font-bold truncate"
+                :class="dev.bgp_state?.toLowerCase().includes('established') ? 'text-emerald-500' : (dev.bgp_state?.toLowerCase().includes('idle') || dev.bgp_state?.toLowerCase().includes('down')) ? 'text-rose-500' : 'text-amber-500'"
+              >
+                {{ dev.bgp_state }}
+              </span>
             </div>
           </div>
 

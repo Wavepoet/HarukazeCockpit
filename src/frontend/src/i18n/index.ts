@@ -41,8 +41,13 @@ export const translations: Record<SupportedLanguage, Record<string, string>> = {
     "settings.theme.title": "界面皮肤与视觉主题",
     "settings.theme.warm": "暖色仪表盘",
     "settings.theme.warmDark": "暖色暗色",
-    "settings.theme.notion": "Notion 极简风",
-    "settings.theme.notionDark": "Notion 暗色",
+    "settings.theme.hzrukaze": "hzrukaze 极简风",
+    "settings.theme.hzrukazeDark": "hzrukaze 暗色",
+    "settings.theme.notion": "hzrukaze 极简风",
+    "settings.theme.notionDark": "hzrukaze 暗色",
+    "settings.theme.pureLight": "亮色纯白黑",
+    "settings.theme.pureDark": "暗色纯黑白",
+    "settings.theme.bluePink": "蓝白粉 (MTF)",
     "settings.theme.active": "使用中",
 
     // 网关健康
@@ -585,8 +590,13 @@ export const translations: Record<SupportedLanguage, Record<string, string>> = {
     "settings.theme.title": "UI Themes & Appearance",
     "settings.theme.warm": "Warm Dashboard",
     "settings.theme.warmDark": "Warm Dark",
-    "settings.theme.notion": "Notion Minimalist",
-    "settings.theme.notionDark": "Notion Dark",
+    "settings.theme.hzrukaze": "hzrukaze Minimalist",
+    "settings.theme.hzrukazeDark": "hzrukaze Dark",
+    "settings.theme.notion": "hzrukaze Minimalist",
+    "settings.theme.notionDark": "hzrukaze Dark",
+    "settings.theme.pureLight": "Pure Light (Monochrome)",
+    "settings.theme.pureDark": "Pure Dark (OLED)",
+    "settings.theme.bluePink": "Blue & Pink (MTF Pride)",
     "settings.theme.active": "Active",
 
     // 网关健康
