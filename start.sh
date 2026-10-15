@@ -37,7 +37,17 @@ if [ ${#MISSING_TOOLS[@]} -ne 0 ]; then
 fi
 echo "    ✔ Docker, uv, Node, npm 检查通过"
 
-mkdir -p "${PROJECT_ROOT}/data/logs"
+# 初始化存储与日志目录并确保权限
+mkdir -p "${PROJECT_ROOT}/data/logs" "${PROJECT_ROOT}/data/storage/openbao" "${PROJECT_ROOT}/data/storage/postgres"
+chmod 777 "${PROJECT_ROOT}/data/storage/openbao" 2>/dev/null || true
+
+# 自动自愈: 检查并安装前端依赖 (全新设备初次克隆)
+if [ ! -d "${PROJECT_ROOT}/src/frontend/node_modules" ]; then
+  echo "    ⚠ 检测到全新设备尚未安装前端依赖 (src/frontend/node_modules 缺失)"
+  echo "    正在自动执行 'npm install' 进行环境自愈安装..."
+  (cd "${PROJECT_ROOT}/src/frontend" && npm install)
+  echo "    ✔ 前端依赖环境自动安装完毕"
+fi
 
 # 2. 启动 PostgreSQL 容器并等待就绪
 echo "==> [2/5] 启动 PostgreSQL 16 核心数据库容器..."
@@ -62,15 +72,11 @@ if [ "${DB_READY}" != "true" ]; then
   exit 1
 fi
 echo "    ✔ PostgreSQL 数据库已就绪 (端口 5432)"
-echo "    启动 OpenBao 凭据金库容器..."
+echo "    启动 OpenBao 凭据金库容器 (持久化文件存储)..."
+mkdir -p "${PROJECT_ROOT}/data/storage/openbao" && chmod 777 "${PROJECT_ROOT}/data/storage/openbao" 2>/dev/null || true
 docker compose -f src/docker-compose/openbao/compose.yaml up -d
-for i in {1..20}; do
-  if curl -s http://127.0.0.1:8200/v1/sys/health | grep -q '"initialized":true'; then
-    break
-  fi
-  sleep 0.5
-done
-echo "    ✔ OpenBao 凭据金库已就绪 (端口 8200)"
+(cd "${PROJECT_ROOT}/src/backend" && uv run python -m scripts.init_vault)
+echo "    ✔ OpenBao 凭据金库已就绪 (端口 8200，持久化存储)"
 echo "    启动 Temporal 工作流编排引擎容器 (端口 7233 与 Web UI 8088)..."
 docker compose up -d temporal temporal-ui
 for i in {1..30}; do
@@ -131,6 +137,7 @@ echo "  * 🌐 Web 驾驶舱界面 : http://localhost:5173"
 echo "  * 📖 API 交互文档   : http://localhost:8000/docs"
 echo "  * 🩺 系统健康探测   : http://localhost:8000/api/v1/health"
 echo "  * ⏱️ Temporal 控制台: http://localhost:8088"
+echo "  * 🚀 极速体检/冒烟  : ./doctor.sh --smoke"
 echo "  * 📋 后端实时日志   : data/logs/backend.log"
 echo "  * 📋 前端实时日志   : data/logs/frontend.log"
 echo "============================================================"

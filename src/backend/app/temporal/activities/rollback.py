@@ -9,7 +9,7 @@ from temporalio import activity
 from app.adapters.gateway import DeviceAdapterGateway
 from app.db.session import AsyncSessionLocal
 from app.models.device import DeviceAsset
-from app.services.vault import get_vault_client
+from app.services.device_service import resolve_device_credentials
 from app.temporal.schemas import RollbackActivityInput, RollbackActivityResult
 
 logger = logging.getLogger(__name__)
@@ -62,10 +62,9 @@ async def compensate_device_rollback(
             )
 
         creds = None
-        if device.credential_ref:
+        if device.credential_ref or device.encrypted_credentials:
             try:
-                vault_client = get_vault_client()
-                creds = await vault_client.read_credentials(device.credential_ref)
+                creds = await resolve_device_credentials(device, session=session)
             except Exception as exc:  # noqa: BLE001
                 logger.warning("Could not read credentials for device %s: %s", device.name, exc)
 

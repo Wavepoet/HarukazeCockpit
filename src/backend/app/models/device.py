@@ -86,6 +86,11 @@ class DeviceAsset(Base, TimestampMixin):
         default=dict,
         comment="Extended custom attributes or labels",
     )
+    encrypted_credentials: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+        comment="Local AES-256-GCM encrypted backup of credentials for self-healing",
+    )
     inspection_profile_id: Mapped[int | None] = mapped_column(
         Integer,
         ForeignKey("inspection_profiles.id", ondelete="SET NULL"),

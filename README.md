@@ -18,8 +18,20 @@
 
 ## ⚡ 快速上手 (Quick Start)
 
-### 1. 一键全栈启动
-在项目根目录下直接运行一键启动脚本，即可自动完成 Docker 数据库拉起、表结构迁移、FastAPI 后端启动与 Vite 前端服务联通：
+### 1. 迁移与环境极速体检 (可选/推荐)
+在新设备克隆仓库后，仅需 1 秒即可快速检测环境依赖与端口占用，确保平滑迁移：
+
+```bash
+./doctor.sh
+```
+
+若需在新设备启动后验证全链路健康状态，可运行秒级冒烟测试：
+```bash
+./doctor.sh --smoke
+```
+
+### 2. 一键全栈启动 (具备开箱自愈能力)
+在项目根目录下直接运行一键启动脚本，系统将**自动检测并补齐缺失的前端依赖环境 (`npm install`)**、初始化存储卷读写权限、拉起 Docker 容器集群（PostgreSQL、OpenBao、Temporal）、执行数据库版本迁移，并启动 FastAPI 与 Vite：
 
 ```bash
 ./start.sh
@@ -29,18 +41,19 @@
 * **🌐 Web 智能驾驶舱**：[http://localhost:5173](http://localhost:5173)
 * **📖 后端 API 交互文档 (Swagger)**：[http://localhost:8000/docs](http://localhost:8000/docs)
 * **🩺 系统健康探测**：[http://localhost:8000/api/v1/health](http://localhost:8000/api/v1/health)
+* **⏱️ Temporal 控制台**：[http://localhost:8088](http://localhost:8088)
 
-### 2. 切换 Mock / Live 模式
+### 3. 切换 Mock / Live 模式
 * 系统默认优先提供 **Mock 本地虚拟环回演示模式**，开箱即可体验所有图表交互、双 Agent 协同与命令防御拆弹效果。
 * 若要切换到 **Live 真实直连模式**，只需进入 Web 界面的左侧 **设置 (Settings)** 页面，将“运行模式”切换为 **Live 网关直连模式** 即可实时加载真实的 PostgreSQL 数据库资产、安全规则与 Web-PTY 终端会话。
 
-### 3. 一键停止与资源清理
+### 4. 一键停止与资源清理
 需要暂停服务或释放端口时，在根目录下运行停止脚本：
 
 ```bash
 ./stop.sh
 ```
-该脚本将优雅终止后台运行的前后端进程，释放 8000 与 5173 端口，并安全挂起 PostgreSQL 数据库容器。
+该脚本将优雅终止后台运行的前后端进程，释放 8000 与 5173 端口，并安全挂起基础设施容器。
 
 ---
 

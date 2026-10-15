@@ -11,7 +11,7 @@ from app.adapters.base import DeviceAdapterError
 from app.adapters.gateway import DeviceAdapterGateway
 from app.db.session import AsyncSessionLocal
 from app.models.device import DeviceAsset
-from app.services.vault import get_vault_client
+from app.services.device_service import resolve_device_credentials
 from app.temporal.schemas import (
     ExecuteCommandsActivityInput,
     ExecuteCommandsActivityResult,
@@ -45,13 +45,12 @@ async def execute_device_commands(
             )
 
         creds = None
-        if device.credential_ref:
+        if device.credential_ref or device.encrypted_credentials:
             try:
-                vault_client = get_vault_client()
-                creds = await vault_client.read_credentials(device.credential_ref)
+                creds = await resolve_device_credentials(device, session=session)
             except Exception as exc:  # noqa: BLE001
                 logger.warning(
-                    "Failed to fetch credentials for device %s from vault: %s",
+                    "Failed to fetch credentials for device %s: %s",
                     device.name,
                     exc,
                 )

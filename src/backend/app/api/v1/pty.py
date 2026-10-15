@@ -14,6 +14,7 @@ from app.db.session import get_db_session
 from app.models.device import DeviceAsset
 from app.rules.engine import RuleEngine
 from app.services.audit_service import AuditService
+from app.services.device_service import resolve_device_credentials
 from app.services.vault import OpenBaoClient, get_vault_client
 from app.terminal.session import TerminalSessionManager
 
@@ -65,9 +66,9 @@ async def _handle_terminal_session(
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Protocol unsupported for terminal")
         return
 
-    # 2. Retrieve credentials just-in-time from OpenBao
+    # 2. Retrieve credentials just-in-time from OpenBao (with DB fallback and auto-rehydration)
     try:
-        creds = await vault_client.read_credentials(device.credential_ref)
+        creds = await resolve_device_credentials(device, session=db, vault_client=vault_client)
     except Exception as exc:  # noqa: BLE001
         logger.error("Failed to read credentials for device %s: %s", device_id, exc)
         await websocket.send_text(json.dumps({"error": "Failed to read device credentials"}))

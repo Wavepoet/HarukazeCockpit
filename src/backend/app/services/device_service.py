@@ -19,8 +19,9 @@ from app.rules.models import ApprovalRequiredError, SecurityBlockError
 from app.rules.registry import RuleRegistry
 from app.rules.sync import find_project_rules_dir
 from app.rules.yaml_store import load_rules_from_directory
+from app.core.security import decrypt_credentials, encrypt_credentials
 from app.services.audit_service import AuditService
-from app.services.vault import OpenBaoClient, get_vault_client
+from app.services.vault import OpenBaoClient, VaultSecretNotFoundError, get_vault_client
 
 logger = logging.getLogger(__name__)
 
@@ -73,11 +74,13 @@ class DeviceService:
     ) -> DeviceAsset:
         """Create a new device asset, storing credentials in OpenBao and retaining only the reference in PostgreSQL."""
         final_credential_ref = credential_ref
+        encrypted_backup = None
 
         if credentials:
             clean_name = re.sub(r"[^\w\.-]", "_", name).strip(".") or "device"
             secret_subpath = f"devices/{clean_name}_{uuid.uuid4().hex[:8]}"
             final_credential_ref = await self.vault_client.write_credentials(secret_subpath, credentials)
+            encrypted_backup = encrypt_credentials(credentials)
 
         if not final_credential_ref:
             raise ValueError("Either credentials or an existing credential_ref must be provided")
@@ -85,6 +88,8 @@ class DeviceService:
         merged_meta = dict(extra_metadata or {})
         if protocol_options:
             merged_meta["protocol_options"] = protocol_options
+        if credentials and credentials.get("username"):
+            merged_meta["username"] = credentials["username"]
 
         device = DeviceAsset(
             name=name,
@@ -95,6 +100,7 @@ class DeviceService:
             platform=platform,
             auth_type=auth_type,
             credential_ref=final_credential_ref,
+            encrypted_credentials=encrypted_backup,
             description=description,
             extra_metadata=merged_meta,
             status="offline",
@@ -164,17 +170,43 @@ class DeviceService:
             current_meta["protocol_options"] = protocol_options
             device.extra_metadata = current_meta
 
-        if credentials:
-            clean_name = re.sub(r"[^\w\.-]", "_", device.name).strip(".") or "device"
-            secret_subpath = f"devices/{clean_name}_{uuid.uuid4().hex[:8]}"
-            new_ref = await self.vault_client.write_credentials(secret_subpath, credentials)
-            old_ref = device.credential_ref
-            if old_ref and old_ref != new_ref:
+        if credentials is not None:
+            # Filter non-empty update fields
+            effective_updates = {
+                k: v
+                for k, v in credentials.items()
+                if v is not None and (not isinstance(v, str) or v.strip() != "")
+            }
+
+            existing_creds: dict[str, Any] = {}
+            if device.credential_ref or device.encrypted_credentials:
                 try:
-                    await self.vault_client.delete_credentials(old_ref)
+                    existing_creds = await self.resolve_credentials(session, device)
                 except Exception as exc:  # noqa: BLE001
-                    logger.warning("Failed to purge old credential %s: %s", old_ref, exc)
-            device.credential_ref = new_ref
+                    logger.warning("Could not resolve existing credentials during update for device %s: %s", device.name, exc)
+                    existing_creds = {}
+
+            # If new effective fields provided or no existing creds, write updated secret
+            if effective_updates or (not existing_creds and credentials):
+                merged_creds = dict(existing_creds)
+                merged_creds.update(effective_updates if effective_updates else credentials)
+
+                clean_name = re.sub(r"[^\w\.-]", "_", device.name).strip(".") or "device"
+                secret_subpath = f"devices/{clean_name}_{uuid.uuid4().hex[:8]}"
+                new_ref = await self.vault_client.write_credentials(secret_subpath, merged_creds)
+                old_ref = device.credential_ref
+                if old_ref and old_ref != new_ref:
+                    try:
+                        await self.vault_client.delete_credentials(old_ref)
+                    except Exception as exc:  # noqa: BLE001
+                        logger.warning("Failed to purge old credential %s: %s", old_ref, exc)
+                device.credential_ref = new_ref
+                device.encrypted_credentials = encrypt_credentials(merged_creds)
+
+                if merged_creds.get("username"):
+                    current_meta = dict(device.extra_metadata or {})
+                    current_meta["username"] = merged_creds["username"]
+                    device.extra_metadata = current_meta
         elif credential_ref is not None:
             device.credential_ref = credential_ref
 
@@ -182,6 +214,52 @@ class DeviceService:
         await session.refresh(device)
         logger.info("Updated device asset %s (ID: %d, ref: %s)", device.name, device.id, device.credential_ref)
         return device
+
+    async def resolve_credentials(
+        self,
+        session: AsyncSession | None,
+        device: DeviceAsset,
+    ) -> dict[str, Any]:
+        """Resolve device credentials from OpenBao, falling back to encrypted DB backup if missing."""
+        if device.credential_ref:
+            try:
+                return await self.vault_client.read_credentials(device.credential_ref)
+            except VaultSecretNotFoundError:
+                logger.warning(
+                    "Credential ref %s for device %s not found in OpenBao. Checking local encrypted backup.",
+                    device.credential_ref,
+                    device.name,
+                )
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(
+                    "Error reading credential ref %s for device %s from OpenBao: %s. Checking local encrypted backup.",
+                    device.credential_ref,
+                    device.name,
+                    exc,
+                )
+
+        if device.encrypted_credentials:
+            try:
+                decrypted = decrypt_credentials(device.encrypted_credentials)
+                if decrypted:
+                    logger.info("Successfully recovered credentials for device %s from encrypted DB backup", device.name)
+                    try:
+                        clean_name = re.sub(r"[^\w\.-]", "_", device.name).strip(".") or "device"
+                        secret_subpath = f"devices/{clean_name}_{uuid.uuid4().hex[:8]}"
+                        new_ref = await self.vault_client.write_credentials(secret_subpath, decrypted)
+                        device.credential_ref = new_ref
+                        if session:
+                            session.add(device)
+                            await session.commit()
+                            await session.refresh(device)
+                        logger.info("Auto-rehydrated secret into OpenBao at %s for device %s", new_ref, device.name)
+                    except Exception as rehydrate_err:  # noqa: BLE001
+                        logger.warning("Failed to auto-rehydrate OpenBao for device %s: %s", device.name, rehydrate_err)
+                    return decrypted
+            except Exception as dec_err:  # noqa: BLE001
+                logger.error("Failed to decrypt credentials backup for device %s: %s", device.name, dec_err)
+
+        raise VaultSecretNotFoundError(f"Credentials not found for device {device.name} (ref: {device.credential_ref})")
 
     async def get_device(self, session: AsyncSession, device_id: int) -> DeviceAsset | None:
         """Retrieve a device asset by primary key ID."""
@@ -249,7 +327,7 @@ class DeviceService:
         latency_ms = 0.0
 
         try:
-            creds = await self.vault_client.read_credentials(device.credential_ref)
+            creds = await self.resolve_credentials(session, device)
             adapter = self.gateway.create_adapter(device, credentials=creds, timeout=10.0)
             start_t = time.perf_counter()
             async with adapter:
@@ -288,7 +366,7 @@ class DeviceService:
             raise DeviceNotFoundError(f"Device asset {device_id} not found")
 
         # 1. Fetch credentials into transient stack memory
-        creds = await self.vault_client.read_credentials(device.credential_ref)
+        creds = await self.resolve_credentials(session, device)
 
         # 2. Execute via Gateway (includes RuleEngine evaluation)
         try:
@@ -355,3 +433,14 @@ class DeviceService:
             )
             await session.commit()
             raise
+
+
+async def resolve_device_credentials(
+    device: DeviceAsset,
+    session: AsyncSession | None = None,
+    vault_client: OpenBaoClient | None = None,
+) -> dict[str, Any]:
+    """Helper function to resolve credentials for a device with DB fallback and auto-rehydration."""
+    svc = DeviceService(vault_client=vault_client)
+    return await svc.resolve_credentials(session, device)
+

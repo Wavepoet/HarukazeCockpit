@@ -478,7 +478,7 @@
           <div class="sm:col-span-2">
             <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formIpPort') }}</label>
             <div class="flex gap-2">
-              <input v-model="newDevice.ip" type="text" placeholder="10.10.3.1" class="mt-1 flex-1 px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none font-mono" />
+              <input v-model="newDevice.ip" type="text" placeholder="如：192.168.1.100" class="mt-1 flex-1 px-3 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] focus:outline-none font-mono placeholder:text-[var(--theme-text-muted)]" />
               <div class="flex items-center gap-1.5 mt-1">
                 <span class="text-xs text-[var(--theme-text-muted)]">:</span>
                 <input
@@ -508,23 +508,35 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formUser') }}</label>
-                  <input v-model="newDevice.username" type="text" placeholder="admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                  <input v-model="newDevice.username" type="text" placeholder="如：root 或 admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none placeholder:text-[var(--theme-text-muted)]" />
                 </div>
                 <div>
                   <div class="flex items-center justify-between">
                     <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPassword') }}</label>
                     <span v-if="modalMode === 'edit'" class="text-[9px] text-[var(--theme-text-muted)]">{{ t('conn.passwordKeepHint') }}</span>
                   </div>
-                  <input v-model="newDevice.password" type="password" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                  <div class="relative mt-1">
+                    <input v-model="newDevice.password" :type="showPassword ? 'text' : 'password'" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="w-full pr-9 px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none placeholder:text-[var(--theme-text-muted)] font-mono" />
+                    <button type="button" @click="showPassword = !showPassword" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] transition-colors p-0.5 cursor-pointer" :title="showPassword ? '隐藏密码' : '显示密码'">
+                      <svg v-if="showPassword" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </button>
+                  </div>
                 </div>
               </div>
               <div>
                 <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formEnableSecret') }}</label>
-                <input v-model="newDevice.enable_secret" type="password" placeholder="特权 enable 密码 (可选)" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                <div class="relative mt-1">
+                  <input v-model="newDevice.enable_secret" :type="showEnableSecret ? 'text' : 'password'" placeholder="特权 enable 密码 (可选)" class="w-full pr-9 px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none placeholder:text-[var(--theme-text-muted)] font-mono" />
+                  <button type="button" @click="showEnableSecret = !showEnableSecret" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] transition-colors p-0.5 cursor-pointer" :title="showEnableSecret ? '隐藏密码' : '显示密码'">
+                    <svg v-if="showEnableSecret" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                  </button>
+                </div>
               </div>
               <div>
                 <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPrivateKey') }}</label>
-                <textarea v-model="newDevice.private_key" rows="2" placeholder="-----BEGIN OPENSSH PRIVATE KEY----- (可选)" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none font-mono text-[11px] resize-none"></textarea>
+                <textarea v-model="newDevice.private_key" rows="2" placeholder="-----BEGIN OPENSSH PRIVATE KEY----- (可选)" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none font-mono text-[11px] resize-none placeholder:text-[var(--theme-text-muted)]"></textarea>
               </div>
             </div>
 
@@ -533,14 +545,20 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formUser') }}</label>
-                  <input v-model="newDevice.username" type="text" placeholder="admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                  <input v-model="newDevice.username" type="text" placeholder="如：root 或 admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none placeholder:text-[var(--theme-text-muted)]" />
                 </div>
                 <div>
                   <div class="flex items-center justify-between">
                     <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPassword') }}</label>
                     <span v-if="modalMode === 'edit'" class="text-[9px] text-[var(--theme-text-muted)]">{{ t('conn.passwordKeepHint') }}</span>
                   </div>
-                  <input v-model="newDevice.password" type="password" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                  <div class="relative mt-1">
+                    <input v-model="newDevice.password" :type="showPassword ? 'text' : 'password'" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="w-full pr-9 px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none placeholder:text-[var(--theme-text-muted)] font-mono" />
+                    <button type="button" @click="showPassword = !showPassword" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] transition-colors p-0.5 cursor-pointer" :title="showPassword ? '隐藏密码' : '显示密码'">
+                      <svg v-if="showPassword" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </button>
+                  </div>
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -570,7 +588,7 @@
                 </div>
                 <div>
                   <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formUser') }}</label>
-                  <input v-model="newDevice.username" type="text" placeholder="admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                  <input v-model="newDevice.username" type="text" placeholder="如：root 或 admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none placeholder:text-[var(--theme-text-muted)]" />
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -579,11 +597,23 @@
                     <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPassword') }}</label>
                     <span v-if="modalMode === 'edit'" class="text-[9px] text-[var(--theme-text-muted)]">{{ t('conn.passwordKeepHint') }}</span>
                   </div>
-                  <input v-model="newDevice.password" type="password" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                  <div class="relative mt-1">
+                    <input v-model="newDevice.password" :type="showPassword ? 'text' : 'password'" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="w-full pr-9 px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none placeholder:text-[var(--theme-text-muted)] font-mono" />
+                    <button type="button" @click="showPassword = !showPassword" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] transition-colors p-0.5 cursor-pointer" :title="showPassword ? '隐藏密码' : '显示密码'">
+                      <svg v-if="showPassword" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formToken') }}</label>
-                  <input v-model="newDevice.token" type="password" placeholder="Bearer Token (可选)" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none font-mono" />
+                  <div class="relative mt-1">
+                    <input v-model="newDevice.token" :type="showToken ? 'text' : 'password'" placeholder="Bearer Token (可选)" class="w-full pr-9 px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none font-mono placeholder:text-[var(--theme-text-muted)]" />
+                    <button type="button" @click="showToken = !showToken" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] transition-colors p-0.5 cursor-pointer" :title="showToken ? '隐藏令牌' : '显示令牌'">
+                      <svg v-if="showToken" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </button>
+                  </div>
                 </div>
               </div>
               <div class="flex items-center gap-2 pt-1">
@@ -611,7 +641,7 @@
                 </div>
                 <div>
                   <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formUser') }}</label>
-                  <input v-model="newDevice.username" type="text" placeholder="admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                  <input v-model="newDevice.username" type="text" placeholder="如：root 或 admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none placeholder:text-[var(--theme-text-muted)]" />
                 </div>
               </div>
               <div>
@@ -619,7 +649,13 @@
                   <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPassword') }}</label>
                   <span v-if="modalMode === 'edit'" class="text-[9px] text-[var(--theme-text-muted)]">{{ t('conn.passwordKeepHint') }}</span>
                 </div>
-                <input v-model="newDevice.password" type="password" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                <div class="relative mt-1">
+                  <input v-model="newDevice.password" :type="showPassword ? 'text' : 'password'" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="w-full pr-9 px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none placeholder:text-[var(--theme-text-muted)] font-mono" />
+                  <button type="button" @click="showPassword = !showPassword" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] transition-colors p-0.5 cursor-pointer" :title="showPassword ? '隐藏密码' : '显示密码'">
+                    <svg v-if="showPassword" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                  </button>
+                </div>
               </div>
               <div class="flex items-center gap-4 pt-1">
                 <label class="inline-flex items-center gap-1.5 text-[11px] text-[var(--theme-text-body)] cursor-pointer">
@@ -641,14 +677,20 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formUser') }}</label>
-                  <input v-model="newDevice.username" type="text" placeholder="admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                  <input v-model="newDevice.username" type="text" placeholder="如：root 或 admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none placeholder:text-[var(--theme-text-muted)]" />
                 </div>
                 <div>
                   <div class="flex items-center justify-between">
                     <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formPassword') }}</label>
                     <span v-if="modalMode === 'edit'" class="text-[9px] text-[var(--theme-text-muted)]">{{ t('conn.passwordKeepHint') }}</span>
                   </div>
-                  <input v-model="newDevice.password" type="password" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                  <div class="relative mt-1">
+                    <input v-model="newDevice.password" :type="showPassword ? 'text' : 'password'" :placeholder="modalMode === 'edit' ? t('conn.passwordKeepHint') : '••••••••'" class="w-full pr-9 px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none placeholder:text-[var(--theme-text-muted)] font-mono" />
+                    <button type="button" @click="showPassword = !showPassword" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] transition-colors p-0.5 cursor-pointer" :title="showPassword ? '隐藏密码' : '显示密码'">
+                      <svg v-if="showPassword" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </button>
+                  </div>
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -691,7 +733,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formUser') }}</label>
-                    <input v-model="newDevice.username" type="text" placeholder="snmpuser" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                    <input v-model="newDevice.username" type="text" placeholder="如：snmpuser 或 admin" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none placeholder:text-[var(--theme-text-muted)]" />
                   </div>
                   <div>
                     <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formSnmpSecLevel') }}</label>
@@ -713,7 +755,13 @@
                   </div>
                   <div>
                     <label class="font-semibold text-[var(--theme-text-title)]">{{ t('conn.formSnmpAuthPass') }}</label>
-                    <input v-model="newDevice.password" type="password" placeholder="••••••••" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none" />
+                    <div class="relative mt-1">
+                      <input v-model="newDevice.password" :type="showPassword ? 'text' : 'password'" placeholder="••••••••" class="w-full pr-9 px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] focus:outline-none placeholder:text-[var(--theme-text-muted)] font-mono" />
+                      <button type="button" @click="showPassword = !showPassword" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] transition-colors p-0.5 cursor-pointer" :title="showPassword ? '隐藏密码' : '显示密码'">
+                        <svg v-if="showPassword" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -935,6 +983,10 @@ const customCollectorTemplate = ref("");
 const newTagInput = ref("");
 const isTagDropdownOpen = ref(false);
 
+const showPassword = ref(false);
+const showEnableSecret = ref(false);
+const showToken = ref(false);
+
 const isPortManuallyEdited = ref(false);
 
 function onPortInput() {
@@ -954,9 +1006,9 @@ const newDevice = ref({
   name: "",
   type: "network" as "network" | "server",
   protocol: "ssh" as ConnectionProtocol,
-  ip: "10.10.3.1",
+  ip: "",
   port: 22,
-  username: "admin",
+  username: "",
   password: "",
   tags: [] as string[],
   enable_secret: "",
@@ -1077,13 +1129,16 @@ function openCreateModal() {
   modalMode.value = "create";
   editingDeviceId.value = null;
   isPortManuallyEdited.value = false;
+  showPassword.value = false;
+  showEnableSecret.value = false;
+  showToken.value = false;
   newDevice.value = {
     name: "",
     type: "network",
     protocol: "ssh",
-    ip: "10.10.3.1",
+    ip: "",
     port: 22,
-    username: "admin",
+    username: "",
     password: "",
     tags: [],
     enable_secret: "",
@@ -1117,6 +1172,9 @@ function openEditModal(dev: DeviceItem) {
   modalMode.value = "edit";
   editingDeviceId.value = dev.id;
   isPortManuallyEdited.value = true;
+  showPassword.value = false;
+  showEnableSecret.value = false;
+  showToken.value = false;
   const proto = (dev.protocol || "ssh") as ConnectionProtocol;
   newDevice.value = {
     name: dev.name,
@@ -1124,7 +1182,7 @@ function openEditModal(dev: DeviceItem) {
     protocol: proto,
     ip: dev.host,
     port: dev.port,
-    username: "admin",
+    username: dev.extra_metadata?.username || "",
     password: "", // 保持留空，不修改凭据
     tags: Array.isArray(dev.tags) ? [...dev.tags] : [],
     enable_secret: "",
@@ -1287,7 +1345,21 @@ async function handleSaveDevice() {
           collector_template: finalTemplate || null,
         },
       };
-      if (hasCreds) {
+
+      if (newDevice.value.username.trim()) {
+        payload.extra_metadata.username = newDevice.value.username.trim();
+      }
+
+      // Safe Edit Guard: Only attach credentials if the operator has actively entered a new password or secret
+      const hasNewSecret = Boolean(
+        newDevice.value.password.trim() ||
+        newDevice.value.private_key.trim() ||
+        newDevice.value.token.trim() ||
+        newDevice.value.enable_secret.trim() ||
+        (newDevice.value.protocol === 'snmp' && newDevice.value.community.trim() && newDevice.value.community.trim() !== 'public')
+      );
+
+      if (hasNewSecret) {
         payload.credentials = creds;
       }
       await deviceStore.updateDevice(editingDeviceId.value, payload);
