@@ -452,6 +452,7 @@ class ApiClient {
     return rawItems.map((log: any) => ({
       id: String(log.id),
       timestamp: log.created_at ? new Date(log.created_at).toLocaleString() : new Date().toLocaleString(),
+      created_at: log.created_at || undefined,
       operator: log.operator,
       device_name: log.device_id ? `Device #${log.device_id}` : "Cluster",
       command: log.command,

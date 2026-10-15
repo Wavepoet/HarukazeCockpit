@@ -108,6 +108,7 @@ export interface WorkflowRunItem {
 export interface AuditRecordItem {
   id: string;
   timestamp: string;
+  created_at?: string;
   operator: string;
   device_name: string;
   command: string;

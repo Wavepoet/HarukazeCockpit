@@ -41,3 +41,8 @@ networks:
   hzrukaze-net:
     name: hzrukaze-network
     driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: ${HZRUKAZE_SUBNET:-10.88.0.0/16}
+          gateway: ${HZRUKAZE_GATEWAY:-10.88.0.1}
