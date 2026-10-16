@@ -2,11 +2,12 @@
   <div class="h-full w-full flex overflow-hidden relative bg-[var(--theme-bg-main)]">
     <!-- 1. 左侧会话历史抽屉 (Session History Drawer) -->
     <aside
-      class="border-r border-[var(--theme-border)] bg-[var(--theme-bg-sidebar)] flex flex-col flex-shrink-0 transition-all duration-300 z-20"
-      :class="isDrawerOpen ? 'w-64 md:w-72' : 'w-0 overflow-hidden border-r-0'"
+      class="session-history-drawer border-r border-[var(--theme-border)] bg-[var(--theme-bg-sidebar)] flex flex-col flex-shrink-0 z-20 overflow-hidden"
+      :class="isDrawerOpen ? 'w-64 md:w-72' : 'w-0 border-r-0'"
     >
-      <!-- 抽屉头部: 新建会话按钮与收起图标 -->
-      <div class="p-3.5 border-b border-[var(--theme-border)] flex items-center justify-between gap-2">
+      <div class="w-64 md:w-72 flex flex-col h-full flex-shrink-0">
+        <!-- 抽屉头部: 新建会话按钮与收起图标 -->
+        <div class="p-3.5 border-b border-[var(--theme-border)] flex items-center justify-between gap-2">
         <button
           @click="handleNewChat"
           class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] text-xs font-semibold shadow-sm transition-all active:scale-[0.98]"
@@ -209,6 +210,7 @@
           </div>
         </div>
       </div>
+      </div>
     </aside>
 
     <!-- 2. 右侧主体对话工作区 (Main Chat Container) -->
@@ -250,7 +252,7 @@
               :class="chatStore.isTyping ? 'bg-emerald-500 animate-ping' : (chatStore.messages.length > 0 ? 'bg-emerald-500' : 'bg-neutral-400')"
             ></span>
             <span>协同流程图</span>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="transition-transform" :class="{ 'rotate-180': chatStore.isOrchestrationDrawerOpen }">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="transition-transform duration-300" :class="{ 'rotate-180': chatStore.isOrchestrationDrawerOpen }">
               <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
           </button>
@@ -717,11 +719,12 @@
 
         <!-- 3. 右侧多 Agent 协同流程抽屉 (对照流程图.dio 动态渐进展示，未触发的操作不予显示) -->
         <aside
-          class="border-l border-[var(--theme-border)] bg-[var(--theme-bg-sidebar)] flex flex-col h-full flex-shrink-0 transition-all duration-300 z-20 overflow-hidden"
+          class="orchestration-drawer border-l border-[var(--theme-border)] bg-[var(--theme-bg-sidebar)] flex flex-col h-full flex-shrink-0 z-20 overflow-hidden"
           :class="chatStore.isOrchestrationDrawerOpen ? 'w-80 md:w-[360px]' : 'w-0 border-l-0'"
         >
-          <!-- 抽屉头部 -->
-          <div class="p-3 border-b border-[var(--theme-border)] flex items-center justify-between bg-[var(--theme-bg-card)]/70 backdrop-blur-sm">
+          <div class="w-80 md:w-[360px] flex flex-col h-full flex-shrink-0">
+            <!-- 抽屉头部 -->
+            <div class="p-3 border-b border-[var(--theme-border)] flex items-center justify-between bg-[var(--theme-bg-card)]/70 backdrop-blur-sm">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full" :class="chatStore.isTyping ? 'bg-[var(--theme-primary)] animate-ping' : 'bg-[var(--theme-primary)]'"></span>
               <div>
@@ -882,6 +885,7 @@
               <span class="w-1.5 h-1.5 rounded-full bg-[var(--theme-text-muted)] opacity-50"></span>
               <span>等待协同步骤触发...</span>
             </div>
+          </div>
           </div>
         </aside>
       </div>

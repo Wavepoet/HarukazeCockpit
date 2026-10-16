@@ -20,15 +20,27 @@ html, body {
 }
 
 /* ==========================================================================
-   Cockpit Sidebar & Rails
+   Cockpit Sidebar & Rails (统一 320ms cubic-bezier(0.2, 0.9, 0.3, 1) 伸缩动效体系)
    ========================================================================== */
+.cockpit-sidebar,
+.session-history-drawer,
+.orchestration-drawer,
+.cockpit-drawer {
+  transition: width 320ms cubic-bezier(0.2, 0.9, 0.3, 1), 
+              background-color 300ms ease,
+              border-color 300ms ease,
+              box-shadow 300ms ease;
+  will-change: width;
+}
+
 .cockpit-sidebar {
+  width: 256px;
+  flex-shrink: 0;
   background-color: var(--theme-bg-sidebar);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-right: 1px solid var(--theme-border);
   box-shadow: var(--theme-shadow);
-  transition: width 320ms cubic-bezier(0.2, 0.9, 0.3, 1), background-color 300ms ease;
 }
 
 .cockpit-sidebar.collapsed {
@@ -161,6 +173,47 @@ html, body {
   font-weight: 700;
 }
 
+/* 系统设置中心分类导航弹簧滑块 (复刻侧边栏弹簧滑块与微位移动效) */
+.settings-slider-pill {
+  position: absolute;
+  background-color: var(--theme-primary-bg);
+  border: 1px solid var(--theme-primary-border);
+  border-radius: var(--theme-radius-sm);
+  pointer-events: none;
+  z-index: 0;
+  box-shadow: 0 4px 14px rgba(60, 32, 20, 0.05);
+  transition: top 260ms cubic-bezier(0.2, 0.9, 0.3, 1.15), 
+              left 260ms cubic-bezier(0.2, 0.9, 0.3, 1.15), 
+              width 200ms ease, 
+              height 200ms ease;
+}
+
+/* 系统设置中心导航按钮 (与侧边栏导航按钮完全统一的交互) */
+.settings-tab-btn {
+  position: relative;
+  z-index: 2;
+  transition: color 200ms ease-out, transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms ease;
+  will-change: transform, color;
+  cursor: pointer;
+  user-select: none;
+}
+
+@media (min-width: 768px) {
+  .settings-tab-btn:hover {
+    color: var(--theme-text-title);
+    transform: translateX(4px);
+  }
+}
+
+.settings-tab-btn:active {
+  transform: scale(0.97) !important;
+}
+
+.settings-tab-btn.active {
+  color: var(--theme-primary) !important;
+  font-weight: 700;
+}
+
 /* 图标微动效 */
 .nav-tab-btn .nav-icon {
   display: inline-flex;
@@ -179,30 +232,17 @@ html, body {
   stroke: var(--theme-primary);
 }
 
-/* 折叠窄轨模式下的浮动气泡提示 (Floating Tooltip) */
-.cockpit-sidebar.collapsed .nav-tab-btn::after {
-  content: attr(data-title);
-  position: absolute;
-  left: calc(100% + 14px);
-  top: 50%;
-  transform: translateY(-50%) scale(0.9);
-  background-color: var(--theme-text-title);
-  color: #ffffff;
-  padding: 6px 12px;
-  border-radius: var(--theme-radius-sm);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-  transition: opacity 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: 100;
+/* 彻底杜绝侧边栏及其内部所有容器产生水平滚动条 (去除底部滑轨) */
+.cockpit-sidebar,
+.cockpit-sidebar nav {
+  overflow-x: hidden !important;
 }
 
-.cockpit-sidebar.collapsed .nav-tab-btn:hover::after {
-  opacity: 1;
-  transform: translateY(-50%) scale(1);
+.cockpit-sidebar::-webkit-scrollbar:horizontal,
+.cockpit-sidebar *::-webkit-scrollbar:horizontal {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 /* 待审批快捷告警卡片 */
@@ -980,3 +1020,185 @@ table.markdown-table tbody tr:hover {
   user-select: none;
   padding: 4px 0;
 }
+
+/* ==========================================================================
+   Nocturne Glassmorphism (夜航玻璃拟态) 专有光学与动效层
+   ========================================================================== */
+[data-theme="glassmorphism"] html,
+[data-theme="glassmorphism"] body {
+  background-color: #0B1322 !important;
+  background-image: 
+    radial-gradient(800px circle at 90% 10%, rgba(124, 156, 196, 0.42) 0%, rgba(124, 156, 196, 0.12) 40%, transparent 70%),
+    radial-gradient(750px circle at 10% 90%, rgba(51, 81, 122, 0.50) 0%, rgba(51, 81, 122, 0.16) 45%, transparent 70%),
+    radial-gradient(600px circle at 60% 55%, rgba(228, 184, 99, 0.18) 0%, rgba(228, 184, 99, 0.04) 35%, transparent 65%) !important;
+  background-attachment: fixed !important;
+  background-repeat: no-repeat !important;
+}
+
+/* 确保舞台、工作区与容器背景透明，让夜航光斑直达玻璃层 */
+[data-theme="glassmorphism"] #app,
+[data-theme="glassmorphism"] #app > div,
+[data-theme="glassmorphism"] .cockpit-stage,
+[data-theme="glassmorphism"] .view-panel,
+[data-theme="glassmorphism"] .cockpit-main-content {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* 全屏 1.5% SVG 颗粒噪点滤镜层 (轻微质感，无脏感) */
+[data-theme="glassmorphism"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.015;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  z-index: 9999;
+}
+
+/* 玻璃拟态外层卡片与面板：轻薄、淡雅、通透，摒弃厚重发白渐变与古老凹凸弧度阴影 */
+[data-theme="glassmorphism"] .interactive-card,
+[data-theme="glassmorphism"] .bg-\[var\(--theme-bg-card\)\],
+[data-theme="glassmorphism"] .bg-theme-card {
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  background-color: rgba(255, 255, 255, 0.035) !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28) !important;
+  transition: transform 300ms ease, 
+              box-shadow 300ms ease, 
+              border-color 300ms ease, 
+              background-color 300ms ease !important;
+}
+
+/* 玻璃拟态侧边栏与抽屉面板：极简通透，统一平滑宽度伸缩 */
+[data-theme="glassmorphism"] .cockpit-sidebar,
+[data-theme="glassmorphism"] .session-history-drawer,
+[data-theme="glassmorphism"] .orchestration-drawer,
+[data-theme="glassmorphism"] .cockpit-drawer {
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  background-color: rgba(255, 255, 255, 0.035) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  transition: width 320ms cubic-bezier(0.2, 0.9, 0.3, 1), 
+              background-color 300ms ease, 
+              border-color 300ms ease !important;
+  will-change: width;
+}
+
+[data-theme="glassmorphism"] .cockpit-sidebar,
+[data-theme="glassmorphism"] .session-history-drawer {
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="glassmorphism"] .orchestration-drawer {
+  border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 玻璃卡片 Hover：极轻微上浮与柔和高亮，无刺眼重影与生硬光边 */
+[data-theme="glassmorphism"] .interactive-card:hover,
+[data-theme="glassmorphism"] .hover\:border-\[var\(--theme-border-active\)\]:hover {
+  transform: translateY(-1px);
+  background-color: rgba(255, 255, 255, 0.055) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* 内嵌子卡片与容器：禁止多层模糊叠加，保持清爽扁平透视 */
+[data-theme="glassmorphism"] .bg-\[var\(--theme-bg-card-secondary\)\],
+[data-theme="glassmorphism"] [class*="bg-\[var\(--theme-bg-card-secondary"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-image: none !important;
+  background-color: rgba(255, 255, 255, 0.02) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: none !important;
+}
+
+/* 彻底清除按钮与表单控件上的任何多层毛玻璃模糊与古老凹凸阴影 */
+[data-theme="glassmorphism"] button,
+[data-theme="glassmorphism"] input,
+[data-theme="glassmorphism"] select,
+[data-theme="glassmorphism"] textarea,
+[data-theme="glassmorphism"] pre,
+[data-theme="glassmorphism"] code {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-image: none !important;
+}
+
+/* 常规按钮与次级按钮：薄、平、淡，无任何古老底边凹凸阴影 */
+[data-theme="glassmorphism"] button:not([class*="bg-[var(--theme-primary)"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]):not([class*="bg-blue"]) {
+  background-color: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  box-shadow: none !important;
+  transition: all 200ms ease;
+}
+
+[data-theme="glassmorphism"] button:not([class*="bg-[var(--theme-primary)"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]):not([class*="bg-blue"]):hover {
+  background-color: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+/* 主操作按钮（香槟金）：利落微光，现代无凸起 */
+[data-theme="glassmorphism"] button[class*="bg-[var(--theme-primary)"],
+[data-theme="glassmorphism"] .bg-\[var\(--theme-primary\)\] {
+  background-color: #E4B863 !important;
+  border: none !important;
+  color: #0B1322 !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 8px rgba(228, 184, 99, 0.20) !important;
+}
+
+[data-theme="glassmorphism"] button[class*="bg-[var(--theme-primary)"]:hover,
+[data-theme="glassmorphism"] .bg-\[var\(--theme-primary\)\]:hover {
+  background-color: #edd59a !important;
+  box-shadow: 0 4px 14px rgba(228, 184, 99, 0.30) !important;
+}
+
+[data-theme="glassmorphism"] button:active {
+  transform: scale(0.98);
+}
+
+/* 表单输入控件：淡雅现代，聚焦时香槟金细光晕 */
+[data-theme="glassmorphism"] input,
+[data-theme="glassmorphism"] select,
+[data-theme="glassmorphism"] textarea {
+  background-color: rgba(255, 255, 255, 0.025) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+[data-theme="glassmorphism"] input:focus,
+[data-theme="glassmorphism"] textarea:focus,
+[data-theme="glassmorphism"] select:focus {
+  outline: none;
+  border-color: rgba(228, 184, 99, 0.40) !important;
+  box-shadow: 0 0 0 2px rgba(228, 184, 99, 0.12) !important;
+}
+
+/* 终端夜航深色毛玻璃 */
+[data-theme="glassmorphism"] .xterm-viewport,
+[data-theme="glassmorphism"] [class*="bg-\[var\(--theme-bg-terminal"] {
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  background-color: rgba(6, 10, 19, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 尊重减少动效 (prefers-reduced-motion) 规范 */
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="glassmorphism"] * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}
+
+

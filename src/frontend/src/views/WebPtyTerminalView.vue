@@ -185,24 +185,24 @@ function getXtermTheme(theme: string) {
     };
   } else if (theme === "warm-dark") {
     return {
-      background: "#141110", // deep espresso black
-      foreground: "#f5eee9",
-      cursor: "#56aba8",     // warm-dark bright teal
-      cursorAccent: "#141110",
-      selectionBackground: "rgba(86, 171, 168, 0.4)",
+      background: "#11100f",
+      foreground: "#f8f5f2",
+      cursor: "#48a9a6",     // warm-dark bright teal
+      cursorAccent: "#11100f",
+      selectionBackground: "rgba(72, 169, 166, 0.4)",
       selectionForeground: "#ffffff",
-      black: "#1c1816",
-      red: "#d98573",        // warm-dark coral
-      green: "#56aba8",      // warm-dark teal
-      yellow: "#f2c57c",     // warm-dark golden
+      black: "#191716",
+      red: "#dc6d58",        // warm-dark coral red
+      green: "#48a9a6",      // warm-dark teal
+      yellow: "#e6997e",     // warm-dark soft peach/terracotta
       blue: "#60a5fa",
       magenta: "#c084fc",
       cyan: "#5eead4",
-      white: "#f5eee9",
-      brightBlack: "#4f443e",
-      brightRed: "#e89987",
-      brightGreen: "#6ec2bf",
-      brightYellow: "#ffd699",
+      white: "#f8f5f2",
+      brightBlack: "#4a433f",
+      brightRed: "#ea7f6b",
+      brightGreen: "#62bab7",
+      brightYellow: "#f0ab93",
       brightBlue: "#93c5fd",
       brightMagenta: "#d8b4fe",
       brightCyan: "#99f6e4",

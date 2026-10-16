@@ -8,7 +8,8 @@ export type SkinTheme =
   | "hzrukaze-dark"
   | "pure-light"
   | "pure-dark"
-  | "blue-pink";
+  | "blue-pink"
+  | "glassmorphism";
 
 export const useThemeStore = defineStore("theme", () => {
   const currentTheme = ref<SkinTheme>("warm");
@@ -44,6 +45,7 @@ export const useThemeStore = defineStore("theme", () => {
       "pure-light",
       "pure-dark",
       "blue-pink",
+      "glassmorphism",
     ];
     const themeToApply = validThemes.includes(saved as SkinTheme) ? (saved as SkinTheme) : "warm";
     applyTheme(themeToApply);
@@ -57,7 +59,8 @@ export const useThemeStore = defineStore("theme", () => {
       "hzrukaze-dark": "pure-light",
       "pure-light": "pure-dark",
       "pure-dark": "blue-pink",
-      "blue-pink": "warm",
+      "blue-pink": "glassmorphism",
+      glassmorphism: "warm",
     };
     applyTheme(cycleMap[currentTheme.value] || "warm");
   }

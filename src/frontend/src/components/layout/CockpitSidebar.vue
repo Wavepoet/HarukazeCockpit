@@ -72,7 +72,7 @@
     </div>
 
     <!-- 3. 垂直导航组 (8 大核心功能，带平滑弹簧药丸滑块与位移交互) -->
-    <nav ref="navGroupRef" class="relative flex-1 px-2.5 py-2 flex flex-col gap-1 overflow-y-auto">
+    <nav ref="navGroupRef" class="relative flex-1 px-2.5 py-2 flex flex-col gap-1 overflow-y-auto overflow-x-hidden">
       <!-- 弹簧滑块 -->
       <div
         class="nav-slider-pill"
@@ -84,9 +84,12 @@
         :key="item.id"
         :ref="(el) => setTabRef(item.id, el)"
         @click="selectTab(item.id)"
-        class="nav-tab-btn relative z-10 w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-left"
-        :class="activeTab === item.id ? 'active' : 'text-[var(--theme-text-body)]'"
-        :data-title="item.label"
+        class="nav-tab-btn relative z-10 w-full flex items-center py-2.5 rounded-xl text-xs font-medium text-left"
+        :class="[
+          activeTab === item.id ? 'active' : 'text-[var(--theme-text-body)]',
+          isCollapsed ? 'justify-center px-0' : 'gap-3 px-3'
+        ]"
+        :title="isCollapsed ? item.label : undefined"
       >
         <span class="w-5 h-5 flex items-center justify-center flex-shrink-0 nav-icon">
           <component :is="item.icon" class="w-4 h-4" />
@@ -111,7 +114,10 @@
     </nav>
 
     <!-- 4. 侧边栏底部：仅保留纯净系统状态与告警待办 (无任何切换按钮杂质) -->
-    <div class="p-3 border-t border-[var(--theme-border)] flex flex-col gap-2">
+    <div
+      v-if="!isCollapsed || workflowStore.pendingApprovalsCount > 0"
+      class="p-3 border-t border-[var(--theme-border)] flex flex-col gap-2 overflow-hidden"
+    >
       <!-- 引擎状态监控指示器 -->
       <div v-if="!isCollapsed" class="flex flex-col gap-1 text-[10px] text-[var(--theme-text-muted)] font-mono">
         <div class="flex items-center justify-between">
@@ -145,6 +151,7 @@
         v-if="workflowStore.pendingApprovalsCount > 0"
         @click="selectTab('view-monitor')"
         class="pending-alert-badge cursor-pointer p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-500 flex items-center justify-between text-xs"
+        :class="{ 'justify-center': isCollapsed }"
         :title="t('sidebar.nav.monitor')"
       >
         <span v-if="!isCollapsed" class="font-semibold text-[11px]">{{ t('sidebar.pendingApproval') }}</span>
@@ -186,6 +193,8 @@ const themeLabel = computed(() => {
       return "Pure Dark";
     case "blue-pink":
       return "Blue & Pink (MTF)";
+    case "glassmorphism":
+      return "Nocturne Glass";
     default:
       return "Warm";
   }

@@ -18,13 +18,26 @@
     <!-- 主体区域：分类 Tab + 设置内容面板 -->
     <div class="mt-4 md:mt-6 flex flex-col md:flex-row gap-4 md:gap-6 flex-1 min-h-0 min-w-0">
       <!-- 左侧分类侧栏导航：小窗口/窄屏启用横向滑轨，大屏/桌面启用纵向滑轨，彻底防止突出屏幕外 -->
-      <div class="w-full md:w-56 flex-shrink-0 flex flex-row md:flex-col gap-1.5 p-1.5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm overflow-x-auto md:overflow-y-auto md:max-h-full max-w-full scrollbar-thin">
+      <div class="relative w-full md:w-56 flex-shrink-0 flex flex-row md:flex-col gap-1.5 p-1.5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm overflow-x-auto md:overflow-y-auto md:max-h-full max-w-full scrollbar-thin">
+        <!-- 弹簧滑块 (复刻侧边栏 nav-slider-pill 动效) -->
+        <div
+          v-if="isPillVisible"
+          class="settings-slider-pill"
+          :style="{
+            top: `${sliderTop}px`,
+            left: `${sliderLeft}px`,
+            width: `${sliderWidth}px`,
+            height: `${sliderHeight}px`,
+          }"
+        ></div>
+
         <button
           v-for="tab in settingTabs"
           :key="tab.id"
-          @click="activeTab = tab.id"
-          class="flex items-center gap-2 px-3 py-2 md:px-3.5 md:py-2.5 rounded-xl text-xs font-semibold transition-all text-left flex-shrink-0 whitespace-nowrap"
-          :class="activeTab === tab.id ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-sm' : 'text-[var(--theme-text-body)] hover:bg-[var(--theme-border-subtle)] hover:text-[var(--theme-text-title)]'"
+          :ref="(el) => setTabRef(tab.id, el)"
+          @click="selectTab(tab.id)"
+          class="settings-tab-btn flex items-center gap-2 px-3 py-2 md:px-3.5 md:py-2.5 rounded-xl text-xs font-semibold text-left flex-shrink-0 whitespace-nowrap"
+          :class="activeTab === tab.id ? 'active' : 'text-[var(--theme-text-body)]'"
         >
           <span class="w-4 h-4 flex items-center justify-center flex-shrink-0">
             <component :is="tab.icon" class="w-4 h-4" />
@@ -35,8 +48,9 @@
 
       <!-- 右侧设置工作台卡片 -->
       <div class="flex-1 overflow-y-auto min-w-0 pr-1">
-        <!-- 1. 系统设置 (皮肤、运行模式、语言) -->
-        <div v-if="activeTab === 'system'" class="space-y-6">
+        <Transition name="warm-view" mode="out-in">
+          <!-- 1. 系统设置 (皮肤、运行模式、语言) -->
+          <div v-if="activeTab === 'system'" key="system" class="space-y-6">
           <!-- 界面皮肤外观 -->
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
             <div class="border-b border-[var(--theme-border)] pb-3">
@@ -139,7 +153,7 @@
         </div>
 
         <!-- 2. AI 设置 (API、Skills、MCP) -->
-        <div v-else-if="activeTab === 'ai'" class="space-y-6">
+        <div v-else-if="activeTab === 'ai'" key="ai" class="space-y-6">
           <!-- LLM 接口设置 -->
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
             <div class="border-b border-[var(--theme-border)] pb-3">
@@ -397,7 +411,7 @@
         </div>
 
         <!-- 3. Agent 策略设置 -->
-        <div v-else-if="activeTab === 'strategy'" class="space-y-6">
+        <div v-else-if="activeTab === 'strategy'" key="strategy" class="space-y-6">
           <!-- 架构与编排模式 -->
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
             <div class="border-b border-[var(--theme-border)] pb-3">
@@ -495,7 +509,7 @@
         </div>
 
         <!-- 4. 其他设置 -->
-        <div v-else-if="activeTab === 'other'" class="space-y-6">
+        <div v-else-if="activeTab === 'other'" key="other" class="space-y-6">
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
             <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.other.title') }}</h2>
 
@@ -522,7 +536,7 @@
         </div>
 
         <!-- 5. 关于模块 (独立同级 Tab: 融入本体背景的矢量 Logo + 版本号 + 仓库链接) -->
-        <div v-else-if="activeTab === 'about'" class="space-y-6">
+        <div v-else-if="activeTab === 'about'" key="about" class="space-y-6">
           <div class="p-8 sm:p-12 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col items-center justify-center text-center py-14 space-y-6">
             <!-- 官方 Logo (hzrukazeCockpit 自带名称并自然融入本体背景，无任何多余白框和白边) -->
             <div class="text-[var(--theme-text-title)] flex items-center justify-center max-w-xs sm:max-w-md w-full">
@@ -532,7 +546,7 @@
             <!-- 版本号徽章 (无需重复写名称，Logo 图形本身已包含) -->
             <div>
               <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[var(--theme-primary-bg)] border border-[var(--theme-primary-border)] text-[var(--theme-primary)] text-xs font-mono font-bold shadow-sm">
-                <span>1.12.0</span>
+                <span>1.13.2</span>
               </div>
             </div>
 
@@ -563,6 +577,7 @@
             </div>
           </div>
         </div>
+        </Transition>
       </div>
     </div>
 
@@ -644,7 +659,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, h } from "vue";
+import { ref, computed, h, onMounted, onUnmounted, watch, nextTick } from "vue";
 import { useThemeStore, type SkinTheme } from "../stores/themeStore";
 import { useModeStore } from "../stores/modeStore";
 import { useSettingsStore, type SkillItem } from "../stores/settingsStore";
@@ -683,12 +698,12 @@ const themeOptions: ThemeOption[] = [
   {
     id: "warm-dark",
     nameKey: "settings.theme.warmDark",
-    dotBg: "#1e1917",
-    dotBorder: "border-[#56aba8]/60",
-    palette: ["#1e1917", "#2a221f", "#56aba8", "#d98573"],
-    activeBorder: "border-[#56aba8]",
-    activeBg: "bg-[#56aba8]/15",
-    activeBadgeBg: "bg-[#56aba8]",
+    dotBg: "#171514",
+    dotBorder: "border-[#48a9a6]/60",
+    palette: ["#171514", "#211e1d", "#48a9a6", "#e6997e"],
+    activeBorder: "border-[#48a9a6]",
+    activeBg: "bg-[#48a9a6]/15",
+    activeBadgeBg: "bg-[#48a9a6]",
   },
   {
     id: "hzrukaze",
@@ -742,9 +757,65 @@ const themeOptions: ThemeOption[] = [
     activeBadgeBg: "bg-gradient-to-r from-[#5bcefa] to-[#f5a9b8]",
     activeBadgeText: "text-slate-900 font-bold",
   },
+  {
+    id: "glassmorphism",
+    nameKey: "settings.theme.glassmorphism",
+    dotBg: "#E4B863",
+    dotBorder: "border-[#E4B863]/60",
+    palette: ["#0B1322", "#7C9CC4", "#E4B863", "rgba(255,255,255,0.7)"],
+    activeBorder: "border-[#E4B863]",
+    activeBg: "bg-[#E4B863]/10",
+    activeBadgeBg: "bg-[#E4B863]",
+    activeBadgeText: "text-[#0B1322] font-bold",
+  },
 ];
 
 const activeTab = ref("system");
+
+// 分类导航弹簧滑块 (复刻侧边栏 nav-slider-pill 动效)
+const tabElements = ref<Record<string, HTMLElement>>({});
+const sliderTop = ref(0);
+const sliderLeft = ref(0);
+const sliderWidth = ref(0);
+const sliderHeight = ref(0);
+const isPillVisible = ref(false);
+
+function setTabRef(id: string, el: any) {
+  if (el) {
+    tabElements.value[id] = el;
+  }
+}
+
+function updateSliderPill() {
+  nextTick(() => {
+    const el = tabElements.value[activeTab.value];
+    if (el) {
+      sliderTop.value = el.offsetTop;
+      sliderLeft.value = el.offsetLeft;
+      sliderWidth.value = el.offsetWidth;
+      sliderHeight.value = el.offsetHeight;
+      isPillVisible.value = true;
+    }
+  });
+}
+
+function selectTab(id: string) {
+  activeTab.value = id;
+  updateSliderPill();
+}
+
+onMounted(() => {
+  updateSliderPill();
+  window.addEventListener("resize", updateSliderPill);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("resize", updateSliderPill);
+});
+
+watch(activeTab, () => {
+  updateSliderPill();
+});
 const toastMessage = ref("");
 const toastType = ref<"success" | "info" | "error">("success");
 let toastTimer: number | null = null;

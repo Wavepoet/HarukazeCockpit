@@ -48,6 +48,7 @@ export const translations: Record<SupportedLanguage, Record<string, string>> = {
     "settings.theme.pureLight": "亮色纯白黑",
     "settings.theme.pureDark": "暗色纯黑白",
     "settings.theme.bluePink": "蓝白粉",
+    "settings.theme.glassmorphism": "夜航玻璃拟态",
     "settings.theme.active": "使用中",
 
     // 网关健康
@@ -598,6 +599,7 @@ export const translations: Record<SupportedLanguage, Record<string, string>> = {
     "settings.theme.pureLight": "Pure Light (Monochrome)",
     "settings.theme.pureDark": "Pure Dark (OLED)",
     "settings.theme.bluePink": "Blue & Pink (MTF Pride)",
+    "settings.theme.glassmorphism": "Nocturne Glassmorphism",
     "settings.theme.active": "Active",
 
     // 网关健康

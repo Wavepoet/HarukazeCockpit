@@ -141,48 +141,48 @@
 }
 
 /* --------------------------------------------------------------------------
-   3. 暗色皮肤 1: Warm Dark (暖色暗色 - 浓醇暖调深褐舞台 + 暖赤陶浮动卡片 + 青绿/金黄点缀)
+   3. 暗色皮肤 1: Warm Dark (暖色暗色 - 雅致黑曜暖岩舞台 + 暖灰碳黑浮动卡片 + 青绿/柔桃珊瑚点缀)
    -------------------------------------------------------------------------- */
 [data-theme="warm-dark"] {
   /* 舞台与大底色 */
-  --theme-bg-stage: #1e1917;
-  --theme-bg-stage-gradient: linear-gradient(135deg, #241d1a 0%, #191412 100%);
-  --theme-bg-card: #2a221f;
-  --theme-bg-card-secondary: #332a26;
-  --theme-bg-sidebar: rgba(34, 27, 24, 0.92);
-  --theme-bg-sidebar-collapsed: rgba(34, 27, 24, 0.96);
-  --theme-bg-terminal: #141110;
-  --theme-bg-terminal-header: #1c1816;
-  --theme-border-terminal: #382f2a;
+  --theme-bg-stage: #171514;
+  --theme-bg-stage-gradient: linear-gradient(135deg, #1c1918 0%, #121110 100%);
+  --theme-bg-card: #211e1d;
+  --theme-bg-card-secondary: #282523;
+  --theme-bg-sidebar: rgba(24, 22, 21, 0.95);
+  --theme-bg-sidebar-collapsed: rgba(24, 22, 21, 0.98);
+  --theme-bg-terminal: #11100f;
+  --theme-bg-terminal-header: #191716;
+  --theme-border-terminal: #302c29;
 
   /* 文字排印 */
-  --theme-text-title: #f5eee9;
-  --theme-text-body: #d7ccc4;
-  --theme-text-muted: #9c8f85;
-  --theme-text-code: #f5eee9;
+  --theme-text-title: #f8f5f2;
+  --theme-text-body: #ded8d2;
+  --theme-text-muted: #988e86;
+  --theme-text-code: #f8f5f2;
 
   /* 语义色彩 */
-  --theme-primary: #56aba8;       /* 柔亮青绿 */
-  --theme-primary-hover: #6ec2bf;
-  --theme-primary-bg: rgba(86, 171, 168, 0.16);
-  --theme-primary-border: rgba(86, 171, 168, 0.35);
+  --theme-primary: #48a9a6;       /* 雅致青绿 */
+  --theme-primary-hover: #62bab7;
+  --theme-primary-bg: rgba(72, 169, 166, 0.16);
+  --theme-primary-border: rgba(72, 169, 166, 0.35);
 
-  --theme-accent: #f2c57c;        /* 柔暖金黄 */
-  --theme-accent-hover: #ffd699;
-  --theme-accent-bg: rgba(242, 197, 124, 0.16);
-  --theme-accent-border: rgba(242, 197, 124, 0.35);
+  --theme-accent: #e6997e;        /* 柔暖桃陶 / 杏砂（去除发黄浑浊感） */
+  --theme-accent-hover: #f0ab93;
+  --theme-accent-bg: rgba(230, 153, 126, 0.16);
+  --theme-accent-border: rgba(230, 153, 126, 0.35);
 
-  --theme-danger: #d98573;        /* 柔暖珊瑚红 */
-  --theme-danger-hover: #e89987;
-  --theme-danger-bg: rgba(217, 133, 115, 0.16);
-  --theme-danger-border: rgba(217, 133, 115, 0.35);
+  --theme-danger: #dc6d58;        /* 柔暖珊瑚红 */
+  --theme-danger-hover: #ea7f6b;
+  --theme-danger-bg: rgba(220, 109, 88, 0.16);
+  --theme-danger-border: rgba(220, 109, 88, 0.35);
 
-  --theme-success: #56aba8;
+  --theme-success: #48a9a6;
 
   /* 边框与阴影 */
   --theme-border: rgba(255, 255, 255, 0.08);
   --theme-border-subtle: rgba(255, 255, 255, 0.04);
-  --theme-border-active: #56aba8;
+  --theme-border-active: #48a9a6;
   --theme-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45), 0 8px 10px -6px rgba(0, 0, 0, 0.35);
   --theme-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
   --theme-shadow-lg: 0 20px 30px -10px rgba(0, 0, 0, 0.55);
@@ -193,7 +193,7 @@
   --theme-radius-badge: 9999px;
 
   /* 品牌标记颜色 */
-  --theme-logo-color: #d98573;
+  --theme-logo-color: #dc6d58;
 }
 
 /* --------------------------------------------------------------------------
@@ -424,7 +424,65 @@
 }
 
 /* --------------------------------------------------------------------------
-   5. 全局核心动效与微交互 Keyframes
+   5. 夜航玻璃拟态: Nocturne Glassmorphism (深墨夜景 #0B1322 + 无色白玻璃 + 香槟金 #E4B863)
+   -------------------------------------------------------------------------- */
+[data-theme="glassmorphism"] {
+  /* 舞台与大底色 (极简通透轻薄，让背景光晕自然透射) */
+  --theme-bg-stage: transparent;
+  --theme-bg-stage-gradient: transparent;
+  --theme-bg-main: transparent;
+  --theme-bg-card: rgba(255, 255, 255, 0.04);
+  --theme-bg-card-secondary: rgba(255, 255, 255, 0.02);
+  --theme-bg-sidebar: rgba(255, 255, 255, 0.04);
+  --theme-bg-sidebar-collapsed: rgba(255, 255, 255, 0.06);
+  --theme-bg-terminal: rgba(6, 10, 19, 0.85);
+  --theme-bg-terminal-header: rgba(11, 19, 34, 0.95);
+  --theme-border-terminal: rgba(255, 255, 255, 0.09);
+
+  /* 文字排印 */
+  --theme-text-title: #ffffff;
+  --theme-text-body: rgba(255, 255, 255, 0.82);
+  --theme-text-muted: rgba(255, 255, 255, 0.45);
+  --theme-text-code: #F3DCA8;
+
+  /* 语义色彩 (唯一强调色：香槟金 #E4B863) */
+  --theme-primary: #E4B863;
+  --theme-primary-hover: #F3DCA8;
+  --theme-primary-bg: rgba(228, 184, 99, 0.12);
+  --theme-primary-border: rgba(228, 184, 99, 0.35);
+  --theme-primary-text: #0B1322;
+
+  --theme-accent: #7C9CC4;        /* 月光钢蓝作为辅助高光/系统指示 */
+  --theme-accent-hover: #9bb7dc;
+  --theme-accent-bg: rgba(124, 156, 196, 0.12);
+  --theme-accent-border: rgba(124, 156, 196, 0.30);
+
+  --theme-danger: #ef4444;
+  --theme-danger-hover: #dc2626;
+  --theme-danger-bg: rgba(239, 68, 68, 0.12);
+  --theme-danger-border: rgba(239, 68, 68, 0.30);
+
+  --theme-success: #10b981;
+
+  /* 边框与阴影：淡雅现代，彻底移除生硬刻板的暗槽凹凸弧度阴影 */
+  --theme-border: rgba(255, 255, 255, 0.09);
+  --theme-border-subtle: rgba(255, 255, 255, 0.05);
+  --theme-border-active: rgba(255, 255, 255, 0.20);
+  --theme-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
+  --theme-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.16);
+  --theme-shadow-lg: 0 16px 44px rgba(0, 0, 0, 0.38);
+
+  /* 形状与大圆角 */
+  --theme-radius: 20px;
+  --theme-radius-sm: 12px;
+  --theme-radius-badge: 9999px;
+
+  /* 品牌标记颜色 */
+  --theme-logo-color: #E4B863;
+}
+
+/* --------------------------------------------------------------------------
+   6. 全局核心动效与微交互 Keyframes
    -------------------------------------------------------------------------- */
 @keyframes decisionPop {
   0% { transform: scale(0.96); opacity: 0; }
