@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the standardized directory scaffolding and asset organization for hzrukazeCockpit, establishing isolated spaces for documentation, policy rules, persistent data, and source modules.
+Defines the standardized directory scaffolding and asset organization for HarukazeCockpit, establishing isolated spaces for documentation, policy rules, persistent data, and source modules.
 
 ## ADDED Requirements
 

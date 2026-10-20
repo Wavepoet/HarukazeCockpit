@@ -212,7 +212,7 @@ function getXtermTheme(theme: string) {
     return {
       background: "#121212", // pitch dark canvas
       foreground: "#ececec",
-      cursor: "#eb5757",     // hzrukaze red
+      cursor: "#eb5757",     // Harukaze red
       cursorAccent: "#121212",
       selectionBackground: "rgba(235, 87, 87, 0.35)",
       selectionForeground: "#ffffff",
@@ -309,11 +309,11 @@ function getXtermTheme(theme: string) {
       brightWhite: "#ffffff",
     };
   } else {
-    // hzrukaze Minimalist (notion)
+    // Harukaze Minimalist (notion)
     return {
       background: "#18181b", // deep zinc / obsidian
       foreground: "#f4f4f5",
-      cursor: "#eb5757",     // hzrukaze signature red
+      cursor: "#eb5757",     // Harukaze signature red
       cursorAccent: "#18181b",
       selectionBackground: "rgba(235, 87, 87, 0.3)",
       selectionForeground: "#ffffff",

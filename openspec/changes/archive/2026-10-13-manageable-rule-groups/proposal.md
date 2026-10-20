@@ -2,7 +2,7 @@
 
 ## Why
 
-Currently, security rule groups in hzrukazeCockpit are statically hardcoded with verbose names (e.g., "Linux 服务器基础基线安全组", "高危破坏性操作零容忍防御组") and displayed in a flat grid of cards across the top of the permissions page. Operators cannot dynamically create or delete custom rule groups, cannot inspect group rules in a focused selector workflow, and lack a dedicated creation view with straightforward rule association.
+Currently, security rule groups in HarukazeCockpit are statically hardcoded with verbose names (e.g., "Linux 服务器基础基线安全组", "高危破坏性操作零容忍防御组") and displayed in a flat grid of cards across the top of the permissions page. Operators cannot dynamically create or delete custom rule groups, cannot inspect group rules in a focused selector workflow, and lack a dedicated creation view with straightforward rule association.
 
 This change transforms security rule groups into fully manageable entities (built-in templates + user-created custom groups), simplifies default group names, and revamps the WebUI to feature an interactive group selector dropdown/module with a bottom link to a dedicated group creation view.
 

@@ -86,7 +86,7 @@ The system SHALL provide a comprehensive Settings workspace (`SettingsView`) str
 5. Interactive MCP Server Inspector and Deletion:
    - Every MCP server card SHALL be clickable to open a centered MCP Server Inspector modal with backdrop dimming.
    - The modal SHALL display the server name, endpoint URL, connection status, connection test action, and a prominent "Delete MCP Server" button with confirmation.
-At the bottom of `SettingsView`, the system SHALL render a dedicated About card displaying the official project logo, name `hzrukazeCockpit (智能运维驾驶舱与多 Agent 协同编排平台)`, version `1.13.2`, core architecture summary, and copyright.
+At the bottom of `SettingsView`, the system SHALL render a dedicated About card displaying the official project logo, name `HarukazeCockpit (智能运维驾驶舱与多 Agent 协同编排平台)`, version `1.13.2`, core architecture summary, and copyright.
 
 #### Scenario: Switching Agent Architecture Mode
 - **WHEN** user selects Single Agent mode or Dual Agent mode in the Settings workspace

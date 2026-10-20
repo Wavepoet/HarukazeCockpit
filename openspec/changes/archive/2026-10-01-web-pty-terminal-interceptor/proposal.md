@@ -4,7 +4,7 @@
 
 While non-interactive change execution (Part 5.1) is now governed by Temporal workflows and security pre-checks, operators frequently require interactive shell access to managed Linux hosts and network equipment for real-time troubleshooting, inspection, and ad-hoc maintenance.
 
-In conventional terminal proxies and jump servers, typing is either passed blindly to target hosts—allowing catastrophic typos such as `rm -rf /` or `write erase` to execute before post-incident audit logs are written—or restricted to rigid non-interactive execution. Operators need a zero-latency, full-duplex interactive terminal gateway (Web-PTY) integrated directly with hzrukazeCockpit's security rule engine that intercepts, parses, and defuses high-risk commands at the millisecond keystroke of the Enter key before execution on target devices.
+In conventional terminal proxies and jump servers, typing is either passed blindly to target hosts—allowing catastrophic typos such as `rm -rf /` or `write erase` to execute before post-incident audit logs are written—or restricted to rigid non-interactive execution. Operators need a zero-latency, full-duplex interactive terminal gateway (Web-PTY) integrated directly with HarukazeCockpit's security rule engine that intercepts, parses, and defuses high-risk commands at the millisecond keystroke of the Enter key before execution on target devices.
 
 ## What Changes
 

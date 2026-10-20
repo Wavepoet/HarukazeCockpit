@@ -2,7 +2,7 @@
 
 ## Context
 
-See `proposal.md` for overall motivation. hzrukazeCockpit currently uses a static 4-group structure for security rules and a static 4-item skill definition dictionary in backend and frontend localStorage.
+See `proposal.md` for overall motivation. HarukazeCockpit currently uses a static 4-group structure for security rules and a static 4-item skill definition dictionary in backend and frontend localStorage.
 
 ## Goals / Non-Goals
 

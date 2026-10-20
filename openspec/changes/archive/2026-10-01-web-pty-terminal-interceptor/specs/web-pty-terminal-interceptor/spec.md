@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the full-duplex Web-PTY terminal gateway, interactive ANSI line buffer parser, millisecond enter-key rule interception and defusal, terminal window resizing, and asciinema session recording for hzrukazeCockpit.
+Defines the full-duplex Web-PTY terminal gateway, interactive ANSI line buffer parser, millisecond enter-key rule interception and defusal, terminal window resizing, and asciinema session recording for HarukazeCockpit.
 
 ## ADDED Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the local container infrastructure orchestration for hzrukazeCockpit using Docker Compose, providing multi-database persistence, workflow engine, secrets vault, and identity services.
+Defines the local container infrastructure orchestration for HarukazeCockpit using Docker Compose, providing multi-database persistence, workflow engine, secrets vault, and identity services.
 
 ## Requirements
 

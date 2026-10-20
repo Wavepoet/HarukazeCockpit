@@ -2,7 +2,7 @@
 
 ## Context
 
-hzrukazeCockpit 目前已实现本地单体 Docker Compose 编排。为配合非自研第三方底座（PostgreSQL、Temporal、OpenBao、Keycloak）的高内聚管理，需要将编排迁移至 `src/docker-compose/`，并为每一个中间件独立划分专属子目录，配备各自的 Compose 片段与原生配置文件。详见 `proposal.md`。
+HarukazeCockpit 目前已实现本地单体 Docker Compose 编排。为配合非自研第三方底座（PostgreSQL、Temporal、OpenBao、Keycloak）的高内聚管理，需要将编排迁移至 `src/docker-compose/`，并为每一个中间件独立划分专属子目录，配备各自的 Compose 片段与原生配置文件。详见 `proposal.md`。
 
 ## Goals / Non-Goals
 

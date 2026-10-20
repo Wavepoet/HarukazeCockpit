@@ -1,7 +1,7 @@
 # user-authentication-and-management Specification
 
 ## Purpose
-Provides end-to-end user identity authentication, Argon2id/Bcrypt credential hashing, JWT issuance and lifecycle enforcement, role-based access control (RBAC), administrative user management, and disaster-recovery password resets for hzrukazeCockpit.
+Provides end-to-end user identity authentication, Argon2id/Bcrypt credential hashing, JWT issuance and lifecycle enforcement, role-based access control (RBAC), administrative user management, and disaster-recovery password resets for HarukazeCockpit.
 
 ## Requirements
 

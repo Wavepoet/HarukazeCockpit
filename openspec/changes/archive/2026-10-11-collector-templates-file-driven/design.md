@@ -2,7 +2,7 @@
 
 ## Context
 
-Device inspection commands in hzrukazeCockpit were previously hardcoded in Python dictionaries inside `src/backend/app/services/snapshot/defaults.py`. Operators had no straightforward way to view, modify, or add commands without changing application source code and restarting the server. Furthermore, the frontend connection configuration drawer (`ConnectionConfigView.vue`) presented a hardcoded, static dropdown.
+Device inspection commands in HarukazeCockpit were previously hardcoded in Python dictionaries inside `src/backend/app/services/snapshot/defaults.py`. Operators had no straightforward way to view, modify, or add commands without changing application source code and restarting the server. Furthermore, the frontend connection configuration drawer (`ConnectionConfigView.vue`) presented a hardcoded, static dropdown.
 
 See `proposal.md` for background and motivation.
 

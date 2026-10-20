@@ -2,9 +2,9 @@
 
 ## Context
 
-See [proposal.md](file:///home/qyc/Dev/AI/hzrukazeCockpit/openspec/changes/agent-tool-calling-and-ticket-coordination/proposal.md) for motivation and problem background.
+See [proposal.md](file:///home/qyc/Dev/AI/HarukazeCockpit/openspec/changes/agent-tool-calling-and-ticket-coordination/proposal.md) for motivation and problem background.
 
-hzrukazeCockpit already features an asynchronous device adapter layer (`app.adapters`), a zero-trust credential vault (`app.services.vault`), a rule engine (`app.rules.dry_run`), and a Temporal Saga workflow orchestrator (`app.services.run_service.RunService`). However, `app.api.v1.agent.py` currently bypasses these capabilities during chat interactions, streaming tokens without passing OpenAI-compatible `tools` schemas and lacking a ReAct execution loop.
+HarukazeCockpit already features an asynchronous device adapter layer (`app.adapters`), a zero-trust credential vault (`app.services.vault`), a rule engine (`app.rules.dry_run`), and a Temporal Saga workflow orchestrator (`app.services.run_service.RunService`). However, `app.api.v1.agent.py` currently bypasses these capabilities during chat interactions, streaming tokens without passing OpenAI-compatible `tools` schemas and lacking a ReAct execution loop.
 
 ## Goals / Non-Goals
 
@@ -17,7 +17,7 @@ hzrukazeCockpit already features an asynchronous device adapter layer (`app.adap
 
 **Non-Goals:**
 - Allowing the Agent to execute non-read-only state-mutating commands directly via chat tools without human operator approval (all mutations must pass through Temporal change tickets).
-- Implementing an arbitrary third-party agent framework (e.g. LangChain or AutoGen); the implementation adheres strictly to hzrukazeCockpit's native asynchronous architecture.
+- Implementing an arbitrary third-party agent framework (e.g. LangChain or AutoGen); the implementation adheres strictly to HarukazeCockpit's native asynchronous architecture.
 
 ## Decisions
 

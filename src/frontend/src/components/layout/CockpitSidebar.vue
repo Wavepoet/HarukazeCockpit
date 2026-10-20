@@ -11,10 +11,10 @@
       <div
         class="flex items-center gap-2.5 overflow-hidden cursor-pointer"
         :class="{ 'justify-center': isCollapsed }"
-        title="hzrukazeCockpit"
+        title="HarukazeCockpit"
       >
         <div class="brand-logo-wrap w-7 h-7 flex-shrink-0 flex items-center justify-center">
-          <svg viewBox="0 0 102.2 113.6" class="w-6 h-7" aria-label="hzrukaze Logo">
+          <svg viewBox="0 0 102.2 113.6" class="w-6 h-7" aria-label="Harukaze Logo">
             <g fill="var(--theme-logo-color)">
               <path
                 d="M98.5,21.8C98.4,21.7,98.2,21.6,98.1,21.5C97.3,20.9,96.4,20.4,95.5,20.1C93.7,19.4,91.6,19.3,89.7,19.8L27.5,36.1L27.5,83.6L23.2,84.7L23.2,32.2L88.8,16.1L82.6,12.5L18.2,28.3L18.2,86L13.7,87.2L13.7,25.4L77.7,9.7L71.5,6L8.7,21.5L8.7,88C8,87.8,7.4,87.5,6.8,87.1C5.7,86.2,5,84.9,5,83.4L5,19L67.5,3.6L61.3,0L0,15.1L0,83.4C0,86.5,1.4,89.3,3.8,91.1C5.5,92.4,7.6,93.1,9.7,93.1C10.5,93.1,11.4,93,12.2,92.8L74.3,76.5L74.3,29L78.6,27.9L78.6,79.5L11,96.1L16.7,99.9L83.8,83.4L83.8,26.5L88.3,25.3L88.3,86.3L21.2,102.8L26.8,106.6L93.3,90.3L93.3,24.6C94,24.7,94.6,25,95.2,25.5C96.4,26.4,97.1,27.8,97.1,29.3L97.1,93.7L31.6,109.8L37.3,113.6L102.2,97.6L102.2,29.2C101.9,26.4,100.7,23.7,98.5,21.8ZM32.5,82.3L32.5,40L69.3,30.3L69.3,72.6L32.5,82.3Z"
@@ -29,7 +29,7 @@
           </svg>
         </div>
         <div v-if="!isCollapsed" class="flex flex-col truncate">
-          <span class="font-bold text-[15px] tracking-tight text-[var(--theme-text-title)] leading-tight">hzrukazeCockpit</span>
+          <span class="font-bold text-[15px] tracking-tight text-[var(--theme-text-title)] leading-tight">HarukazeCockpit</span>
           <span class="text-[10px] text-[var(--theme-text-muted)] font-mono">
             {{ themeLabel }}
           </span>
@@ -205,9 +205,9 @@ const themeLabel = computed(() => {
     case "warm-dark":
       return "Warm Dark";
     case "hzrukaze":
-      return "hzrukaze";
+      return "Harukaze";
     case "hzrukaze-dark":
-      return "hzrukaze Dark";
+      return "Harukaze Dark";
     case "pure-light":
       return "Pure Light";
     case "pure-dark":

@@ -2,7 +2,7 @@
 
 ## Why
 
-The hzrukazeCockpit console currently supports only Simplified Chinese (`zh-CN`) and English (`en-US`), with all ~450+ translation keys embedded in a single monolithic 73KB TypeScript file. To enable global SRE operators and multilingual infrastructure teams to operate the cockpit seamlessly, the system needs to expand language support to 8 additional major global languages while refactoring the frontend internationalization architecture into modular locale definitions with native language metadata and reliable fallback chains.
+The HarukazeCockpit console currently supports only Simplified Chinese (`zh-CN`) and English (`en-US`), with all ~450+ translation keys embedded in a single monolithic 73KB TypeScript file. To enable global SRE operators and multilingual infrastructure teams to operate the cockpit seamlessly, the system needs to expand language support to 8 additional major global languages while refactoring the frontend internationalization architecture into modular locale definitions with native language metadata and reliable fallback chains.
 
 ## What Changes
 

@@ -2,7 +2,7 @@
 
 ## Context
 
-The hzrukazeCockpit architecture features a dual-mode transport layer: Mock mode provides a self-contained offline simulator for UI evaluation, while Live mode connects through Vite's reverse proxy to a FastAPI backend on port 8000 backed by PostgreSQL 16.
+The HarukazeCockpit architecture features a dual-mode transport layer: Mock mode provides a self-contained offline simulator for UI evaluation, while Live mode connects through Vite's reverse proxy to a FastAPI backend on port 8000 backed by PostgreSQL 16.
 
 Previously, toggling between modes only altered local storage flags while Pinia stores remained pinned to their initial in-memory state. Furthermore, `ApiClient` contained fallback logic that substituted mock fixtures whenever backend endpoints returned empty collections, masking live database states and leading operators to conclude the system was still simulated.
 

@@ -2,12 +2,12 @@
 set -e
 
 # ==============================================================================
-# hzrukazeCockpit - PostgreSQL 多逻辑库自动化初始化脚本
+# HarukazeCockpit - PostgreSQL 多逻辑库自动化初始化脚本
 #
 # 功能说明:
 #   当 PostgreSQL 容器首次启动且数据目录为空时，PostgreSQL 官方 entrypoint 会自动
 #   按序执行 /docker-entrypoint-initdb.d/ 目录下的 .sh 脚本。
-#   本脚本负责为 hzrukazeCockpit 依赖的各项核心中间件与业务服务创建独立的逻辑库、
+#   本脚本负责为 HarukazeCockpit 依赖的各项核心中间件与业务服务创建独立的逻辑库、
 #   受限登录账户，并分配专属 schema 权限。
 #
 # 初始化目标:
@@ -17,7 +17,7 @@ set -e
 #   4. keycloak:            Keycloak 统一身份与访问控制库
 # ==============================================================================
 
-echo "==> [hzrukazeCockpit DB Init] Starting multi-database initialization..."
+echo "==> [HarukazeCockpit DB Init] Starting multi-database initialization..."
 
 # 辅助函数: 创建数据库用户与数据库，并分配基础权限
 create_user_and_database() {
@@ -25,7 +25,7 @@ create_user_and_database() {
     local db_user="$2"
     local db_pass="$3"
 
-    echo "--> [hzrukazeCockpit DB Init] Configuring database: '${db_name}' with owner: '${db_user}'..."
+    echo "--> [HarukazeCockpit DB Init] Configuring database: '${db_name}' with owner: '${db_user}'..."
 
     # 1. 创建专用登录用户 (若不存在)
     psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL
@@ -55,7 +55,7 @@ EOSQL
         ALTER SCHEMA public OWNER TO ${db_user};
 EOSQL
 
-    echo "--> [hzrukazeCockpit DB Init] Database '${db_name}' and owner '${db_user}' configured successfully."
+    echo "--> [HarukazeCockpit DB Init] Database '${db_name}' and owner '${db_user}' configured successfully."
 }
 
 # ------------------------------------------------------------------------------
@@ -91,4 +91,4 @@ create_user_and_database \
     "${KEYCLOAK_DB_USER:-keycloak}" \
     "${KEYCLOAK_DB_PASSWORD:-keycloak_secret_dev}"
 
-echo "==> [hzrukazeCockpit DB Init] All databases and service accounts initialized successfully!"
+echo "==> [HarukazeCockpit DB Init] All databases and service accounts initialized successfully!"

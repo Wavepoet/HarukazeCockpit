@@ -1,5 +1,5 @@
 /* ==========================================================================
-   hzrukazeCockpit Design System Tokens
+   HarukazeCockpit Design System Tokens
    Dual-Skin Token Dictionary: Warm Dashboard (Default) & Notion Minimalist
    ========================================================================== */
 
@@ -84,8 +84,9 @@
 }
 
 /* --------------------------------------------------------------------------
-   2. 备选皮肤: hzrukaze Minimalist (极简灰白 + 品牌赤红，兼容旧称 notion)
+   2. 备选皮肤: Harukaze Minimalist (极简灰白 + 品牌赤红，兼容旧称 notion)
    -------------------------------------------------------------------------- */
+[data-theme="harukaze"],
 [data-theme="hzrukaze"],
 [data-theme="notion"] {
   /* 舞台与大底色 */
@@ -197,8 +198,9 @@
 }
 
 /* --------------------------------------------------------------------------
-   4. 暗色皮肤 2: hzrukaze Dark (hzrukaze 暗色 - 纯粹暗曜黑舞台 + 深灰卡片 + 标志赤红，兼容旧称 notion-dark)
+   4. 暗色皮肤 2: Harukaze Dark (Harukaze 暗色 - 纯粹暗曜黑舞台 + 深灰卡片 + 标志赤红，兼容旧称 notion-dark)
    -------------------------------------------------------------------------- */
+[data-theme="harukaze-dark"],
 [data-theme="hzrukaze-dark"],
 [data-theme="notion-dark"] {
   /* 舞台与大底色 */
@@ -219,7 +221,7 @@
   --theme-text-code: #f4f4f5;
 
   /* 语义色彩 */
-  --theme-primary: #eb5757;       /* hzrukaze 标志赤红 */
+  --theme-primary: #eb5757;       /* Harukaze 标志赤红 */
   --theme-primary-hover: #f87171;
   --theme-primary-bg: rgba(235, 87, 87, 0.16);
   --theme-primary-border: rgba(235, 87, 87, 0.35);

@@ -67,7 +67,7 @@ class RestconfAdapter(BaseDeviceAdapter):
         headers = {
             "Accept": "application/yang-data+json, application/json",
             "Content-Type": "application/yang-data+json",
-            "User-Agent": "hzrukazeCockpit-RESTCONF/1.0",
+            "User-Agent": "HarukazeCockpit-RESTCONF/1.0",
         }
 
         auth: httpx.Auth | None = None

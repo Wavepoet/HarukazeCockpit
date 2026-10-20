@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "hzrukaze-cockpit-backend"
 version = "0.1.0"
-description = "hzrukazeCockpit 智能运维驾驶舱与多 Agent 协同编排平台后端"
+description = "HarukazeCockpit 智能运维驾驶舱与多 Agent 协同编排平台后端"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 

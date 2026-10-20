@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 
 def create_ops_worker(client: Client, task_queue: str | None = None) -> Worker:
-    """Create a configured Temporal Worker instance for hzrukaze operations."""
+    """Create a configured Temporal Worker instance for Harukaze operations."""
     queue = task_queue or settings.TEMPORAL_TASK_QUEUE
 
     workflows = [
@@ -99,7 +99,7 @@ def main() -> None:
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
-    logger.info("Starting standalone hzrukaze Temporal Worker...")
+    logger.info("Starting standalone Harukaze Temporal Worker...")
     try:
         asyncio.run(run_worker())
     except (KeyboardInterrupt, SystemExit):

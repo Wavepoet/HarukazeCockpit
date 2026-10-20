@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the asynchronous database persistence layer, core domain entity models (managed device assets, security rules, command execution audit logs), and Alembic migration toolchain for the hzrukazeCockpit backend service.
+Defines the asynchronous database persistence layer, core domain entity models (managed device assets, security rules, command execution audit logs), and Alembic migration toolchain for the HarukazeCockpit backend service.
 
 ## ADDED Requirements
 

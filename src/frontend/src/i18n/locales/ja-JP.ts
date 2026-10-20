@@ -1,6 +1,6 @@
 export const jaJP: Record<string, string> = {
     // 侧边栏 (Sidebar)
-    "sidebar.brand": "hzrukazeCockpit",
+    "sidebar.brand": "HarukazeCockpit",
     "sidebar.commander": "SREコマンダー",
     "sidebar.profile.email": "sre-lead@cluster",
     "sidebar.nav.dashboard": "ダッシュボード",
@@ -35,10 +35,10 @@ export const jaJP: Record<string, string> = {
     "settings.theme.title": "UI テーマ & 外観",
     "settings.theme.warm": "ウォーム",
     "settings.theme.warmDark": "ウォームダーク",
-    "settings.theme.hzrukaze": "hzrukaze ミニマル",
-    "settings.theme.hzrukazeDark": "hzrukaze ダーク",
-    "settings.theme.notion": "hzrukaze ミニマル",
-    "settings.theme.notionDark": "hzrukaze ダーク",
+    "settings.theme.hzrukaze": "Harukaze ミニマル",
+    "settings.theme.hzrukazeDark": "Harukaze ダーク",
+    "settings.theme.notion": "Harukaze ミニマル",
+    "settings.theme.notionDark": "Harukaze ダーク",
     "settings.theme.pureLight": "ピュアライト",
     "settings.theme.pureDark": "ピュアダーク",
     "settings.theme.bluePink": "ブルー＆ピンク",
@@ -162,9 +162,9 @@ export const jaJP: Record<string, string> = {
     "settings.gateway.probeOffline": "バックエンドゲートウェイが無応答またはオフラインです",
 
     // 关于模块 (About v1.12.0)
-    "settings.about.title": "hzrukazeCockpit について",
+    "settings.about.title": "HarukazeCockpit について",
     "settings.about.desc": "マルチ Agent 協調およびオーケストレーションに基づくインテリジェント SRE プラットフォーム",
-    "settings.about.name": "hzrukazeCockpit",
+    "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "インテリジェント SRE プラットフォーム & マルチ Agent オーケストレーションシステム",
     "settings.about.version": "システムバージョン",
     "settings.about.versionVal": "1.12.0",
@@ -178,7 +178,7 @@ export const jaJP: Record<string, string> = {
     "settings.about.archTemporalDesc": "長期実行トランザクションを永続化するステートマシン。障害ブレークポイントからの自動復旧、手動承認ゲート、Saga ロールバックをサポート",
     "settings.about.archRules": "きめ細かなセキュリティルールエンジン",
     "settings.about.archRulesDesc": "コンテナ管理、ネットワークセキュリティ、プロトコル保護など 8 つのドメイングループを網羅し、コマンドレベルの事前審査と高リスク遮断を実現",
-    "settings.about.copyright": "© 2026 hzrukazeCockpit Team. All rights reserved.",
+    "settings.about.copyright": "© 2026 HarukazeCockpit Team. All rights reserved.",
 
     // 控制台仪表盘 (Dashboard)
     "dashboard.title": "モジュール型テレメトリダッシュボード",

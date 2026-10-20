@@ -6,7 +6,7 @@
 The Web Cockpit SHALL provide a dedicated login view at route `/login` rendered in a fixed deep-red theme independent of any system-wide or user-configured theme preferences.
 1. The login view SHALL NOT apply or reflect the active `[data-theme]` setting (including dark, light, or custom accents) to prevent exposing internal theme preferences prior to authentication.
 2. The login interface SHALL render all essential inputs strictly centered vertically and horizontally on the viewport.
-3. The `hzrukazeCockpit.svg` logo and system name SHALL be positioned directly above the username and password input controls.
+3. The `HarukazeCockpit.svg` logo and system name SHALL be positioned directly above the username and password input controls.
 4. The password input field SHALL provide an interactive toggle to switch between hidden mask and cleartext display.
 5. The login view SHALL NOT display any registration links, registration buttons, or self-service account creation flows.
 

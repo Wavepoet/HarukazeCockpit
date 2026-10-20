@@ -1,5 +1,5 @@
 # ==============================================================================
-# hzrukazeCockpit Agent 瞬态计算沙箱 - 网络 Agent 衍生镜像 (Dockerfile.network)
+# HarukazeCockpit Agent 瞬态计算沙箱 - 网络 Agent 衍生镜像 (Dockerfile.network)
 # ==============================================================================
 
 FROM hzrukaze-sandbox-base:latest

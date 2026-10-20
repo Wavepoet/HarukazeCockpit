@@ -1,6 +1,6 @@
 export const koKR: Record<string, string> = {
     // 侧边栏 (Sidebar)
-    "sidebar.brand": "hzrukazeCockpit",
+    "sidebar.brand": "HarukazeCockpit",
     "sidebar.commander": "SRE 커맨더",
     "sidebar.profile.email": "sre-lead@cluster",
     "sidebar.nav.dashboard": "대시보드",
@@ -35,10 +35,10 @@ export const koKR: Record<string, string> = {
     "settings.theme.title": "UI 테마 및 외형",
     "settings.theme.warm": "웜",
     "settings.theme.warmDark": "웜 다크",
-    "settings.theme.hzrukaze": "hzrukaze 미니멀",
-    "settings.theme.hzrukazeDark": "hzrukaze 다크",
-    "settings.theme.notion": "hzrukaze 미니멀",
-    "settings.theme.notionDark": "hzrukaze 다크",
+    "settings.theme.hzrukaze": "Harukaze 미니멀",
+    "settings.theme.hzrukazeDark": "Harukaze 다크",
+    "settings.theme.notion": "Harukaze 미니멀",
+    "settings.theme.notionDark": "Harukaze 다크",
     "settings.theme.pureLight": "퓨어 라이트",
     "settings.theme.pureDark": "퓨어 다크",
     "settings.theme.bluePink": "블루 & 핑크",
@@ -162,9 +162,9 @@ export const koKR: Record<string, string> = {
     "settings.gateway.probeOffline": "백엔드 게이트웨이 무응답 또는 오프라인",
 
     // 关于模块 (About v1.12.0)
-    "settings.about.title": "hzrukazeCockpit 정보",
+    "settings.about.title": "HarukazeCockpit 정보",
     "settings.about.desc": "멀티 Agent 협업 및 오케스트레이션 기반 지능형 SRE 운영 플랫폼",
-    "settings.about.name": "hzrukazeCockpit",
+    "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "지능형 SRE 운영 플랫폼 및 멀티 Agent 오케스트레이션 시스템",
     "settings.about.version": "시스템 버전",
     "settings.about.versionVal": "1.12.0",
@@ -178,7 +178,7 @@ export const koKR: Record<string, string> = {
     "settings.about.archTemporalDesc": "장기 실행 트랜잭션 영구 저장 상태 머신, 장애 지점 자동 복구, 수동 승인 대기 및 Saga 롤백 지원",
     "settings.about.archRules": "정밀 보안 규칙 엔진",
     "settings.about.archRulesDesc": "컨테이너 관리, 네트워크 보안 및 프로토콜 보호 등 8대 영역 그룹 지원, 명령어 수준 사전 심사 및 고위험 차단",
-    "settings.about.copyright": "© 2026 hzrukazeCockpit Team. 모든 권리 보유.",
+    "settings.about.copyright": "© 2026 HarukazeCockpit Team. 모든 권리 보유.",
 
     // 控制台仪表盘 (Dashboard)
     "dashboard.title": "모듈형 원격 측정 대시보드",

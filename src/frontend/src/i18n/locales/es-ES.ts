@@ -1,6 +1,6 @@
 export const esES: Record<string, string> = {
     // 侧边栏 (Sidebar)
-    "sidebar.brand": "hzrukazeCockpit",
+    "sidebar.brand": "HarukazeCockpit",
     "sidebar.commander": "Comandante SRE",
     "sidebar.profile.email": "sre-lead@cluster",
     "sidebar.nav.dashboard": "Panel de control",
@@ -35,10 +35,10 @@ export const esES: Record<string, string> = {
     "settings.theme.title": "Temas de interfaz y apariencia",
     "settings.theme.warm": "Cálido",
     "settings.theme.warmDark": "Cálido Oscuro",
-    "settings.theme.hzrukaze": "hzrukaze Minimalista",
-    "settings.theme.hzrukazeDark": "hzrukaze Oscuro",
-    "settings.theme.notion": "hzrukaze Minimalista",
-    "settings.theme.notionDark": "hzrukaze Oscuro",
+    "settings.theme.hzrukaze": "Harukaze Minimalista",
+    "settings.theme.hzrukazeDark": "Harukaze Oscuro",
+    "settings.theme.notion": "Harukaze Minimalista",
+    "settings.theme.notionDark": "Harukaze Oscuro",
     "settings.theme.pureLight": "Blanco Puro",
     "settings.theme.pureDark": "Negro Puro",
     "settings.theme.bluePink": "Azul y Rosa",
@@ -162,9 +162,9 @@ export const esES: Record<string, string> = {
     "settings.gateway.probeOffline": "Pasarela de backend inalcanzable o desconectada",
 
     // About Section (v1.12.0)
-    "settings.about.title": "Acerca de hzrukazeCockpit",
+    "settings.about.title": "Acerca de HarukazeCockpit",
     "settings.about.desc": "Cabina inteligente SRE de última generación impulsada por colaboración multiagente y flujos de trabajo deterministas",
-    "settings.about.name": "hzrukazeCockpit",
+    "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "Cabina inteligente SRE y plataforma de orquestación colaborativa multiagente",
     "settings.about.version": "Versión del sistema",
     "settings.about.versionVal": "1.12.0",
@@ -178,7 +178,7 @@ export const esES: Record<string, string> = {
     "settings.about.archTemporalDesc": "Máquina de estados duradera para tareas de larga duración con recuperación automática de fallos, puertas de aprobación humana y rollbacks Saga",
     "settings.about.archRules": "Motor de reglas de seguridad de grano fino",
     "settings.about.archRulesDesc": "8 grupos de defensa de dominio que abarcan operaciones de contenedores, perímetros de red y salvaguardas de protocolos con puertas submilimétricas",
-    "settings.about.copyright": "© 2026 hzrukazeCockpit Team. Todos los derechos reservados.",
+    "settings.about.copyright": "© 2026 HarukazeCockpit Team. Todos los derechos reservados.",
 
     // 控制台仪表盘 (Dashboard)
     "dashboard.title": "Panel de control de telemetría modular",

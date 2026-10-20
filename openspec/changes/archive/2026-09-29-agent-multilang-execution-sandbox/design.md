@@ -2,7 +2,7 @@
 
 ## Context
 
-在 hzrukazeCockpit 架构中，网络 Agent 与服务器 Agent 负责高复杂度的混合多设备运维任务，具备编写与执行自由脚本（Python、Bash）的需求以完成复杂日志提取、Diff 计算与配置验证。目前系统具备设备适配网关 (`DeviceAdapterGateway`)、规则引擎 (`RuleEngine`) 与 OpenBao 凭据金库，但缺乏运行 AI 生成脚本的受控环境。
+在 HarukazeCockpit 架构中，网络 Agent 与服务器 Agent 负责高复杂度的混合多设备运维任务，具备编写与执行自由脚本（Python、Bash）的需求以完成复杂日志提取、Diff 计算与配置验证。目前系统具备设备适配网关 (`DeviceAdapterGateway`)、规则引擎 (`RuleEngine`) 与 OpenBao 凭据金库，但缺乏运行 AI 生成脚本的受控环境。
 
 本设计旨在实现一个具备物理断网、只读文件系统、资源严格受限、按角色定制依赖、跑完即焚的瞬态安全计算沙箱系统，同时编写专门的系统架构设计文档并沉淀融入现有 Part 文档体系。
 
@@ -30,7 +30,7 @@
 
 ### 2. 基于 `httpx` UDS 直接调用 Docker REST API vs 引入第三方 SDK (`docker-py`)
 - **选型**：使用已有的 `httpx.AsyncClient` 配合 `AsyncHTTPTransport(uds="/var/run/docker.sock")`。
-- **理由**：hzrukazeCockpit 后端已全面异步化且依赖 `httpx`。直接调用 Docker 标准 REST API（`/containers/create`, `/containers/{id}/start`, `/containers/{id}/wait`）轻量透明，无需引入沉重的同步阻塞式 `docker-py` 依赖。
+- **理由**：HarukazeCockpit 后端已全面异步化且依赖 `httpx`。直接调用 Docker 标准 REST API（`/containers/create`, `/containers/{id}/start`, `/containers/{id}/wait`）轻量透明，无需引入沉重的同步阻塞式 `docker-py` 依赖。
 - **替代方案**：使用 `subprocess.run(["docker", "run", ...])`，难以精细控制容器生命周期与异步流收集，容易造成进程僵死。
 
 ### 3. 内存流式 I/O vs 宿主机磁盘卷映射

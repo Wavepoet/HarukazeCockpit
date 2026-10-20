@@ -1,6 +1,6 @@
 export const ruRU: Record<string, string> = {
     // 侧边栏 (Sidebar)
-    "sidebar.brand": "hzrukazeCockpit",
+    "sidebar.brand": "HarukazeCockpit",
     "sidebar.commander": "SRE-диспетчер",
     "sidebar.profile.email": "sre-lead@cluster",
     "sidebar.nav.dashboard": "Панель управления",
@@ -35,10 +35,10 @@ export const ruRU: Record<string, string> = {
     "settings.theme.title": "Темы и внешний вид интерфейса",
     "settings.theme.warm": "Тёплая",
     "settings.theme.warmDark": "Тёплая тёмная",
-    "settings.theme.hzrukaze": "hzrukaze Минимализм",
-    "settings.theme.hzrukazeDark": "hzrukaze Тёмная",
-    "settings.theme.notion": "hzrukaze Минимализм",
-    "settings.theme.notionDark": "hzrukaze Тёмная",
+    "settings.theme.hzrukaze": "Harukaze Минимализм",
+    "settings.theme.hzrukazeDark": "Harukaze Тёмная",
+    "settings.theme.notion": "Harukaze Минимализм",
+    "settings.theme.notionDark": "Harukaze Тёмная",
     "settings.theme.pureLight": "Чистый светлый",
     "settings.theme.pureDark": "Чистый тёмный",
     "settings.theme.bluePink": "Синий и розовый",
@@ -162,9 +162,9 @@ export const ruRU: Record<string, string> = {
     "settings.gateway.probeOffline": "Серверный шлюз недоступен или отключен",
 
     // About Section (v1.12.0)
-    "settings.about.title": "О проекте hzrukazeCockpit",
+    "settings.about.title": "О проекте HarukazeCockpit",
     "settings.about.desc": "Интеллектуальный SRE-кокпит нового поколения на базе мультиагентного взаимодействия и детерминированных рабочих процессов",
-    "settings.about.name": "hzrukazeCockpit",
+    "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "Интеллектуальный SRE-кокпит и платформа мультиагентной оркестрации",
     "settings.about.version": "Версия системы",
     "settings.about.versionVal": "1.12.0",
@@ -178,7 +178,7 @@ export const ruRU: Record<string, string> = {
     "settings.about.archTemporalDesc": "Долгоживущий надежный конечный автомат с автоматическим восстановлением после сбоев, шлюзами ручного согласования и Saga-откатами",
     "settings.about.archRules": "Гранулярный движок правил безопасности",
     "settings.about.archRulesDesc": "8 профильных групп защиты: контейнеры, сетевые границы, протокольные ограничения с субмиллисекундной фильтрацией",
-    "settings.about.copyright": "© 2026 hzrukazeCockpit Team. Все права защищены.",
+    "settings.about.copyright": "© 2026 HarukazeCockpit Team. Все права защищены.",
 
     // 控制台仪表盘 (Dashboard)
     "dashboard.title": "Модульная панель телеметрии",

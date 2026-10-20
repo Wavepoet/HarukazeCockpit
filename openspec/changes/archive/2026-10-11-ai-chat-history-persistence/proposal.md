@@ -2,7 +2,7 @@
 
 ## Why
 
-Currently, the AI SRE chat cockpit in `hzrukazeCockpit` operates in a purely in-memory, ephemeral state (`chatStore.ts`), where messages and security gate interception cards are permanently lost upon browser refresh or tab switching. Furthermore, the chat API (`POST /api/v1/agent/chat`) is stateless and depends on clients repeatedly transmitting raw in-memory history slices, lacking server-side persistence, session lifecycle management, and audit cross-referencing. Persisting conversations in PostgreSQL and providing structured session navigation elevates AI interactions into an auditable, traceable operational ledger for enterprise SRE environments.
+Currently, the AI SRE chat cockpit in `HarukazeCockpit` operates in a purely in-memory, ephemeral state (`chatStore.ts`), where messages and security gate interception cards are permanently lost upon browser refresh or tab switching. Furthermore, the chat API (`POST /api/v1/agent/chat`) is stateless and depends on clients repeatedly transmitting raw in-memory history slices, lacking server-side persistence, session lifecycle management, and audit cross-referencing. Persisting conversations in PostgreSQL and providing structured session navigation elevates AI interactions into an auditable, traceable operational ledger for enterprise SRE environments.
 
 ## What Changes
 

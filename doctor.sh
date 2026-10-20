@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# hzrukazeCockpit - 迁移与环境极速诊断工具 (doctor.sh)
+# HarukazeCockpit - 迁移与环境极速诊断工具 (doctor.sh)
 #
 # 功能说明:
 #   1. [预检模式] ./doctor.sh (或 ./doctor.sh check)
@@ -88,7 +88,7 @@ run_check() {
   local WARNINGS=0
 
   echo -e "${BOLD}============================================================${RESET}"
-  echo -e "  🩺 hzrukazeCockpit 极速迁移与环境体检 (Pre-flight Check)"
+  echo -e "  🩺 HarukazeCockpit 极速迁移与环境体检 (Pre-flight Check)"
   echo -e "${BOLD}============================================================${RESET}"
 
   # 1. 主机与系统架构
@@ -248,7 +248,7 @@ run_smoke() {
   local ERRORS=0
 
   echo -e "${BOLD}============================================================${RESET}"
-  echo -e "  🔥 hzrukazeCockpit 在线全链路极速冒烟测试 (Smoke Test)"
+  echo -e "  🔥 HarukazeCockpit 在线全链路极速冒烟测试 (Smoke Test)"
   echo -e "${BOLD}============================================================${RESET}"
 
   # 1. 测试 PostgreSQL 16

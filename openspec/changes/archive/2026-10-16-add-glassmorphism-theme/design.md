@@ -2,7 +2,7 @@
 
 ## Context
 
-The `hzrukazeCockpit` web frontend utilizes a decoupled token system:
+The `HarukazeCockpit` web frontend utilizes a decoupled token system:
 - Pinia `themeStore` maintains `currentTheme` (`SkinTheme`) and sets `document.documentElement[data-theme]`.
 - `tokens.css` defines scoped CSS custom properties (`--theme-bg-stage`, `--theme-bg-card`, `--theme-text-title`, `--theme-primary`, `--theme-border`, `--theme-shadow`, etc.) for each `[data-theme]`.
 - `main.css` applies global backdrop filters, typography, and component card transitions.

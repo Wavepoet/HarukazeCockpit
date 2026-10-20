@@ -2,7 +2,7 @@
 
 ## Context
 
-In hzrukazeCockpit, the security defense system evaluates commands through hierarchical precedence: `Device Extra Rules` > `Device Assigned Rule Groups` > `Global Baseline Rules`. Rule groups aggregate individual security rules (e.g. `CMD-LNX-001`, `CMD-NET-WL-001`) and are assigned to devices via `DeviceAsset.extra_metadata["rule_groups"]`.
+In HarukazeCockpit, the security defense system evaluates commands through hierarchical precedence: `Device Extra Rules` > `Device Assigned Rule Groups` > `Global Baseline Rules`. Rule groups aggregate individual security rules (e.g. `CMD-LNX-001`, `CMD-NET-WL-001`) and are assigned to devices via `DeviceAsset.extra_metadata["rule_groups"]`.
 
 Previously, rule groups existed only as static in-memory constants in `src/backend/app/rules/models.py` with verbose names, and were rendered as static cards in `AgentPermissionsView.vue`. This design introduces database persistence for custom rule groups, backend CRUD with automated device unbinding, and a restructured UI featuring a group selector module and a dedicated group creation subview.
 

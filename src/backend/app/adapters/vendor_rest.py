@@ -72,7 +72,7 @@ class VendorRestAdapter(BaseDeviceAdapter):
 
         headers = {
             "Content-Type": "application/json",
-            "User-Agent": "hzrukazeCockpit-VendorREST/1.0",
+            "User-Agent": "HarukazeCockpit-VendorREST/1.0",
         }
 
         auth: httpx.Auth | None = None

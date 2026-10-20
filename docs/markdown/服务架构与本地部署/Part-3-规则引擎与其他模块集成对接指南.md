@@ -8,7 +8,7 @@
 
 ## 1. 架构定位：AI 专属运维堡垒机 (AI Bastion Host)
 
-在 hzrukazeCockpit 架构中，外部大模型（LLM）具有推理与工具调用能力，但存在生成幻觉、参数越界或不可预测性风险。系统**严禁**将安全约束寄托于模型的 Prompt 遵从度，必须在自研系统侧构建确定性的“硬性安全防线与 AI 堡垒机”。
+在 HarukazeCockpit 架构中，外部大模型（LLM）具有推理与工具调用能力，但存在生成幻觉、参数越界或不可预测性风险。系统**严禁**将安全约束寄托于模型的 Prompt 遵从度，必须在自研系统侧构建确定性的“硬性安全防线与 AI 堡垒机”。
 
 Part 3 规则引擎的核心职责是：**在命令或配置真正触达受管基础设施（Linux / 网络设备）前的最后一毫秒，实施微秒级确定性安全拦截、分级审批挂起以及全链路审计绑定**。
 
@@ -39,7 +39,7 @@ Part 3 规则引擎的核心职责是：**在命令或配置真正触达受管�
 
 ### 2.1 不可变实体与类型安全异常体系
 
-- **源码位置**：[`src/backend/app/rules/models.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/rules/models.py)
+- **源码位置**：[`src/backend/app/rules/models.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/rules/models.py)
 - **核心数据模型**：
   1. `CompiledRule`：编译后的纯内存规则模型，存储预编译正则 `regex_pattern: Pattern[str]`、目标范围元数据（`category`, `platforms`, `environment`）及动作（`ALLOW`, `BLOCK`, `REQUIRE_APPROVAL`）；
   2. `RuleVerdict`：只读判定结果对象（`frozen=True`），封装裁决动作 `action`、命中规则编号 `matched_rule_id`、风险等级 `risk_level`、拦截/整改理由 `reason`，以及便捷判断属性（`is_allowed`, `is_blocked`, `requires_approval`）；
@@ -51,7 +51,7 @@ Part 3 规则引擎的核心职责是：**在命令或配置真正触达受管�
 
 ### 2.2 内存微秒级正则索引池 (`RuleRegistry`)
 
-- **源码位置**：[`src/backend/app/rules/registry.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/rules/registry.py)
+- **源码位置**：[`src/backend/app/rules/registry.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/rules/registry.py)
 - **高性能匹配机制**：
   1. **资产平台分桶（Bucketing）**：按 `category`（`server`/`network`）和 `platform`（`linux-all`, `network-all`, `ubuntu`, `cisco_ios` 等）进行哈希分桶，规避遍历全量无关规则；
   2. **只读白名单极速通路（Fast-Pass）**：在分桶内优先执行白名单指令匹配（如 `uptime`, `show ip interface brief`, `display current-configuration`），一旦命中在 **50 微秒** 内直接返回 `ALLOW`，跳过后续复杂黑名单正则扫描；
@@ -59,7 +59,7 @@ Part 3 规则引擎的核心职责是：**在命令或配置真正触达受管�
 
 ### 2.3 评测中枢与零停机原子热重载 (`RuleEngine`)
 
-- **源码位置**：[`src/backend/app/rules/engine.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/rules/engine.py)
+- **源码位置**：[`src/backend/app/rules/engine.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/rules/engine.py)
 - **核心实现**：
   1. **多行脚本全行扫描**：对于传入的多行复合脚本（如 Bash 或 Python 脚本），逐行拆分评测并按最严准则收敛；
   2. **默认宽松模式 + 严格模式自由切换**：
@@ -70,7 +70,7 @@ Part 3 规则引擎的核心职责是：**在命令或配置真正触达受管�
 
 ### 2.4 YAML 存储与 Web 优先双模同步服务 (`RuleSyncService`)
 
-- **源码位置**：[`src/backend/app/rules/yaml_store.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/rules/yaml_store.py) 及 [`src/backend/app/rules/sync.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/rules/sync.py)
+- **源码位置**：[`src/backend/app/rules/yaml_store.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/rules/yaml_store.py) 及 [`src/backend/app/rules/sync.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/rules/sync.py)
 - **同步哲学与机制**：
   1. **Web 运行时权威（Live Authority）**：以 PostgreSQL `security_rules` 表为准，Web 控制台的一切调整具备最高优先级；
   2. **冷启动“仅插入、不覆盖”原则**：后端服务启动时扫描 `rules/command/*.yaml` 与 `rules/code/*.yaml`，仅当数据库不存在该 `rule_id` 时才执行插入，坚决不踩踏 Web 端已修改的自定义规则；
@@ -78,18 +78,18 @@ Part 3 规则引擎的核心职责是：**在命令或配置真正触达受管�
 
 ### 2.5 预置宽松基线规则集
 
-- **Linux 服务器规则**：[`rules/command/server_linux.yaml`](file:///home/qyc/Dev/AI/hzrukazeCockpit/rules/command/server_linux.yaml)
+- **Linux 服务器规则**：[`rules/command/server_linux.yaml`](file:///home/qyc/Dev/AI/HarukazeCockpit/rules/command/server_linux.yaml)
   - 硬拦截：`rm -rf /`、`mkfs.*`、裸盘写入 `dd of=/dev/sd*`、清空防火墙 `iptables -F`；
   - 需审批：`reboot`、`shutdown`、`poweroff`、修改特权配置 `chmod 777`；
   - 白名单速通：`cat /proc/*`、`uptime`、`ps aux`、`df -h`、`free -m`。
-- **网络设备规则**：[`rules/command/network_devices.yaml`](file:///home/qyc/Dev/AI/hzrukazeCockpit/rules/command/network_devices.yaml)
+- **网络设备规则**：[`rules/command/network_devices.yaml`](file:///home/qyc/Dev/AI/HarukazeCockpit/rules/command/network_devices.yaml)
   - 硬拦截：抹除启动配置 `write erase` / `erase startup-config`、格式化存储 `format flash:`；
   - 需审批：重启设备 `reload` / `reboot`、关闭核心物理端口 `shutdown`；
   - 白名单速通：`show *`、`display *` 系列只读查看指令。
 
 ### 2.6 零副作用离线沙箱演练基准 (`DryRunService`)
 
-- **源码位置**：[`src/backend/app/rules/dry_run.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/rules/dry_run.py)
+- **源码位置**：[`src/backend/app/rules/dry_run.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/rules/dry_run.py)
 - **核心价值**：
   - 提供 `simulate_command()` 纯离线推演接口，输入命令字符串与目标资产属性，输出包含判定结果、命中规则、正则匹配段以及**微秒级执行延迟统计（`duration_us`）**；
   - 允许传入草案规则（Draft Rules），供管理员在保存上线前评估规则效果。

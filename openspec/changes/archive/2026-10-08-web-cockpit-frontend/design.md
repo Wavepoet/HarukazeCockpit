@@ -2,7 +2,7 @@
 
 ## Context
 
-hzrukazeCockpit 后端已提供完备的 Agentless 运维适配底座、安全规则引擎、Temporal 长任务状态机以及 Web-PTY 实时防爆 WebSocket 终端网关（Part 1 ~ Part 5.2）。在原型阶段，`WebUI_demo/2` 验证了基于左侧可折叠轨道侧边栏与全景主舞台的“暖色仪表盘（Warm Dashboard）”交互与动效；`WebUI_demo/1` 验证了基于赤红点缀的“Notion 极简文档风”设计字典。
+HarukazeCockpit 后端已提供完备的 Agentless 运维适配底座、安全规则引擎、Temporal 长任务状态机以及 Web-PTY 实时防爆 WebSocket 终端网关（Part 1 ~ Part 5.2）。在原型阶段，`WebUI_demo/2` 验证了基于左侧可折叠轨道侧边栏与全景主舞台的“暖色仪表盘（Warm Dashboard）”交互与动效；`WebUI_demo/1` 验证了基于赤红点缀的“Notion 极简文档风”设计字典。
 
 本设计定义如何在 `src/frontend/` 落地生产级 Vue 3 现代化前端座舱，打通与后端 API/SSE/WebSocket 通信，并实现两套皮肤无缝切换、六大业务工作视窗与 Mock/Live 双模驱动架构。
 

@@ -2,7 +2,7 @@
 
 ## Why
 
-Currently, hzrukazeCockpit organizes security rules into four coarse-grained baseline groups (`Linux 基线`, `网络基线`, `高危拦截`, `只读巡检`), making it difficult to grant fine-grained permissions (such as allowing Docker operations or routing telemetry without opening full baseline privileges). Additionally, SRE skills are hardcoded to a static set of four, without standard Linux host and network device domain skills, and lack the ability for operators to drag-and-drop custom `.md` skills directly from the Web interface. Finally, the settings view lacks an official About module displaying the project branding, identity, and version `1.12.0`.
+Currently, HarukazeCockpit organizes security rules into four coarse-grained baseline groups (`Linux 基线`, `网络基线`, `高危拦截`, `只读巡检`), making it difficult to grant fine-grained permissions (such as allowing Docker operations or routing telemetry without opening full baseline privileges). Additionally, SRE skills are hardcoded to a static set of four, without standard Linux host and network device domain skills, and lack the ability for operators to drag-and-drop custom `.md` skills directly from the Web interface. Finally, the settings view lacks an official About module displaying the project branding, identity, and version `1.12.0`.
 
 This change refines the default security rule groups, equips the system with production-grade Linux and network device skills, enables drag-and-drop Markdown skill importing with validation, and integrates an About module into the settings view.
 
@@ -17,7 +17,7 @@ This change refines the default security rule groups, equips the system with pro
   - BGP Routing & Peer Flap Inspection (`bgp-routing-inspection`)
   - Network Interface & Link Telemetry (`network-interface-telemetry`)
 - **Web-Based Drag-and-Drop Skill Upload**: In the Settings view's Skills Registry, provide a dropzone and file selector supporting `.md` skill files. Validate file extension and metadata (rejecting non-markdown files and invalid/empty markdown lacking name/description with toast errors), parse content, and persist uploaded skills in local store so the AI Agent can immediately adopt them.
-- **Settings "About" Section (v1.12.0)**: Add an About card at the bottom of the Settings view showcasing the project logo, name `hzrukazeCockpit (智能运维驾驶舱与多 Agent 协同编排平台)`, version `1.12.0`, core architecture overview, and tech stack information consistent with the pure monochrome + crimson accent visual language.
+- **Settings "About" Section (v1.12.0)**: Add an About card at the bottom of the Settings view showcasing the project logo, name `HarukazeCockpit (智能运维驾驶舱与多 Agent 协同编排平台)`, version `1.12.0`, core architecture overview, and tech stack information consistent with the pure monochrome + crimson accent visual language.
 
 ## Capabilities
 

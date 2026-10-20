@@ -1,6 +1,6 @@
 export const hiIN: Record<string, string> = {
     // 侧边栏 (Sidebar)
-    "sidebar.brand": "hzrukazeCockpit",
+    "sidebar.brand": "HarukazeCockpit",
     "sidebar.commander": "SRE कमांडर",
     "sidebar.profile.email": "sre-lead@cluster",
     "sidebar.nav.dashboard": "डैशबोर्ड",
@@ -35,10 +35,10 @@ export const hiIN: Record<string, string> = {
     "settings.theme.title": "UI थीम्स और स्वरूप",
     "settings.theme.warm": "वार्म",
     "settings.theme.warmDark": "वार्म डार्क",
-    "settings.theme.hzrukaze": "hzrukaze मिनिमल",
-    "settings.theme.hzrukazeDark": "hzrukaze डार्क",
-    "settings.theme.notion": "hzrukaze मिनिमल",
-    "settings.theme.notionDark": "hzrukaze डार्क",
+    "settings.theme.hzrukaze": "Harukaze मिनिमल",
+    "settings.theme.hzrukazeDark": "Harukaze डार्क",
+    "settings.theme.notion": "Harukaze मिनिमल",
+    "settings.theme.notionDark": "Harukaze डार्क",
     "settings.theme.pureLight": "प्योर लाइट",
     "settings.theme.pureDark": "प्योर डार्क",
     "settings.theme.bluePink": "ब्लू और पिंक",
@@ -162,9 +162,9 @@ export const hiIN: Record<string, string> = {
     "settings.gateway.probeOffline": "बैकएंड गेटवे अनुपलब्ध या ऑफलाइन",
 
     // About Section (v1.12.0)
-    "settings.about.title": "hzrukazeCockpit के बारे में",
+    "settings.about.title": "HarukazeCockpit के बारे में",
     "settings.about.desc": "मल्टी-एजेंट सहयोग और नियतात्मक वर्कफ़्लो द्वारा संचालित अगली पीढ़ी का बुद्धिमान SRE कॉकपिट",
-    "settings.about.name": "hzrukazeCockpit",
+    "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "इंटेलिजेंट SRE कॉकपिट और मल्टी-एजेंट सहयोगात्मक ऑर्केस्ट्रेशन प्लेटफ़ॉर्म",
     "settings.about.version": "सिस्टम संस्करण",
     "settings.about.versionVal": "1.12.0",
@@ -178,7 +178,7 @@ export const hiIN: Record<string, string> = {
     "settings.about.archTemporalDesc": "स्वचालित विफलता पुनर्प्राप्ति, मानवीय अनुमोदन गेट्स और Saga रोलबैक के साथ लंबे समय तक चलने वाला टिकाऊ स्टेट मशीन",
     "settings.about.archRules": "फ़ाइन-ग्रैन्ड सुरक्षा नियम इंजन",
     "settings.about.archRulesDesc": "कंटेनर संचालन, नेटवर्क सीमाओं और सब-मिलीसेकंड सुरक्षा गेट्स के साथ 8 डोमेन सुरक्षा समूह",
-    "settings.about.copyright": "© 2026 hzrukazeCockpit Team. सर्वाधिकार सुरक्षित।",
+    "settings.about.copyright": "© 2026 HarukazeCockpit Team. सर्वाधिकार सुरक्षित।",
 
     // 控制台仪表盘 (Dashboard)
     "dashboard.title": "मॉड्यूलर टेलीमेट्री डैशबोर्ड",

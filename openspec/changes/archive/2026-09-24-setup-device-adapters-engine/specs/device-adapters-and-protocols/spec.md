@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the multi-protocol agentless device adapter subsystem for hzrukazeCockpit, specifying unified execution contracts, Linux OpenSSH and zero-disk Python JSON pipeline, network device SSH AAA session management with Enable/Super privilege escalation, paging suppression, prompt detection, and raw session log persistence.
+Defines the multi-protocol agentless device adapter subsystem for HarukazeCockpit, specifying unified execution contracts, Linux OpenSSH and zero-disk Python JSON pipeline, network device SSH AAA session management with Enable/Super privilege escalation, paging suppression, prompt detection, and raw session log persistence.
 
 ## ADDED Requirements
 

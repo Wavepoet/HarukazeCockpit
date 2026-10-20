@@ -2,7 +2,7 @@
 
 ## Why
 
-hzrukazeCockpit requires agentless management across hybrid enterprise infrastructures, including Linux servers and multi-vendor networking devices (Cisco, Huawei, Arista, Juniper, etc.). Currently, the implementation only supports SSH connections (Linux OpenSSH Exec/Python pipeline and Network CLI PTY), whereas enterprise networks rely on a diverse set of interfaces:
+HarukazeCockpit requires agentless management across hybrid enterprise infrastructures, including Linux servers and multi-vendor networking devices (Cisco, Huawei, Arista, Juniper, etc.). Currently, the implementation only supports SSH connections (Linux OpenSSH Exec/Python pipeline and Network CLI PTY), whereas enterprise networks rely on a diverse set of interfaces:
 1. Modern programmable networks prefer **NETCONF** (RFC 6241) and **RESTCONF** (RFC 8040) or **Vendor REST APIs** (Arista eAPI, Cisco NX-API) for structured YANG data manipulation without fragile CLI text parsing;
 2. Legacy access equipment still relies on **Telnet** in isolated management segments;
 3. Lightweight alive checks and telemetry monitoring frequently use **SNMP** (v2c/v3).

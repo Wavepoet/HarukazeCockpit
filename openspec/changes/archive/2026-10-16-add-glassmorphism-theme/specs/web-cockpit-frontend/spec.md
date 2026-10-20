@@ -7,7 +7,7 @@ The system SHALL provide a comprehensive Settings workspace (`SettingsView`) str
 1. If the file is not a Markdown file (`.md`), the system SHALL reject the upload and display an error toast.
 2. If the file is a Markdown file but lacks valid skill metadata (name or description in frontmatter/content), the system SHALL reject the upload and display a format error toast.
 3. If the file is valid, the system SHALL parse the skill metadata, persist it to the reactive settings store (`localStorage`), automatically enable it, and display a success notification.
-At the bottom of `SettingsView`, the system SHALL render a dedicated About card displaying the official project logo, name `hzrukazeCockpit (智能运维驾驶舱与多 Agent 协同编排平台)`, version `1.12.0`, core architecture summary, and copyright.
+At the bottom of `SettingsView`, the system SHALL render a dedicated About card displaying the official project logo, name `HarukazeCockpit (智能运维驾驶舱与多 Agent 协同编排平台)`, version `1.12.0`, core architecture summary, and copyright.
 
 #### Scenario: Switching Agent Architecture Mode
 - **WHEN** user selects Single Agent mode or Dual Agent mode in the Settings workspace

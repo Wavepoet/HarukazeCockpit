@@ -1,6 +1,6 @@
 export const zhCN: Record<string, string> = {
     // 侧边栏 (Sidebar)
-    "sidebar.brand": "hzrukazeCockpit",
+    "sidebar.brand": "HarukazeCockpit",
     "sidebar.commander": "运维管理员",
     "sidebar.profile.email": "sre-lead@cluster",
     "sidebar.nav.dashboard": "仪表盘",
@@ -36,10 +36,10 @@ export const zhCN: Record<string, string> = {
     "settings.theme.title": "界面皮肤与视觉主题",
     "settings.theme.warm": "暖色仪表盘",
     "settings.theme.warmDark": "暖色暗色",
-    "settings.theme.hzrukaze": "hzrukaze 极简风",
-    "settings.theme.hzrukazeDark": "hzrukaze 暗色",
-    "settings.theme.notion": "hzrukaze 极简风",
-    "settings.theme.notionDark": "hzrukaze 暗色",
+    "settings.theme.hzrukaze": "Harukaze 极简风",
+    "settings.theme.hzrukazeDark": "Harukaze 暗色",
+    "settings.theme.notion": "Harukaze 极简风",
+    "settings.theme.notionDark": "Harukaze 暗色",
     "settings.theme.pureLight": "亮色纯白黑",
     "settings.theme.pureDark": "暗色纯黑白",
     "settings.theme.bluePink": "蓝白粉",
@@ -206,9 +206,9 @@ export const zhCN: Record<string, string> = {
     "settings.gateway.probeOffline": "后端网关未响应或离线",
 
     // 关于模块 (About v1.12.0)
-    "settings.about.title": "关于 hzrukazeCockpit",
+    "settings.about.title": "关于 HarukazeCockpit",
     "settings.about.desc": "基于多 Agent 协同与编排的智能运维平台",
-    "settings.about.name": "hzrukazeCockpit",
+    "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "智能运维平台与多 Agent 编排系统",
     "settings.about.version": "系统版本",
     "settings.about.versionVal": "1.12.0",
@@ -222,7 +222,7 @@ export const zhCN: Record<string, string> = {
     "settings.about.archTemporalDesc": "长周期事务持久化状态机，支持故障断点自动恢复、人工挂起审批与 Saga 回滚",
     "settings.about.archRules": "细粒度安全规则引擎",
     "settings.about.archRulesDesc": "涵盖容器管理、网络安全与协议保护等 8 大领域组，指令级预审与高危阻断",
-    "settings.about.copyright": "© 2026 hzrukazeCockpit Team. 保留所有权利。",
+    "settings.about.copyright": "© 2026 HarukazeCockpit Team. 保留所有权利。",
 
     // 控制台仪表盘 (Dashboard)
     "dashboard.title": "模块化监控仪表盘",

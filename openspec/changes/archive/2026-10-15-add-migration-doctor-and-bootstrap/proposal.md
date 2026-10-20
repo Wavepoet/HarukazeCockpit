@@ -2,7 +2,7 @@
 
 ## Why
 
-When hzrukazeCockpit is migrated or cloned to a new machine (e.g., fresh environment, developer workstation, or test server), startup can fail due to missing local prerequisites:
+When HarukazeCockpit is migrated or cloned to a new machine (e.g., fresh environment, developer workstation, or test server), startup can fail due to missing local prerequisites:
 1. `src/frontend/node_modules` does not exist on a fresh clone, causing `start.sh` to immediately fail on `npm run dev`.
 2. Port conflicts (5432, 8000, 5173, 8200, 7233) or Docker daemon permission issues go undetected until subservices crash cryptically.
 3. Persistent storage directories (`data/storage/openbao`, `data/storage/postgres`) require proper permissions on fresh hosts.

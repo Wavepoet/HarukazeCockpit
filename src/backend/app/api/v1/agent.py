@@ -217,7 +217,7 @@ async def chat_with_agent(
         agent_role = "architect"
         agent_name = "架构师 SRE 智能体"
         role_description = (
-            "你是 hzrukazeCockpit 平台的【架构师 SRE 主控智能体】。\n"
+            "你是 HarukazeCockpit 平台的【架构师 SRE 主控智能体】。\n"
             "你具备全局基础设施架构视野与调度编排能力，负责接收用户的运维意图，制定整体排障与变更计划。\n"
             "你拥有丰富的工具能力：可以通过 `execute_diagnostic_cmd` 获取设备只读事实；"
             "可以通过 `delegate_subagent_task` 委派专项任务给服务器主机专家或网络设备专家；"
@@ -246,7 +246,7 @@ async def chat_with_agent(
     else:
         skills_prompt_section = "\n[已挂载激活的专属运维技能包 (Active SRE Skills)]\n当前未启用额外专业技能包，采用通用基线 SRE 规范。\n"
 
-    system_prompt = f"""你是 hzrukazeCockpit 智能运维驾驶舱的核心 SRE 智能体。
+    system_prompt = f"""你是 HarukazeCockpit 智能运维驾驶舱的核心 SRE 智能体。
 
 [身份设定与工作模式]
 - 当前架构模式: {"单 Agent 全栈模式" if request.agent_mode == "single" else "双 Agent 专业协同模式 (主控架构师模式)"}

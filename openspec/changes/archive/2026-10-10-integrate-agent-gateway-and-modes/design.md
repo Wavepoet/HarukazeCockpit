@@ -38,7 +38,7 @@ The endpoint `POST /api/v1/agent/chat` emits four structured event types:
 
 ### 4. Dynamic Single vs Dual Agent Prompt Assembly
 - **Single Agent Mode (`single`)**:
-  - Persona: "hzrukazeCockpit 全栈基础设施 SRE 智能体".
+  - Persona: "HarukazeCockpit 全栈基础设施 SRE 智能体".
   - Knowledge: Unified expertise spanning Linux host internals, systemd, iptables, and Cisco IOS/Huawei VRP network configurations.
 - **Dual Agent Mode (`dual`)**:
   - Persona: Collaborative specialists ("网络设备专精 Agent" for Cisco/Huawei/Arista switches, "服务器主机专精 Agent" for Linux nodes).

@@ -2,7 +2,7 @@
 
 ## Why
 
-hzrukazeCockpit 项目目前根目录下平铺了多个 Draw.io 架构图文件（`.dio`）与设计文档目录，缺乏面向后续工程开发、轻量规则引擎存储、本地 Docker Compose 部署及关键数据持久化的标准化目录结构。为了使项目从“架构探索与设计阶段”平滑迈入“工程化开发与持续交付阶段”，需要对工程目录层级进行统一重构与骨架初始化，建立清晰的高内聚模块边界。
+HarukazeCockpit 项目目前根目录下平铺了多个 Draw.io 架构图文件（`.dio`）与设计文档目录，缺乏面向后续工程开发、轻量规则引擎存储、本地 Docker Compose 部署及关键数据持久化的标准化目录结构。为了使项目从“架构探索与设计阶段”平滑迈入“工程化开发与持续交付阶段”，需要对工程目录层级进行统一重构与骨架初始化，建立清晰的高内聚模块边界。
 
 ## What Changes
 
@@ -26,7 +26,7 @@ hzrukazeCockpit 项目目前根目录下平铺了多个 Draw.io 架构图文件�
 ## Capabilities
 
 ### New Capabilities
-- `project-structure`: 定义 hzrukazeCockpit 模块化工程目录规范，包括文档/图表归纳、规则库骨架、持久化数据卷分级及开发部署工作区。
+- `project-structure`: 定义 HarukazeCockpit 模块化工程目录规范，包括文档/图表归纳、规则库骨架、持久化数据卷分级及开发部署工作区。
 
 ### Modified Capabilities
 - (无现有能力变更)

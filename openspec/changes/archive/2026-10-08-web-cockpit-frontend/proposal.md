@@ -2,7 +2,7 @@
 
 ## Why
 
-hzrukazeCockpit 已在后端交付了全链路 Agentless 适配、规则引擎、Temporal Saga 工作流、实时 Web-PTY 拆弹网关及统一 REST/SSE API（Part 1 ~ Part 5.2），并在 `WebUI_demo/` 中完成了高保真界面与动效原型。然而目前 `src/frontend/` 仍为空脚手架，缺乏生产级现代化 Web 交互工程，无法为 SRE 运维人员提供端到端可视化操控、人机协同审批闭环与防爆终端体验。
+HarukazeCockpit 已在后端交付了全链路 Agentless 适配、规则引擎、Temporal Saga 工作流、实时 Web-PTY 拆弹网关及统一 REST/SSE API（Part 1 ~ Part 5.2），并在 `WebUI_demo/` 中完成了高保真界面与动效原型。然而目前 `src/frontend/` 仍为空脚手架，缺乏生产级现代化 Web 交互工程，无法为 SRE 运维人员提供端到端可视化操控、人机协同审批闭环与防爆终端体验。
 
 本变更启动并实现 **Part 6: Web 驾驶舱前端 HUD (Cockpit Frontend)**，基于 Vue 3 + TypeScript + Vite + TailwindCSS 构建完整的生产级前端座舱，打通与后端 API、SSE 及 WebSocket 的实时联调，并集成内置 Mock 模式与多皮肤无缝换肤能力。
 

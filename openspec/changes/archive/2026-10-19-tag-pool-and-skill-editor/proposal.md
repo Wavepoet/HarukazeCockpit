@@ -2,7 +2,7 @@
 
 ## Why
 
-In `hzrukazeCockpit`, operators organize managed assets using tags and configure domain-specific SRE skills and MCP servers for AI agents. Currently, tags can only be created or removed when editing individual device connection forms; there is no centralized way to view tag distribution, rename tags across all devices, or delete tags globally. Furthermore, in the AI Settings workspace, skill cards and MCP server cards are read-only tiles without the ability to inspect their full system prompt instructions, edit their markdown content online, or delete skills and MCP servers from a unified inspection modal.
+In `HarukazeCockpit`, operators organize managed assets using tags and configure domain-specific SRE skills and MCP servers for AI agents. Currently, tags can only be created or removed when editing individual device connection forms; there is no centralized way to view tag distribution, rename tags across all devices, or delete tags globally. Furthermore, in the AI Settings workspace, skill cards and MCP server cards are read-only tiles without the ability to inspect their full system prompt instructions, edit their markdown content online, or delete skills and MCP servers from a unified inspection modal.
 
 Implementing global tag management and centered inspection/editing modals for skills and MCP servers gives operators full governance over asset tagging and AI agent behavior.
 

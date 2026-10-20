@@ -2,9 +2,9 @@
 
 ## Why
 
-Currently, the AI Agent in hzrukazeCockpit operates purely as a text-generating conversational proxy (`POST /api/v1/agent/chat`). When an operator queries device status or requests infrastructure remediation, the Agent outputs passive Markdown shell commands and asks the human operator to manually run them on target machines and paste outputs back. It cannot execute diagnostic commands, cannot call backend tools, cannot generate persistent change tickets (`ChangeRun` linked to Temporal Saga workflows), and cannot coordinate or delegate tasks between the Server and Network Specialist Agents.
+Currently, the AI Agent in HarukazeCockpit operates purely as a text-generating conversational proxy (`POST /api/v1/agent/chat`). When an operator queries device status or requests infrastructure remediation, the Agent outputs passive Markdown shell commands and asks the human operator to manually run them on target machines and paste outputs back. It cannot execute diagnostic commands, cannot call backend tools, cannot generate persistent change tickets (`ChangeRun` linked to Temporal Saga workflows), and cannot coordinate or delegate tasks between the Server and Network Specialist Agents.
 
-This change aligns hzrukazeCockpit with its architectural blueprint in `docs/` (`流程图.dio`, `架构图-2.dio`, and `agent协作与模式切换/`), empowering the Master/Architect Agent with an active ReAct tool-calling loop, read-only device diagnostic tools, real change ticket generation via `RunService`, and multi-agent coordination.
+This change aligns HarukazeCockpit with its architectural blueprint in `docs/` (`流程图.dio`, `架构图-2.dio`, and `agent协作与模式切换/`), empowering the Master/Architect Agent with an active ReAct tool-calling loop, read-only device diagnostic tools, real change ticket generation via `RunService`, and multi-agent coordination.
 
 ## What Changes
 

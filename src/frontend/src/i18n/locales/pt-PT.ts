@@ -1,6 +1,6 @@
 export const ptPT: Record<string, string> = {
     // 侧边栏 (Sidebar)
-    "sidebar.brand": "hzrukazeCockpit",
+    "sidebar.brand": "HarukazeCockpit",
     "sidebar.commander": "Comandante SRE",
     "sidebar.profile.email": "sre-lead@cluster",
     "sidebar.nav.dashboard": "Painel de Controlo",
@@ -35,10 +35,10 @@ export const ptPT: Record<string, string> = {
     "settings.theme.title": "Temas de Interface e Aspeto",
     "settings.theme.warm": "Quente",
     "settings.theme.warmDark": "Quente Escuro",
-    "settings.theme.hzrukaze": "hzrukaze Minimalista",
-    "settings.theme.hzrukazeDark": "hzrukaze Escuro",
-    "settings.theme.notion": "hzrukaze Minimalista",
-    "settings.theme.notionDark": "hzrukaze Escuro",
+    "settings.theme.hzrukaze": "Harukaze Minimalista",
+    "settings.theme.hzrukazeDark": "Harukaze Escuro",
+    "settings.theme.notion": "Harukaze Minimalista",
+    "settings.theme.notionDark": "Harukaze Escuro",
     "settings.theme.pureLight": "Branco Puro",
     "settings.theme.pureDark": "Preto Puro",
     "settings.theme.bluePink": "Azul e Rosa",
@@ -162,9 +162,9 @@ export const ptPT: Record<string, string> = {
     "settings.gateway.probeOffline": "Gateway de backend inacessível ou desligado",
 
     // About Section (v1.12.0)
-    "settings.about.title": "Sobre o hzrukazeCockpit",
+    "settings.about.title": "Sobre o HarukazeCockpit",
     "settings.about.desc": "Cockpit SRE inteligente de nova geração impulsionado por colaboração multiagente e fluxos de trabalho determinísticos",
-    "settings.about.name": "hzrukazeCockpit",
+    "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "Cockpit SRE Inteligente e Plataforma de Orquestração Colaborativa Multiagente",
     "settings.about.version": "Versão do Sistema",
     "settings.about.versionVal": "1.12.0",
@@ -178,7 +178,7 @@ export const ptPT: Record<string, string> = {
     "settings.about.archTemporalDesc": "Máquina de estados duradoura para tarefas de longa duração com recuperação automática de falhas, validação humana e rollbacks Saga",
     "settings.about.archRules": "Motor de Regras de Segurança de Grão Fino",
     "settings.about.archRulesDesc": "8 grupos de defesa de domínio cobrindo operações de contentores, limites de rede e salvaguardas de protocolos com validação submilimétrica",
-    "settings.about.copyright": "© 2026 hzrukazeCockpit Team. Todos os direitos reservados.",
+    "settings.about.copyright": "© 2026 HarukazeCockpit Team. Todos os direitos reservados.",
 
     // 控制台仪表盘 (Dashboard)
     "dashboard.title": "Painel de Controlo de Telemetria Modular",

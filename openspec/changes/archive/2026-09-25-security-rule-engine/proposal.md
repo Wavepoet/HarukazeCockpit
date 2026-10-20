@@ -2,7 +2,7 @@
 
 ## Why
 
-External Large Language Models (LLMs) cannot be trusted to strictly obey prompt-based safety constraints. To prevent catastrophic commands (e.g., recursive root deletions, disk formatting, or startup configuration wipes) and coordinate human-in-the-loop approvals for sensitive infrastructure changes, hzrukazeCockpit requires an AI-native bastion host rule engine (Part 3). This engine provides deterministic, microsecond-latency interception before any command reaches target Linux servers or network devices.
+External Large Language Models (LLMs) cannot be trusted to strictly obey prompt-based safety constraints. To prevent catastrophic commands (e.g., recursive root deletions, disk formatting, or startup configuration wipes) and coordinate human-in-the-loop approvals for sensitive infrastructure changes, HarukazeCockpit requires an AI-native bastion host rule engine (Part 3). This engine provides deterministic, microsecond-latency interception before any command reaches target Linux servers or network devices.
 
 ## What Changes
 

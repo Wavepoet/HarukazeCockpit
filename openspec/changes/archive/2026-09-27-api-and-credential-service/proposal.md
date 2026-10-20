@@ -2,7 +2,7 @@
 
 ## Why
 
-hzrukazeCockpit 已具备底层的免客户端设备适配器网关 (`DeviceAdapterGateway`) 与毫秒级安全规则引擎 (`RuleEngine`)，但缺乏面向外部 Web 驾驶舱和多 Agent 智能体的业务服务层、REST/SSE 控制器与统一资产凭据管理。
+HarukazeCockpit 已具备底层的免客户端设备适配器网关 (`DeviceAdapterGateway`) 与毫秒级安全规则引擎 (`RuleEngine`)，但缺乏面向外部 Web 驾驶舱和多 Agent 智能体的业务服务层、REST/SSE 控制器与统一资产凭据管理。
 当前，资产的登录凭据（SSH 密码、私钥、Enable 提权口令）直接面临 AI 提示词注入（Prompt Injection）、数据库拖库渗透以及日志/API 回显泄露的严重安全隐患。现在必须构建统一的 API 服务层，并接入 OpenBao 实现零知识/瞬态只写的凭据金库与全链路脱敏，同时通过 Server-Sent Events (SSE) 为 Web HUD 提供低延迟、轻量级的实时命令审计流。
 
 ## What Changes

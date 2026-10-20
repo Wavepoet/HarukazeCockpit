@@ -1,6 +1,6 @@
 export const frFR: Record<string, string> = {
     // 侧边栏 (Sidebar)
-    "sidebar.brand": "hzrukazeCockpit",
+    "sidebar.brand": "HarukazeCockpit",
     "sidebar.commander": "Commandant SRE",
     "sidebar.profile.email": "sre-lead@cluster",
     "sidebar.nav.dashboard": "Tableau de bord",
@@ -35,10 +35,10 @@ export const frFR: Record<string, string> = {
     "settings.theme.title": "Thèmes d'interface & Apparence",
     "settings.theme.warm": "Chaud",
     "settings.theme.warmDark": "Chaud Sombre",
-    "settings.theme.hzrukaze": "hzrukaze Minimaliste",
-    "settings.theme.hzrukazeDark": "hzrukaze Sombre",
-    "settings.theme.notion": "hzrukaze Minimaliste",
-    "settings.theme.notionDark": "hzrukaze Sombre",
+    "settings.theme.hzrukaze": "Harukaze Minimaliste",
+    "settings.theme.hzrukazeDark": "Harukaze Sombre",
+    "settings.theme.notion": "Harukaze Minimaliste",
+    "settings.theme.notionDark": "Harukaze Sombre",
     "settings.theme.pureLight": "Blanc Pur",
     "settings.theme.pureDark": "Noir Pur",
     "settings.theme.bluePink": "Bleu & Rose",
@@ -162,9 +162,9 @@ export const frFR: Record<string, string> = {
     "settings.gateway.probeOffline": "Passerelle backend inaccessible ou hors ligne",
 
     // About Section (v1.12.0)
-    "settings.about.title": "À propos de hzrukazeCockpit",
+    "settings.about.title": "À propos de HarukazeCockpit",
     "settings.about.desc": "Cockpit SRE intelligent de nouvelle génération propulsé par la collaboration multi-agents et des flux de travail déterministes",
-    "settings.about.name": "hzrukazeCockpit",
+    "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "Cockpit SRE intelligent & plateforme d'orchestration collaborative multi-agents",
     "settings.about.version": "Version du système",
     "settings.about.versionVal": "1.12.0",
@@ -178,7 +178,7 @@ export const frFR: Record<string, string> = {
     "settings.about.archTemporalDesc": "Machine à états persistante et durable avec reprise automatique après panne, portes d'approbation humaine et rollbacks Saga",
     "settings.about.archRules": "Moteur de règles de sécurité à granularité fine",
     "settings.about.archRulesDesc": "8 groupes de défense de domaine couvrant les opérations conteneurs, les frontières réseau et les protections protocolaires avec portes sub-milliseconde",
-    "settings.about.copyright": "© 2026 Équipe hzrukazeCockpit. Tous droits réservés.",
+    "settings.about.copyright": "© 2026 Équipe HarukazeCockpit. Tous droits réservés.",
 
     // 控制台仪表盘 (Dashboard)
     "dashboard.title": "Tableau de bord de télémétrie modulaire",

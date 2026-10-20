@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the business services, RESTful API controllers, zero-trust OpenBao credential integration, automated redaction, and real-time Server-Sent Events (SSE) audit log streaming for hzrukazeCockpit.
+Defines the business services, RESTful API controllers, zero-trust OpenBao credential integration, automated redaction, and real-time Server-Sent Events (SSE) audit log streaming for HarukazeCockpit.
 
 ## ADDED Requirements
 

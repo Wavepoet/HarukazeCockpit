@@ -2,7 +2,7 @@
 
 ## Context
 
-hzrukazeCockpit 核心数据持久化层已建立 `DeviceAsset`（记录资产 IP、端口、平台类型、认证类型与 OpenBao 凭据路径引用）与 `CommandAuditLog`（记录命令流水与日志落盘路径）。项目预留了 `data/logs/` 存证空间，环境已安装异步驱动 `asyncssh 2.24.0`。详见 `proposal.md`。
+HarukazeCockpit 核心数据持久化层已建立 `DeviceAsset`（记录资产 IP、端口、平台类型、认证类型与 OpenBao 凭据路径引用）与 `CommandAuditLog`（记录命令流水与日志落盘路径）。项目预留了 `data/logs/` 存证空间，环境已安装异步驱动 `asyncssh 2.24.0`。详见 `proposal.md`。
 
 ## Goals / Non-Goals
 

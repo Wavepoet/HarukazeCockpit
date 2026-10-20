@@ -49,7 +49,7 @@ async def reset_admin_password(username: str, password: str) -> bool:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="hzrukazeCockpit 本地离线管理员密码重置工具"
+        description="HarukazeCockpit 本地离线管理员密码重置工具"
     )
     parser.add_argument(
         "--username",

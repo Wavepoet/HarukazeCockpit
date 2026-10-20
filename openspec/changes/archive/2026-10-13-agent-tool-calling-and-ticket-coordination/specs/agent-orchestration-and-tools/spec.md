@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the autonomous Agent ReAct execution runtime, tool calling registry, safe device diagnostic commands, infrastructure change ticket generation, and multi-agent coordinator delegation for hzrukazeCockpit.
+Defines the autonomous Agent ReAct execution runtime, tool calling registry, safe device diagnostic commands, infrastructure change ticket generation, and multi-agent coordinator delegation for HarukazeCockpit.
 
 ## ADDED Requirements
 

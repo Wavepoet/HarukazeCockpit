@@ -55,7 +55,7 @@ Part 2 的核心使命是**“彻底免除客户端侵入，仅依赖目标设�
 
 ### 2.1 不可变结果载体与异常继承树
 
-- **源码位置**：[`src/backend/app/adapters/base.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/adapters/base.py)
+- **源码位置**：[`src/backend/app/adapters/base.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/adapters/base.py)
 - **技术要点**：
   1. **不可变实体保证 (`frozen=True`)**：返回的 `ExecutionResult` 为 Pydantic V2 冻结实体，任何外部模块无法在内存中篡改命令的退出码、输出或审计路径，确保不可篡改性；
   2. **异步上下文协议 (`__aenter__` / `__aexit__`)**：规范所有适配器必须实现异步上下文管理器，确保连接建立、命令下发与底层网络套接字（Socket）的安全关闭与资源回收；
@@ -63,14 +63,14 @@ Part 2 的核心使命是**“彻底免除客户端侵入，仅依赖目标设�
 
 ### 2.2 终端回显与 ANSI 控制序列清洗引擎
 
-- **源码位置**：[`src/backend/app/adapters/ansi.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/adapters/ansi.py)
+- **源码位置**：[`src/backend/app/adapters/ansi.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/adapters/ansi.py)
 - **技术要点**：
   - 针对 PTY 会话中伴随的 ANSI 彩色转义字符（如 `\x1b[31m`）、CSI 光标移动序列、回车符（`\r\n` -> `\n`）实施高性能正则过滤；
   - 剥离命令本身的回显（Echo Strip），确保入库入表的 `stdout` 与前端 Web 呈现纯净的执行结果，同时将未清洗的原始字节完整写入 `data/logs/`。
 
 ### 2.3 原生 Linux 服务器适配器 (`LinuxSSHAdapter`)
 
-- **源码位置**：[`src/backend/app/adapters/linux.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/adapters/linux.py)
+- **源码位置**：[`src/backend/app/adapters/linux.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/adapters/linux.py)
 - **核心实现**：
   1. **异步 OpenSSH 长连接复用**：基于 `asyncssh` 构建连接池，支持密码认证、RSA/ED25519 私钥认证及 `known_hosts` 校验；
   2. **实时流式双写（Tee 流落盘）**：
@@ -82,7 +82,7 @@ Part 2 的核心使命是**“彻底免除客户端侵入，仅依赖目标设�
 
 ### 2.4 网络设备适配器与特权状态机 (`NetworkSSHAdapter`)
 
-- **源码位置**：[`src/backend/app/adapters/network.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/adapters/network.py)
+- **源码位置**：[`src/backend/app/adapters/network.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/adapters/network.py)
 - **核心实现**：
   1. **厂商方言自动匹配**：
      - 覆盖 Cisco IOS/NX-OS、Huawei VRP、H3C Comware、Arista EOS、Juniper Junos 等主流网络操作系统；
@@ -97,7 +97,7 @@ Part 2 的核心使命是**“彻底免除客户端侵入，仅依赖目标设�
 
 ### 2.5 统一调度网关与防路径穿越加固 (`DeviceAdapterGateway`)
 
-- **源码位置**：[`src/backend/app/adapters/gateway.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/adapters/gateway.py)
+- **源码位置**：[`src/backend/app/adapters/gateway.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/adapters/gateway.py)
 - **核心实现**：
   1. **智能分发**：根据设备实体的 `category`（`server` vs `network`）与 `platform` 字符串，自动实例化 `LinuxSSHAdapter` 或 `NetworkSSHAdapter`；
   2. **防路径穿越安全沙箱**：

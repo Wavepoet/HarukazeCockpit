@@ -3,7 +3,7 @@
 ## Context
 
 See `proposal.md` for background and motivation.
-Currently, `hzrukazeCockpit` provides a responsive AI SRE Cockpit (`AgentCockpitView.vue`), but stores messages strictly in an in-memory Pinia store (`chatStore.ts`). The backend endpoint `POST /api/v1/agent/chat` in `app/api/v1/agent.py` directly handles LLM streaming, inventory prompt assembly, command extraction, rule dry-run simulation, and audit logging within a single monolithic controller without database persistence or session abstractions.
+Currently, `HarukazeCockpit` provides a responsive AI SRE Cockpit (`AgentCockpitView.vue`), but stores messages strictly in an in-memory Pinia store (`chatStore.ts`). The backend endpoint `POST /api/v1/agent/chat` in `app/api/v1/agent.py` directly handles LLM streaming, inventory prompt assembly, command extraction, rule dry-run simulation, and audit logging within a single monolithic controller without database persistence or session abstractions.
 
 ## Goals / Non-Goals
 
@@ -45,7 +45,7 @@ Currently, `hzrukazeCockpit` provides a responsive AI SRE Cockpit (`AgentCockpit
 
 ### 5. UI Architecture: Responsive Session Drawer
 - **Choice**: Implement an inline collapsible sidebar drawer inside `AgentCockpitView.vue` that transitions smoothly between expanded (240px) and collapsed (toggle icon), organizing sessions into temporal groups (Today, Yesterday, Earlier).
-- **Rationale**: Matches the visual design ethos of `hzrukazeCockpit` (warm/notion dual themes, large border radius, crimson accents) while giving operators instant thread-switching capabilities.
+- **Rationale**: Matches the visual design ethos of `HarukazeCockpit` (warm/notion dual themes, large border radius, crimson accents) while giving operators instant thread-switching capabilities.
 
 ## Risks / Trade-offs
 

@@ -1,5 +1,5 @@
 -- ==============================================================================
--- hzrukazeCockpit - 核心业务数据库预置表结构与基线数据 (init-tables.sql)
+-- HarukazeCockpit - 核心业务数据库预置表结构与基线数据 (init-tables.sql)
 --
 -- 功能说明:
 --   在 PostgreSQL 容器首次初始化时由官方 entrypoint 自动执行 (02-init-tables.sql)。

@@ -2,7 +2,7 @@
 
 ## Why
 
-hzrukazeCockpit currently operates in frontend Mock mode with high-fidelity visual mock data, while the FastAPI backend, SQLAlchemy database models, and PostgreSQL infrastructure scripts are fully built and tested in isolation. Operators and developers require a seamless, one-click mechanism to launch the entire full-stack system (database, backend API, frontend HUD) and verify end-to-end communication without manual multi-terminal coordination or schema mismatch errors.
+HarukazeCockpit currently operates in frontend Mock mode with high-fidelity visual mock data, while the FastAPI backend, SQLAlchemy database models, and PostgreSQL infrastructure scripts are fully built and tested in isolation. Operators and developers require a seamless, one-click mechanism to launch the entire full-stack system (database, backend API, frontend HUD) and verify end-to-end communication without manual multi-terminal coordination or schema mismatch errors.
 
 ## What Changes
 

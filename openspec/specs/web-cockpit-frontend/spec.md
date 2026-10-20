@@ -319,7 +319,7 @@ The system SHALL provide a comprehensive Settings workspace (`SettingsView`) str
 5. Interactive MCP Server Inspector and Deletion:
    - Every MCP server card SHALL be clickable to open a centered MCP Server Inspector modal with backdrop dimming.
    - The modal SHALL display the server name, endpoint URL, connection status, connection test action, and a prominent "Delete MCP Server" button with confirmation.
-At the bottom of `SettingsView`, the system SHALL render a dedicated About card displaying the official project logo, name `hzrukazeCockpit (智能运维驾驶舱与多 Agent 协同编排平台)`, version `1.13.2`, core architecture summary, and copyright.
+At the bottom of `SettingsView`, the system SHALL render a dedicated About card displaying the official project logo, name `HarukazeCockpit (智能运维驾驶舱与多 Agent 协同编排平台)`, version `1.13.2`, core architecture summary, and copyright.
 
 #### Scenario: Switching Agent Architecture Mode
 - **WHEN** user selects Single Agent mode or Dual Agent mode in the Settings workspace
@@ -448,7 +448,7 @@ The frontend internationalization system SHALL decouple locale dictionaries into
 The Web Cockpit SHALL provide a dedicated login view at route `/login` rendered in a fixed deep-red theme independent of any system-wide or user-configured theme preferences.
 1. The login view SHALL NOT apply or reflect the active `[data-theme]` setting (including dark, light, or custom accents) to prevent exposing internal theme preferences prior to authentication.
 2. The login interface SHALL render all essential inputs strictly centered vertically and horizontally on the viewport.
-3. The `hzrukazeCockpit.svg` logo and system name SHALL be positioned directly above the username and password input controls.
+3. The `HarukazeCockpit.svg` logo and system name SHALL be positioned directly above the username and password input controls.
 4. The password input field SHALL provide an interactive toggle to switch between hidden mask and cleartext display.
 5. The login view SHALL NOT display any registration links, registration buttons, or self-service account creation flows.
 

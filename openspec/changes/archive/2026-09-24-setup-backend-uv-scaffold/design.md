@@ -2,7 +2,7 @@
 
 ## Context
 
-hzrukazeCockpit 本地基础设施已就绪。自研后端需承担 REST API 路由、Temporal 长任务调度、设备免客户端连接与安全审计规则等重任。为奠定可靠的软件工程底座，采用现代高性能包管理器 `uv` 进行依赖和虚拟环境管理。详见 `proposal.md`。
+HarukazeCockpit 本地基础设施已就绪。自研后端需承担 REST API 路由、Temporal 长任务调度、设备免客户端连接与安全审计规则等重任。为奠定可靠的软件工程底座，采用现代高性能包管理器 `uv` 进行依赖和虚拟环境管理。详见 `proposal.md`。
 
 ## Goals / Non-Goals
 

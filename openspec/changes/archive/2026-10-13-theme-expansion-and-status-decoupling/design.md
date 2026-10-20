@@ -2,7 +2,7 @@
 
 ## Context
 
-hzrukazeCockpit previously defined 4 skins in `tokens.css` and `themeStore.ts`: `warm`, `warm-dark`, `notion`, and `notion-dark`. Because early implementations reused the theme-specific primary variable (`var(--theme-primary)`) to color status badges and connection indicators, selecting the red-accented Notion skin resulted in critical semantic confusion: online devices, healthy gateways, and approved execution gates displayed with red text and badges. Furthermore, user feedback requested high-contrast monochromatic themes (`pure-light`, `pure-dark`), a cyber-pastel theme (`blue-pink`), and renaming the Notion themes to hzrukaze identity.
+HarukazeCockpit previously defined 4 skins in `tokens.css` and `themeStore.ts`: `warm`, `warm-dark`, `notion`, and `notion-dark`. Because early implementations reused the theme-specific primary variable (`var(--theme-primary)`) to color status badges and connection indicators, selecting the red-accented Notion skin resulted in critical semantic confusion: online devices, healthy gateways, and approved execution gates displayed with red text and badges. Furthermore, user feedback requested high-contrast monochromatic themes (`pure-light`, `pure-dark`), a cyber-pastel theme (`blue-pink`), and renaming the Notion themes to hzrukaze identity.
 
 See `proposal.md` for background and motivation.
 

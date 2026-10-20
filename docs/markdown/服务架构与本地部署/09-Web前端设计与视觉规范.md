@@ -1,12 +1,12 @@
-# hzrukazeCockpit Web 前端设计与视觉规范
+# HarukazeCockpit Web 前端设计与视觉规范
 
-本文档规范 hzrukazeCockpit 前端 UI 的视觉设计理念、`logo/` 资产引用规则、色彩系统及核心交互组件。记录日期：2026-09-23。
+本文档规范 HarukazeCockpit 前端 UI 的视觉设计理念、`src/frontend/logo/` 资产引用规则、色彩系统及核心交互组件。记录日期：2026-09-23。
 
 ---
 
 ## 1. 视觉设计理念与核心原则
 
-hzrukazeCockpit 作为融合了双 Agent 协同、自动化编排与长任务管控的智能运维驾驶舱，其视觉风格追求**工业级严谨、航天座舱科技感与极佳的信息可读性**。
+HarukazeCockpit 作为融合了双 Agent 协同、自动化编排与长任务管控的智能运维驾驶舱，其视觉风格追求**工业级严谨、航天座舱科技感与极佳的信息可读性**。
 
 ### 核心设计原则
 1. **背景坚守纯粹黑白灰（Zero-Red Background）**：
@@ -22,15 +22,15 @@ hzrukazeCockpit 作为融合了双 Agent 协同、自动化编排与长任务管
 
 ## 2. Logo 资产引用矩阵
 
-项目根目录下 [`logo/`](file:///home/qyc/Dev/AI/hzrukazeShell/logo) 目录收录了完整的矢量与位图资产，前端按不同场景严格按需引用：
+前端工程 [`src/frontend/logo/`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/frontend/logo) 目录收录了完整的矢量与位图资产，前端按不同场景严格按需引用：
 
 | 应用场景 | 引用文件 | 格式 | 视觉表现说明 |
 | :--- | :--- | :--- | :--- |
-| **顶栏 / 导航栏 (暗色模式)** | `logo/hzrukazeCockpit.svg` | SVG | 深底专用：`#bc0000` 核心红标 + 纯白文字，高对比度 |
-| **顶栏 / 导航栏 (浅色模式)** | `logo/hzrukazeCockpit-白色背景.svg` | SVG | 浅底专用：`#bc0000` 核心红标 + 纯黑文字 |
-| **侧边栏折叠小标 / 浏览器 Favicon** | `logo/hzrukaze.svg` | SVG | 纯图形标（多面风向罗盘），极简紧凑，适配 16px ~ 32px |
-| **登录屏 / 启动封面 / 欢迎大屏** | `logo/hzrukazeCockpit-2-白色背景.svg` | SVG | 带品牌全称与副标的完整大尺寸视觉 |
-| **特定蓝紫变体主题（预留）** | `logo/hzrukazeCockpit-蓝紫版本.svg` | SVG | 支持后续扩展冷色调专属皮肤时使用 |
+| **顶栏 / 导航栏 (暗色模式)** | `src/frontend/logo/HarukazeCockpit.svg` | SVG | 深底专用：`#bc0000` 核心红标 + 纯白文字，高对比度 |
+| **顶栏 / 导航栏 (浅色模式)** | `src/frontend/logo/HarukazeCockpit-白色背景.svg` | SVG | 浅底专用：`#bc0000` 核心红标 + 纯黑文字 |
+| **侧边栏折叠小标 / 浏览器 Favicon** | `src/frontend/logo/hzrukaze.svg` | SVG | 纯图形标（多面风向罗盘），极简紧凑，适配 16px ~ 32px |
+| **登录屏 / 启动封面 / 欢迎大屏** | `src/frontend/logo/HarukazeCockpit-2-白色背景.svg` | SVG | 带品牌全称与副标的完整大尺寸视觉 |
+| **特定蓝紫变体主题（预留）** | `src/frontend/logo/HarukazeCockpit-蓝紫版本.svg` | SVG | 支持后续扩展冷色调专属皮肤时使用 |
 
 ---
 
@@ -76,10 +76,10 @@ hzrukazeCockpit 作为融合了双 Agent 协同、自动化编排与长任务管
 
 ## 4. 关键界面组件与视觉交互
 
-结合工程内规划的 [`web前端页面.dio`](file:///home/qyc/Dev/AI/hzrukazeShell/web%E5%89%8D%E7%AB%AF%E9%A1%B5%E9%9D%A2.dio) 交互结构：
+结合工程内规划的 [`web前端页面.dio`](file:///home/qyc/Dev/AI/HarukazeCockpit/docs/diagrams/web%E5%89%8D%E7%AB%AF%E9%A1%B5%E9%9D%A2.dio) 交互结构：
 
 ### 4.1 顶栏架构 (Top Navigation)
-* **左侧**：渲染 `logo/hzrukazeCockpit.svg`，高度固定为 32px，保持清晰呼吸感。
+* **左侧**：渲染 `src/frontend/logo/HarukazeCockpit.svg`，高度固定为 32px，保持清晰呼吸感。
 * **居中**：状态仪表盘小胶囊：`模式: 双 Agent`、`环境: 生产 (Prod)`、`底座: Temporal 在线`。
 * **右侧**：待办审批角标（亮焰朱红 `#e53935` 徽标小红点）。
 

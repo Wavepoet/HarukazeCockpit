@@ -2,7 +2,7 @@
 
 ## Context
 
-hzrukazeCockpit 采用 FastAPI（异步后端）+ PostgreSQL（SQLAlchemy 2.0 Async + Alembic）+ Vue 3（Pinia + Vue Router + TailwindCSS）的前后端分离架构。当前所有业务 API 和 PTY WebSocket 均为公开访问，未进行会话鉴权。详细背景见 `proposal.md`。
+HarukazeCockpit 采用 FastAPI（异步后端）+ PostgreSQL（SQLAlchemy 2.0 Async + Alembic）+ Vue 3（Pinia + Vue Router + TailwindCSS）的前后端分离架构。当前所有业务 API 和 PTY WebSocket 均为公开访问，未进行会话鉴权。详细背景见 `proposal.md`。
 
 ## Goals / Non-Goals
 
@@ -48,7 +48,7 @@ hzrukazeCockpit 采用 FastAPI（异步后端）+ PostgreSQL（SQLAlchemy 2.0 As
 - **选择**：
   - 新建 `src/frontend/src/views/LoginView.vue`。
   - 登录界面采用专用的局部 Tailwind 类（如 `bg-stone-950` 底色搭配 `#dc2626`/`#991b1b` 红色强调与透明磨砂卡片），**不读取或写入 `document.documentElement` 的 theme class**，确保主题设置不外泄。
-  - 垂直水平居中，上方展示 `hzrukazeCockpit.svg`，中心放置登录表单。
+  - 垂直水平居中，上方展示 `HarukazeCockpit.svg`，中心放置登录表单。
 
 ## Risks / Trade-offs
 

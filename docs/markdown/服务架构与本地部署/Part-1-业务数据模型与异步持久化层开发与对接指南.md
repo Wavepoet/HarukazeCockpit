@@ -8,7 +8,7 @@
 
 ## 1. 架构定位与数据流总览
 
-Part 1 是整个 hzrukazeCockpit 平台的“元数据与事实源枢纽”（Single Source of Truth）。系统采用异步非阻塞架构，基于 **SQLAlchemy 2.0 异步引擎 (Async Engine) + asyncpg 驱动 + PostgreSQL 16** 构建。
+Part 1 是整个 HarukazeCockpit 平台的“元数据与事实源枢纽”（Single Source of Truth）。系统采用异步非阻塞架构，基于 **SQLAlchemy 2.0 异步引擎 (Async Engine) + asyncpg 驱动 + PostgreSQL 16** 构建。
 
 ### 1.1 数据流拓扑
 
@@ -47,7 +47,7 @@ Part 1 是整个 hzrukazeCockpit 平台的“元数据与事实源枢纽”（Si
 
 ### 2.1 异步引擎与会话生命周期管理
 
-- **源码位置**：[`src/backend/app/db/session.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/db/session.py)
+- **源码位置**：[`src/backend/app/db/session.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/db/session.py)
 - **技术要点**：
   1. **驱动协议**：采用 `postgresql+asyncpg://`，实现纯异步非阻塞通信，与 FastAPI 和 Temporal AsyncIO 事件循环完美对齐；
   2. **连接池弹性调优**：
@@ -78,10 +78,10 @@ AsyncSessionLocal = async_sessionmaker(
 
 ### 2.2 核心模型定义与表结构规范
 
-所有数据表均继承自 `Base`（[`src/backend/app/db/base.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/db/base.py)）及 `TimestampMixin`，自动获得 `id` 自增主键、`created_at`、`updated_at` 时区时间戳，以及统一的 `to_dict()` 字典序列化能力。
+所有数据表均继承自 `Base`（[`src/backend/app/db/base.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/db/base.py)）及 `TimestampMixin`，自动获得 `id` 自增主键、`created_at`、`updated_at` 时区时间戳，以及统一的 `to_dict()` 字典序列化能力。
 
 #### 1. 受管设备资产表 (`device_assets`)
-- **源码**：[`src/backend/app/models/device.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/models/device.py)
+- **源码**：[`src/backend/app/models/device.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/models/device.py)
 - **设计决策**：
   - **凭据解耦 (Zero Credential Leakage)**：表内**绝不存放明文密码或私钥**，仅保存 `credential_ref`（如 `secret/devices/node-01`），指向 HashiCorp Vault / OpenBao 密钥库；
   - **分类与分桶字段**：`category`（`server` / `network`）与 `platform`（`ubuntu`, `debian`, `cisco_ios`, `huawei_vrp` 等），为 Part 2 适配器分发与 Part 3 规则索引池分桶提供高基数过滤索引。
@@ -100,14 +100,14 @@ AsyncSessionLocal = async_sessionmaker(
 | `extra_metadata` | `JSON` | Nullable | 动态扩展标签与设备硬件参数 |
 
 #### 2. 安全与审批规则表 (`security_rules`)
-- **源码**：[`src/backend/app/models/security_rule.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/models/security_rule.py)
+- **源码**：[`src/backend/app/models/security_rule.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/models/security_rule.py)
 - **设计决策**：
   - **Web 运行时权威源 (Live Authority)**：支持管理人员在 Web 驾驶舱动态启停、编辑规则；
   - **分级动作与层级**：`action` 枚举支持 `ALLOW`, `BLOCK`, `REQUIRE_APPROVAL`；`layer` 枚举支持命令级 `command` 与代码级 `code`；
   - **规则正则与理由**：`pattern` 存放预编译正则源字符串，`reason` 存储面向运维人员的拦截与整改指引。
 
 #### 3. 命令执行审计日志表 (`command_audit_logs`)
-- **源码**：[`src/backend/app/models/audit_log.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/models/audit_log.py)
+- **源码**：[`src/backend/app/models/audit_log.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/models/audit_log.py)
 - **设计决策**：
   - **不可篡改全链路追溯**：记录每条命令的下发人 (`operator`)、关联设备 (`device_id`)、全命令字串 (`command`)、安全判定结果 (`judgment_action`) 与命中规则 ID (`matched_rule_id`)；
   - **端到端分布式链路**：包含 `trace_id`，直接关联 Temporal Workflow Execution ID 或外部 OpenTelemetry Trace；
@@ -194,7 +194,7 @@ async def record_audit_entry(
 
 ### 3.3 与 Part 3 规则引擎的对接契约
 
-Part 3 的 `RuleSyncService`（[`src/backend/app/rules/sync.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/rules/sync.py)）依赖 Part 1 的 `security_rules` 表完成冷启动与热刷新：
+Part 3 的 `RuleSyncService`（[`src/backend/app/rules/sync.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/rules/sync.py)）依赖 Part 1 的 `security_rules` 表完成冷启动与热刷新：
 
 ```python
 from sqlalchemy import select
@@ -216,4 +216,4 @@ async def fetch_active_rules(session: AsyncSession) -> list[SecurityRule]:
 2. **多并发事务处理与重试**：
    - 在高并发写入（如同时有数十台设备完成巡检并批量写入审计日志）时，使用显式 `try...except SQLAlchemyError` 并执行 `await session.rollback()`，防止连接污染池中上下文。
 3. **健康检查集成**：
-   - 框架提供了轻量探活方法 `await check_db_connection()`（[`src/backend/app/db/session.py`](file:///home/qyc/Dev/AI/hzrukazeCockpit/src/backend/app/db/session.py)），可直接挂载到 `/api/v1/health` 探针中。
+   - 框架提供了轻量探活方法 `await check_db_connection()`（[`src/backend/app/db/session.py`](file:///home/qyc/Dev/AI/HarukazeCockpit/src/backend/app/db/session.py)），可直接挂载到 `/api/v1/health` 探针中。

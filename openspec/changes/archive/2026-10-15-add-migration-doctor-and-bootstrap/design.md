@@ -2,7 +2,7 @@
 
 ## Context
 
-hzrukazeCockpit is an enterprise-grade AI operations cockpit with a hybrid architecture consisting of PostgreSQL 16, OpenBao, Temporal Server & UI, a FastAPI backend (Python 3.12+ / uv), and a Vite/React frontend.
+HarukazeCockpit is an enterprise-grade AI operations cockpit with a hybrid architecture consisting of PostgreSQL 16, OpenBao, Temporal Server & UI, a FastAPI backend (Python 3.12+ / uv), and a Vite/React frontend.
 When migrating to another device (e.g. freshly cloned repository on a new machine or testing environment), missing prerequisites, missing `node_modules`, port collisions, or improper permissions cause startup failures that are tedious to diagnose.
 
 See `proposal.md` for motivation and `specs/` for behavioral requirements.

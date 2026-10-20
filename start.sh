@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# hzrukazeCockpit - 一键全栈启动脚本 (start.sh)
+# HarukazeCockpit - 一键全栈启动脚本 (start.sh)
 #
 # 功能说明:
 #   1. 检查必要环境依赖 (Docker, uv, Node/npm)
@@ -20,7 +20,7 @@ cd "${PROJECT_ROOT}"
 export PATH="${HOME}/.local/bin:${PATH}"
 
 echo "============================================================"
-echo "  🚀 hzrukazeCockpit 全栈启动引导程序"
+echo "  🚀 HarukazeCockpit 全栈启动引导程序"
 echo "============================================================"
 
 # 1. 检查基础环境依赖
@@ -131,7 +131,7 @@ fi
 
 echo ""
 echo "============================================================"
-echo "  🎉 hzrukazeCockpit 全栈系统已成功上线！"
+echo "  🎉 HarukazeCockpit 全栈系统已成功上线！"
 echo "============================================================"
 echo "  * 🌐 Web 驾驶舱界面 : http://localhost:5173"
 echo "  * 📖 API 交互文档   : http://localhost:8000/docs"

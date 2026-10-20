@@ -1,4 +1,4 @@
-# hzrukazeCockpit Agent 协作与模式切换
+# HarukazeCockpit Agent 协作与模式切换
 
 本目录整理架构讨论中关于单 Agent、双 Agent 协作以及 skills、MCP 管理的局部方案。它是可继续讨论的设计草案，不是最终技术选型或实施任务清单。
 

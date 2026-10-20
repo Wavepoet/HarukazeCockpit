@@ -2,7 +2,7 @@
 
 ## Context
 
-hzrukazeCockpit connects to Linux hosts and network equipment to perform inspection and configuration changes. As described in `proposal.md`, the platform previously assumed all connections operated over SSH on port 22.
+HarukazeCockpit connects to Linux hosts and network equipment to perform inspection and configuration changes. As described in `proposal.md`, the platform previously assumed all connections operated over SSH on port 22.
 
 The data model (`DeviceAsset`), the gateway (`DeviceAdapterGateway`), the OpenBao vault client (`OpenBaoClient`), and the Vue 3 frontend (`ConnectionConfigView.vue`) must support heterogeneous protocols where each protocol defines distinct default ports, credential structures, transport settings, and execution semantics.
 

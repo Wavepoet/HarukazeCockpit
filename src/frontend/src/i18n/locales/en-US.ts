@@ -1,6 +1,6 @@
 export const enUS: Record<string, string> = {
     // 侧边栏 (Sidebar)
-    "sidebar.brand": "hzrukazeCockpit",
+    "sidebar.brand": "HarukazeCockpit",
     "sidebar.commander": "SRE Commander",
     "sidebar.profile.email": "sre-lead@cluster",
     "sidebar.nav.dashboard": "Dashboard",
@@ -36,10 +36,10 @@ export const enUS: Record<string, string> = {
     "settings.theme.title": "UI Themes & Appearance",
     "settings.theme.warm": "Warm",
     "settings.theme.warmDark": "Warm Dark",
-    "settings.theme.hzrukaze": "hzrukaze Minimal",
-    "settings.theme.hzrukazeDark": "hzrukaze Dark",
-    "settings.theme.notion": "hzrukaze Minimal",
-    "settings.theme.notionDark": "hzrukaze Dark",
+    "settings.theme.hzrukaze": "Harukaze Minimal",
+    "settings.theme.hzrukazeDark": "Harukaze Dark",
+    "settings.theme.notion": "Harukaze Minimal",
+    "settings.theme.notionDark": "Harukaze Dark",
     "settings.theme.pureLight": "Pure Light",
     "settings.theme.pureDark": "Pure Dark",
     "settings.theme.bluePink": "Blue & Pink",
@@ -206,9 +206,9 @@ export const enUS: Record<string, string> = {
     "settings.gateway.probeOffline": "Backend gateway unreachable or offline",
 
     // About Section (v1.12.0)
-    "settings.about.title": "About hzrukazeCockpit",
+    "settings.about.title": "About HarukazeCockpit",
     "settings.about.desc": "Next-generation intelligent SRE cockpit powered by multi-agent collaboration and deterministic workflows",
-    "settings.about.name": "hzrukazeCockpit",
+    "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "Intelligent SRE Cockpit & Multi-Agent Collaborative Orchestration Platform",
     "settings.about.version": "System Version",
     "settings.about.versionVal": "1.12.0",
@@ -222,7 +222,7 @@ export const enUS: Record<string, string> = {
     "settings.about.archTemporalDesc": "Long-running durable state machine with automatic failure recovery, human approval gates, and Saga rollbacks",
     "settings.about.archRules": "Fine-Grained Security Rule Engine",
     "settings.about.archRulesDesc": "8 domain defense groups spanning container ops, network boundaries, and protocol safeguards with sub-millisecond gates",
-    "settings.about.copyright": "© 2026 hzrukazeCockpit Team. All rights reserved.",
+    "settings.about.copyright": "© 2026 HarukazeCockpit Team. All rights reserved.",
 
     // 控制台仪表盘 (Dashboard)
     "dashboard.title": "Modular Telemetry Dashboard",

@@ -2,7 +2,7 @@
 
 ## Why
 
-hzrukazeCockpit 本地数据模型与持久化底座（`DeviceAsset`、`SecurityRule`、`CommandAuditLog`）已就绪。为了让上层的业务 API、多 Agent 与 Temporal 长任务能够安全受控地下发命令并获取设备事实，平台亟需建立免客户端（Agentless）、多协议原生集成的设备适配层。本方案秉持“借力已有生态、让设备极简/零配置、优选最佳传输信道、强化 TACACS+ 审计联动”的原则，既为经典网络设备提供 SSH AAA 兜底与 Enable/Super 特权提权，又为 Linux 服务器提供免文本清洗的 Python JSON-stdio 管道最优解，并实现原始会话日志落盘。
+HarukazeCockpit 本地数据模型与持久化底座（`DeviceAsset`、`SecurityRule`、`CommandAuditLog`）已就绪。为了让上层的业务 API、多 Agent 与 Temporal 长任务能够安全受控地下发命令并获取设备事实，平台亟需建立免客户端（Agentless）、多协议原生集成的设备适配层。本方案秉持“借力已有生态、让设备极简/零配置、优选最佳传输信道、强化 TACACS+ 审计联动”的原则，既为经典网络设备提供 SSH AAA 兜底与 Enable/Super 特权提权，又为 Linux 服务器提供免文本清洗的 Python JSON-stdio 管道最优解，并实现原始会话日志落盘。
 
 ## What Changes
 

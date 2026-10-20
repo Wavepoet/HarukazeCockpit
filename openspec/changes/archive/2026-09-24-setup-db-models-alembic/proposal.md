@@ -2,7 +2,7 @@
 
 ## Why
 
-hzrukazeCockpit 本地 PostgreSQL 容器（含 `hzrukaze_core` 独立库）与 FastAPI 后端工程脚手架已就绪。为了让后续的免客户端设备适配层、安全规则引擎、Temporal 长任务以及业务 API 能够存取受管主机、拦截规则与审计流水，系统亟需建立规范的异步数据持久化层、强类型核心实体模型及版本化数据库迁移机制。
+HarukazeCockpit 本地 PostgreSQL 容器（含 `hzrukaze_core` 独立库）与 FastAPI 后端工程脚手架已就绪。为了让后续的免客户端设备适配层、安全规则引擎、Temporal 长任务以及业务 API 能够存取受管主机、拦截规则与审计流水，系统亟需建立规范的异步数据持久化层、强类型核心实体模型及版本化数据库迁移机制。
 
 ## What Changes
 

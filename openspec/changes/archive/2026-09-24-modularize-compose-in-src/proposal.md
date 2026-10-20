@@ -2,7 +2,7 @@
 
 ## Why
 
-目前 hzrukazeCockpit 的本地 Docker Compose 编排文件采用单体文件形式置于 `deploy/docker-compose/` 中。随着后续开发深入，非自研第三方底座（PostgreSQL、Temporal、OpenBao、Keycloak）需要各自独立的配置文件（如数据库调优配置、Temporal 动态流控配置、OpenBao HCL 策略配置、Keycloak 启动配置）。为了提升工程内聚度并使非自研基础设施与自研代码共同纳管于 `src/`，需要将 Docker Compose 编排体系重构迁移至 `src/docker-compose/`，并实现按服务解耦的模块化结构（每个服务拥有独立子目录、独立 Compose 片段及专属配置文件，通过 Compose `include` 统一聚合）。
+目前 HarukazeCockpit 的本地 Docker Compose 编排文件采用单体文件形式置于 `deploy/docker-compose/` 中。随着后续开发深入，非自研第三方底座（PostgreSQL、Temporal、OpenBao、Keycloak）需要各自独立的配置文件（如数据库调优配置、Temporal 动态流控配置、OpenBao HCL 策略配置、Keycloak 启动配置）。为了提升工程内聚度并使非自研基础设施与自研代码共同纳管于 `src/`，需要将 Docker Compose 编排体系重构迁移至 `src/docker-compose/`，并实现按服务解耦的模块化结构（每个服务拥有独立子目录、独立 Compose 片段及专属配置文件，通过 Compose `include` 统一聚合）。
 
 ## What Changes
 

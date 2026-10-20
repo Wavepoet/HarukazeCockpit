@@ -2,7 +2,7 @@
 
 ## Why
 
-Currently, `hzrukazeCockpit` provides 7 visual themes across warm, dark, and minimalist styles, but lacks an atmospheric, cinematic dark glassmorphic theme tailored for nocturnal SRE/NetOps command center operations. Introducing the **Nocturne Glassmorphism (夜航玻璃拟态)** theme fulfills this need with a disciplined, high-end optical design system (deep ink background, colorless glass borrowing ambient light, directional highlights, and restrained champagne gold accent) without modifying any UI layouts or affecting existing themes. Concurrently, removing the historical standalone `WebUI_demo/` directory removes legacy redundancy and unifies all frontend presentation within the production Vue 3 application.
+Currently, `HarukazeCockpit` provides 7 visual themes across warm, dark, and minimalist styles, but lacks an atmospheric, cinematic dark glassmorphic theme tailored for nocturnal SRE/NetOps command center operations. Introducing the **Nocturne Glassmorphism (夜航玻璃拟态)** theme fulfills this need with a disciplined, high-end optical design system (deep ink background, colorless glass borrowing ambient light, directional highlights, and restrained champagne gold accent) without modifying any UI layouts or affecting existing themes. Concurrently, removing the historical standalone `WebUI_demo/` directory removes legacy redundancy and unifies all frontend presentation within the production Vue 3 application.
 
 ## What Changes
 

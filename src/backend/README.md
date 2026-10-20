@@ -1,6 +1,6 @@
-# hzrukazeCockpit Backend
+# HarukazeCockpit Backend
 
-hzrukazeCockpit 智能运维驾驶舱与多 Agent 协同编排平台自研后端服务。
+HarukazeCockpit 智能运维驾驶舱与多 Agent 协同编排平台自研后端服务。
 
 基于 **Python 3.12** 与 **FastAPI** 异步微服务架构，全面采用高性能 Python 包管理器 **[uv](https://github.com/astral-sh/uv)** 进行包依赖与虚拟环境管理。
 

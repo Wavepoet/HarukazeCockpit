@@ -2,7 +2,7 @@
 
 ## Why
 
-Currently, hzrukazeCockpit couples operational status indications (such as device connectivity, backend gateway health, terminal session status, and security gate approvals) directly with the theme's primary color (`--theme-primary`). In red-accented themes like Notion minimalist and Notion dark, this architectural flaw causes healthy states—such as online devices, connected gateways, and approved execution gates—to render in bright red, creating severe operational confusion for SRE engineers. Additionally, operators have requested richer visual options including high-contrast monochrome themes (pure white-black and pure OLED dark-white) as well as modern cyber-pastel aesthetics (blue-white-pink), along with rebranding the Notion-named skins to the platform's native identity (`hzrukaze`).
+Currently, HarukazeCockpit couples operational status indications (such as device connectivity, backend gateway health, terminal session status, and security gate approvals) directly with the theme's primary color (`--theme-primary`). In red-accented themes like Notion minimalist and Notion dark, this architectural flaw causes healthy states—such as online devices, connected gateways, and approved execution gates—to render in bright red, creating severe operational confusion for SRE engineers. Additionally, operators have requested richer visual options including high-contrast monochrome themes (pure white-black and pure OLED dark-white) as well as modern cyber-pastel aesthetics (blue-white-pink), along with rebranding the Notion-named skins to the platform's native identity (`hzrukaze`).
 
 ## What Changes
 

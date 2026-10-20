@@ -1,5 +1,5 @@
 # ==============================================================================
-# hzrukazeCockpit - 根目录 Docker Compose 入口
+# HarukazeCockpit - 根目录 Docker Compose 入口
 # 引入 src/docker-compose/ 模块化基础设施编排定义
 # ==============================================================================
 name: hzrukaze-cockpit

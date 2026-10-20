@@ -1,7 +1,7 @@
-# hzrukazeCockpit
+# HarukazeCockpit
 
 <p align="center">
-  <img src="./logo/hzrukazeCockpit.svg" alt="hzrukazeCockpit Logo" width="360" />
+  <img src="./src/frontend/logo/HarukazeCockpit.svg" alt="HarukazeCockpit Logo" width="360" />
 </p>
 
 <p align="center">
@@ -12,7 +12,7 @@
 
 ## 项目简介
 
-**hzrukazeCockpit** 是一套面向企业级混合基础设施（Linux 服务器集群 + 各品牌网络设备）的智能运维控制中心。平台融合了 Web 交互座舱、多 Agent 专业协同、Temporal 持久化长任务编排及毫秒级安全审计拦截网关，实现全链路免客户端（Agentless）的安全自治与人机协同。
+**HarukazeCockpit** 是一套面向企业级混合基础设施（Linux 服务器集群 + 各品牌网络设备）的智能运维控制中心。平台融合了 Web 交互座舱、多 Agent 专业协同、Temporal 持久化长任务编排及毫秒级安全审计拦截网关，实现全链路免客户端（Agentless）的安全自治与人机协同。
 
 ---
 
@@ -113,7 +113,7 @@
 ## 项目工程目录结构
 
 ```text
-hzrukazeCockpit/
+HarukazeCockpit/
 ├── src/                        # [核心源码与工程空间]
 │   ├── backend/                # Python + FastAPI 后端服务 (基于 uv 管理)
 │   │   ├── alembic/            # 数据库结构版本演进与迁移脚本
@@ -135,6 +135,7 @@ hzrukazeCockpit/
 │   │   ├── compose.yaml        # 聚合编排入口 (通过 include 挂载各子服务)
 │   │   └── .env.example        # 端口与环境变量配置模版
 │   └── frontend/               # Web 驾驶舱前端工程 (Vue3/TypeScript/TailwindCSS)
+│       └── logo/               # [品牌视觉资产] 官方矢量标与 Favicon
 │
 ├── collectors/                 # [纯文件驱动采集器模板] 声明式巡检 YAML 模板库 (支持动态免重启热加载)
 │   ├── cisco-default.yaml      # 思科网络设备基线巡检模板
@@ -161,8 +162,6 @@ hzrukazeCockpit/
 ├── openspec/                   # [OpenSpec 规范体系] 规范契约、变更提案与历史归档
 │   ├── changes/                # 变更提案演进与已归档记录
 │   └── specs/                  # 已生效的持久化主能力规范 (Main Specs)
-│
-├── logo/                       # [品牌视觉资产] 官方矢量标与 Favicon
 │
 ├── compose.yaml                # [容器运行总入口] 单机 Docker Compose 运行环境入口
 └── README.md                   # 统一门户与技术导航
@@ -300,8 +299,8 @@ uv run pytest ../../tests/
 
 ## 品牌与 Logo 资产
 
-项目官方视觉资产归档于 [`logo/`](./logo) 目录：
-* `logo/hzrukazeCockpit.svg`：暗色背景主导航矢量标
-* `logo/hzrukazeCockpit-白色背景.svg`：浅色背景主导航矢量标
-* `logo/hzrukaze.svg`：核心风向多面罗盘图标（Favicon / 折叠标）
-* `logo/hzrukazeCockpit-2-白色背景.svg`：全景品牌标
+项目官方视觉资产归档于 [`src/frontend/logo/`](./src/frontend/logo) 目录：
+* `src/frontend/logo/HarukazeCockpit.svg`：暗色背景主导航矢量标
+* `src/frontend/logo/HarukazeCockpit-白色背景.svg`：浅色背景主导航矢量标
+* `src/frontend/logo/hzrukaze.svg`：核心风向多面罗盘图标（Favicon / 折叠标）
+* `src/frontend/logo/HarukazeCockpit-2-白色背景.svg`：全景品牌标

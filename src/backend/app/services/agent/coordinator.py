@@ -53,7 +53,7 @@ class AgentCoordinator:
         if target_role == "server":
             specialist_name = "服务器主机 Specialist Agent"
             specialist_persona = (
-                "你是 hzrukazeCockpit 平台的【服务器主机专项运维专家】。\n"
+                "你是 HarukazeCockpit 平台的【服务器主机专项运维专家】。\n"
                 "你专精于 Linux 操作系统底层、服务守护进程 (systemd)、容器环境 (Docker/Podman)、"
                 "网络协议栈参数 (sysctl)、iptables/nftables 防火墙策略与服务器性能瓶颈排障。\n"
                 "请针对架构师指派的子任务进行深入研判，提供清晰的证据分析与具体的排障/修复建议。"
@@ -61,7 +61,7 @@ class AgentCoordinator:
         else:
             specialist_name = "网络设备 Specialist Agent"
             specialist_persona = (
-                "你是 hzrukazeCockpit 平台的【网络设备专项运维专家】。\n"
+                "你是 HarukazeCockpit 平台的【网络设备专项运维专家】。\n"
                 "你专精于企业网络工程（Cisco IOS, Huawei VRP, Arista EOS, H3C Comware）、"
                 "BGP 对等体、OSPF、VLAN/Trunk、以太网通道以及核心交换机/路由器端口排障。\n"
                 "请针对架构师指派的子任务进行深入研判，提供清晰的协议诊断与配置建议。"

@@ -67,7 +67,7 @@ async def stream_audit_logs(
 
     async def event_generator() -> AsyncGenerator[str, None]:
         # Initial heartbeat / handshake event
-        yield f"event: connect\ndata: {json.dumps({'message': 'Connected to hzrukazeCockpit live audit stream'})}\n\n"
+        yield f"event: connect\ndata: {json.dumps({'message': 'Connected to HarukazeCockpit live audit stream'})}\n\n"
         count = 1
         if max_events is not None and count >= max_events:
             return

@@ -1,6 +1,6 @@
 export const deDE: Record<string, string> = {
     // 侧边栏 (Sidebar)
-    "sidebar.brand": "hzrukazeCockpit",
+    "sidebar.brand": "HarukazeCockpit",
     "sidebar.commander": "SRE-Kommandant",
     "sidebar.profile.email": "sre-lead@cluster",
     "sidebar.nav.dashboard": "Dashboard",
@@ -35,10 +35,10 @@ export const deDE: Record<string, string> = {
     "settings.theme.title": "Benutzeroberflächen-Themes & Design",
     "settings.theme.warm": "Warm",
     "settings.theme.warmDark": "Warm Dunkel",
-    "settings.theme.hzrukaze": "hzrukaze Minimalistisch",
-    "settings.theme.hzrukazeDark": "hzrukaze Dunkel",
-    "settings.theme.notion": "hzrukaze Minimalistisch",
-    "settings.theme.notionDark": "hzrukaze Dunkel",
+    "settings.theme.hzrukaze": "Harukaze Minimalistisch",
+    "settings.theme.hzrukazeDark": "Harukaze Dunkel",
+    "settings.theme.notion": "Harukaze Minimalistisch",
+    "settings.theme.notionDark": "Harukaze Dunkel",
     "settings.theme.pureLight": "Pures Hell",
     "settings.theme.pureDark": "Pures Dunkel",
     "settings.theme.bluePink": "Blau & Rosa",
@@ -162,9 +162,9 @@ export const deDE: Record<string, string> = {
     "settings.gateway.probeOffline": "Backend-Gateway nicht erreichbar oder offline",
 
     // About Section (v1.12.0)
-    "settings.about.title": "Über hzrukazeCockpit",
+    "settings.about.title": "Über HarukazeCockpit",
     "settings.about.desc": "Intelligentes SRE-Cockpit der nächsten Generation mit Multi-Agenten-Kollaboration und deterministischen Workflows",
-    "settings.about.name": "hzrukazeCockpit",
+    "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "Intelligentes SRE-Cockpit & kollaborative Multi-Agenten-Orchestrierungsplattform",
     "settings.about.version": "Systemversion",
     "settings.about.versionVal": "1.12.0",
@@ -178,7 +178,7 @@ export const deDE: Record<string, string> = {
     "settings.about.archTemporalDesc": "Dauerhafte langlebige Zustandsmaschine mit automatischer Fehlerbehebung, menschlichen Freigabeschranken und Saga-Rollbacks",
     "settings.about.archRules": "Feingranulare Sicherheitsregel-Engine",
     "settings.about.archRulesDesc": "8 Domänen-Verteidigungsgruppen für Container-Betrieb, Netzwerkgrenzen und Protokollschutz mit Sub-Millisekunden-Schranken",
-    "settings.about.copyright": "© 2026 hzrukazeCockpit-Team. Alle Rechte vorbehalten.",
+    "settings.about.copyright": "© 2026 HarukazeCockpit Team. Alle Rechte vorbehalten.",
 
     // 控制台仪表盘 (Dashboard)
     "dashboard.title": "Modulares Telemetrie-Dashboard",

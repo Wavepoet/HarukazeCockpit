@@ -1,6 +1,6 @@
-# hzrukazeCockpit Frontend
+# HarukazeCockpit Frontend
 
-hzrukazeCockpit 智能运维驾驶舱与多 Agent 协同编排平台 Web 前端工程。
+HarukazeCockpit 智能运维驾驶舱与多 Agent 协同编排平台 Web 前端工程。
 
 基于 **Vue 3**、**TypeScript**、**Vite** 与 **TailwindCSS** 构建，集成 **xterm.js Web-PTY** 真实终端仿真、**Pinia** 全局状态总线与动态响应式座舱 HUD 交互。
 

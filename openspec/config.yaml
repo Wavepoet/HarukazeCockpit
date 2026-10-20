@@ -1,7 +1,7 @@
 schema: spec-driven
 
 context: |
-  Project: hzrukazeCockpit (智能运维驾驶舱与多 Agent 协同编排平台)
+  Project: HarukazeCockpit (智能运维驾驶舱与多 Agent 协同编排平台)
   Domain: Agentless 资产运维（Linux 服务器与网络设备）、多 Agent 协同（服务器 Agent 与网络 Agent）、长任务持久化与恢复（Temporal）、安全拦截与审计规则引擎、Web 前端驾驶舱（纯黑白基底 + 红色阶视觉）。
 
 

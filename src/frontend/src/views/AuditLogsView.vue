@@ -125,7 +125,7 @@
           <div class="text-[10px] text-gray-500">// Asciinema Stream Header: {"version": 2, "width": 80, "height": 24}</div>
           <div class="text-emerald-400">[0.001s] admin@{{ selectedLog.device_name }}# {{ selectedLog.command }}</div>
           <div v-if="selectedLog.verdict === 'BLOCK'" class="text-red-400">
-            [0.004s] [hzrukaze Cockpit] CRITICAL DEFUSAL: Command blocked by active security rule!
+            [0.004s] [HarukazeCockpit] CRITICAL DEFUSAL: Command blocked by active security rule!
             <br>[0.005s] ^C
           </div>
           <div v-else class="text-gray-300">

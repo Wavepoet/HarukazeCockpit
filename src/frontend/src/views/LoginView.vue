@@ -6,8 +6,8 @@
         <!-- 1. Logo 徽标与完整项目名称 (无 logo 框，原版 SVG 居中) -->
         <div class="flex flex-col items-center justify-center mb-6">
           <img
-            src="/logo/hzrukazeCockpit.svg"
-            alt="HzrukazeCockpit Logo"
+            :src="harukazeLogo"
+            alt="HarukazeCockpit Logo"
             class="w-80 max-w-full h-auto object-contain"
           />
         </div>
@@ -91,6 +91,7 @@
 import { ref } from "vue";
 import { api } from "../api/client";
 import { useAuthStore } from "../stores/authStore";
+import harukazeLogo from "../../logo/HarukazeCockpit.svg";
 
 const emit = defineEmits<{
   (e: "login-success"): void;

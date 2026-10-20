@@ -30,7 +30,7 @@
 - [x] 5.1 Create Pinia `authStore` in `src/frontend/src/stores/authStore.ts` managing token, user profile, and login/logout state with localStorage persistence
 - [x] 5.2 Configure Axios request interceptor to inject `Authorization: Bearer <token>` and response interceptor to handle 401 redirects to `/login`
 - [x] 5.3 Configure Vue Router navigation guard in `src/frontend/src/router/index.ts` to redirect unauthenticated navigation to `/login?redirect=...`
-- [x] 5.4 Implement `src/frontend/src/views/LoginView.vue` with fixed deep-red theme, centered layout, `hzrukazeCockpit.svg` logo, masked password toggle, and no registration options
+- [x] 5.4 Implement `src/frontend/src/views/LoginView.vue` with fixed deep-red theme, centered layout, `HarukazeCockpit.svg` logo, masked password toggle, and no registration options
 
 ## 6. Frontend Settings Account Management Panel
 

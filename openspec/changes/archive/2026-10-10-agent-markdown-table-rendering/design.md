@@ -10,7 +10,7 @@
 - 引入经过实战检验、轻量可靠的 Markdown 解析方案（`marked` + `dompurify`）。
 - 完整支持 GFM 规范中的 Markdown 表格语法，渲染为结构化 HTML 表格。
 - 提供响应式水平滚动容器（`.markdown-table-wrapper`），防止大列数网络/服务器遥测表格撑破 940px 居中聊天视图。
-- 完整继承 hzrukazeCockpit 主题 CSS 变量，支持 Warm 与 Notion 皮肤下的自适应表格斑马纹与边框配色。
+- 完整继承 HarukazeCockpit 主题 CSS 变量，支持 Warm 与 Notion 皮肤下的自适应表格斑马纹与边框配色。
 - 保留现有的终端代码块样式（黑色背景、头部语言标签、等宽字体）。
 - 引入 DOMPurify 净化防线，防止非信任大模型输出的潜在 XSS 注入。
 

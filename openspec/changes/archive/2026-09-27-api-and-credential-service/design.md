@@ -2,7 +2,7 @@
 
 ## Context
 
-hzrukazeCockpit 已实现底层的设备适配器网关 (`DeviceAdapterGateway`) 与双模安全规则引擎 (`RuleEngine`)。目前需要构建上层的业务服务层、FastAPI 控制器、OpenBao 凭据金库对接以及实时审计流。详见 `proposal.md`。
+HarukazeCockpit 已实现底层的设备适配器网关 (`DeviceAdapterGateway`) 与双模安全规则引擎 (`RuleEngine`)。目前需要构建上层的业务服务层、FastAPI 控制器、OpenBao 凭据金库对接以及实时审计流。详见 `proposal.md`。
 
 ## Goals / Non-Goals
 

@@ -2,7 +2,7 @@
 
 ## Context
 
-hzrukazeCockpit 架构明确采用单机 Docker Compose 作为首期本地运行与恢复环境。平台运行依赖持久化关系数据库（PostgreSQL）、长任务协调引擎（Temporal）、凭据金库（OpenBao）与身份接入（Keycloak）。同时，源码与测试空间需对齐标准的 `src/` 与 `tests/` 布局。详见 `proposal.md`。
+HarukazeCockpit 架构明确采用单机 Docker Compose 作为首期本地运行与恢复环境。平台运行依赖持久化关系数据库（PostgreSQL）、长任务协调引擎（Temporal）、凭据金库（OpenBao）与身份接入（Keycloak）。同时，源码与测试空间需对齐标准的 `src/` 与 `tests/` 布局。详见 `proposal.md`。
 
 ## Goals / Non-Goals
 

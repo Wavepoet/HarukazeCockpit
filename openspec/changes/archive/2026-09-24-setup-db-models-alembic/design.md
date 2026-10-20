@@ -2,7 +2,7 @@
 
 ## Context
 
-hzrukazeCockpit 本地 PostgreSQL 容器（含 `hzrukaze_core` 业务库，监听端口 5432）已通过 Docker Compose 部署就绪；后端工程已确立 `src/backend/app/db/` 与 `app/models/` 目录边界，并在 `app.core.config.settings` 中提供了计算属性 `SQLALCHEMY_DATABASE_URI`。详见 `proposal.md`。
+HarukazeCockpit 本地 PostgreSQL 容器（含 `hzrukaze_core` 业务库，监听端口 5432）已通过 Docker Compose 部署就绪；后端工程已确立 `src/backend/app/db/` 与 `app/models/` 目录边界，并在 `app.core.config.settings` 中提供了计算属性 `SQLALCHEMY_DATABASE_URI`。详见 `proposal.md`。
 
 ## Goals / Non-Goals
 

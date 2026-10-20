@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the Python backend service foundation for hzrukazeCockpit, specifying package and dependency management with uv, PEP 621 metadata, modular application architecture, FastAPI entrypoint, and automated test integration.
+Defines the Python backend service foundation for HarukazeCockpit, specifying package and dependency management with uv, PEP 621 metadata, modular application architecture, FastAPI entrypoint, and automated test integration.
 
 ## Requirements
 

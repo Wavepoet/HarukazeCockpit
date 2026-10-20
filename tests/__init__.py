@@ -1,1 +1,1 @@
-"""Test package for hzrukazeCockpit."""
+"""Test package for HarukazeCockpit."""

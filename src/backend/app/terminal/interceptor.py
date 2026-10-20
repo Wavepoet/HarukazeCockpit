@@ -90,7 +90,7 @@ class TerminalInterceptor:
                 rule_id = verdict.matched_rule_id or "SECURITY_RULE"
                 reason = verdict.reason or "Prohibited command"
                 warning_banner = (
-                    f"\r\n\x1b[1;31m[hzrukaze Cockpit] CRITICAL DEFUSAL: "
+                    f"\r\n\x1b[1;31m[HarukazeCockpit] CRITICAL DEFUSAL: "
                     f"Command '{cmd}' blocked by rule {rule_id} ({reason})\x1b[0m\r\n"
                 )
                 inject_parts.append(warning_banner)
@@ -117,7 +117,7 @@ class TerminalInterceptor:
                 # Hold the enter; notify user that approval is needed
                 rule_id = verdict.matched_rule_id or "APPROVAL_RULE"
                 warning_banner = (
-                    f"\r\n\x1b[1;33m[hzrukaze Cockpit] COMMAND PAUSED: "
+                    f"\r\n\x1b[1;33m[HarukazeCockpit] COMMAND PAUSED: "
                     f"Command '{cmd}' requires operator approval (rule: {rule_id})\x1b[0m\r\n"
                 )
                 inject_parts.append(warning_banner)

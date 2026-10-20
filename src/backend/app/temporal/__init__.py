@@ -1,1 +1,1 @@
-"""Temporal orchestration module for hzrukazeCockpit."""
+"""Temporal orchestration module for HarukazeCockpit."""
