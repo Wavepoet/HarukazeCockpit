@@ -232,14 +232,16 @@ html, body {
   stroke: var(--theme-primary);
 }
 
-/* 彻底杜绝侧边栏及其内部所有容器产生水平滚动条 (去除底部滑轨) */
-.cockpit-sidebar,
+/* 彻底杜绝侧边栏内部导航容器产生水平滚动条 (去除底部滑轨)，同时确保侧边栏本身可溢出展示悬浮按钮 */
+.cockpit-sidebar {
+  overflow: visible !important;
+}
+
 .cockpit-sidebar nav {
   overflow-x: hidden !important;
 }
 
-.cockpit-sidebar::-webkit-scrollbar:horizontal,
-.cockpit-sidebar *::-webkit-scrollbar:horizontal {
+.cockpit-sidebar nav::-webkit-scrollbar:horizontal {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
@@ -856,6 +858,52 @@ table.markdown-table tbody tr:hover {
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+/* 全局模态窗中心弹出放大过渡动画 (Uniform Modal Center Zoom Transition) */
+.modal-zoom-enter-active {
+  transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.modal-zoom-leave-active {
+  transition: opacity 160ms ease-out;
+}
+.modal-zoom-enter-from,
+.modal-zoom-leave-to {
+  opacity: 0;
+}
+.modal-zoom-enter-active .modal-dialog-content,
+.modal-zoom-enter-active .animate-modal-enter {
+  animation: modalCenterZoomIn 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.modal-zoom-leave-active .modal-dialog-content,
+.modal-zoom-leave-active .animate-modal-enter {
+  animation: modalCenterZoomOut 160ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-modal-enter {
+  animation: modalCenterZoomIn 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes modalCenterZoomIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes modalCenterZoomOut {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.92);
   }
 }
 

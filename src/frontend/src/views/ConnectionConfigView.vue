@@ -85,25 +85,39 @@
           </div>
         </div>
 
-        <!-- 标签 (Tags) 快速过滤胶囊 -->
-        <div v-if="allUniqueTags.length > 0" class="flex items-center gap-1.5 flex-wrap pt-0.5 text-xs">
-          <span class="text-[var(--theme-text-muted)] text-[11px] font-medium mr-1">{{ t('conn.filterTag') }}:</span>
+        <!-- 标签 (Tags) 快速过滤胶囊与全局管理 -->
+        <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5 text-xs">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[var(--theme-text-muted)] text-[11px] font-medium mr-1">{{ t('conn.filterTag') }}:</span>
+            <button
+              @click="selectedFilterTag = null"
+              class="px-2 py-0.5 rounded-lg text-[11px] font-medium transition-all"
+              :class="selectedFilterTag === null ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-body)] hover:bg-[var(--theme-border)]'"
+            >
+              {{ t('conn.filterAllTags') }}
+            </button>
+            <button
+              v-for="tagItem in allUniqueTags"
+              :key="tagItem.name"
+              @click="toggleTagFilter(tagItem.name)"
+              class="px-2 py-0.5 rounded-lg text-[11px] font-mono transition-all flex items-center gap-1 cursor-pointer"
+              :class="selectedFilterTag === tagItem.name ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-body)] hover:bg-[var(--theme-border)]'"
+            >
+              <span>#{{ tagItem.name }}</span>
+              <span class="text-[9px] opacity-75">({{ tagItem.count }})</span>
+            </button>
+          </div>
+
           <button
-            @click="selectedFilterTag = null"
-            class="px-2 py-0.5 rounded-lg text-[11px] font-medium transition-all"
-            :class="selectedFilterTag === null ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-body)] hover:bg-[var(--theme-border)]'"
+            @click="openTagPoolModal"
+            class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--theme-border)] hover:border-[var(--theme-primary)] text-[var(--theme-text-title)] hover:text-[var(--theme-primary)] bg-[var(--theme-bg-card-secondary)] transition-all flex items-center gap-1.5 shadow-xs cursor-pointer ml-auto"
+            :title="t('conn.tagPoolSubtitle')"
           >
-            {{ t('conn.filterAllTags') }}
-          </button>
-          <button
-            v-for="tagItem in allUniqueTags"
-            :key="tagItem.name"
-            @click="toggleTagFilter(tagItem.name)"
-            class="px-2 py-0.5 rounded-lg text-[11px] font-mono transition-all flex items-center gap-1"
-            :class="selectedFilterTag === tagItem.name ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-body)] hover:bg-[var(--theme-border)]'"
-          >
-            <span>#{{ tagItem.name }}</span>
-            <span class="text-[9px] opacity-75">({{ tagItem.count }})</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+            <span>{{ t('conn.tagPoolBtn') }}</span>
           </button>
         </div>
 
@@ -799,6 +813,172 @@
       </div>
     </div>
 
+    <!-- 全局设备标签池管理模态窗 (Tag Pool Management Modal) -->
+    <Transition name="modal-zoom">
+      <div
+        v-if="showTagPoolModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+        @click.self="showTagPoolModal = false"
+      >
+        <div
+          class="modal-dialog-content w-full max-w-xl max-h-[85vh] flex flex-col rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-2xl overflow-hidden"
+        >
+        <!-- 弹窗标题 -->
+        <div class="flex items-center justify-between px-6 py-4 border-b border-[var(--theme-border)] flex-shrink-0">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                <line x1="7" y1="7" x2="7.01" y2="7"></line>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('conn.tagPoolTitle') }}</h3>
+              <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">{{ t('conn.tagPoolSubtitle') }}</p>
+            </div>
+          </div>
+          <button
+            @click="showTagPoolModal = false"
+            class="text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] text-sm p-1.5 rounded-lg hover:bg-[var(--theme-border-subtle)] transition-colors cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- 顶部添加新标签条 -->
+        <div class="px-6 py-3.5 bg-[var(--theme-bg-card-secondary)] border-b border-[var(--theme-border)] flex-shrink-0">
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[var(--theme-primary)] font-mono text-xs font-bold">#</span>
+              <input
+                v-model="newPoolTagInput"
+                @keydown.enter.prevent="addTagToPool"
+                type="text"
+                :placeholder="t('conn.tagPoolAddPlaceholder')"
+                class="w-full pl-7 pr-3 py-1.5 rounded-xl text-xs bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-title)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-primary)] transition-colors font-mono"
+              />
+            </div>
+            <button
+              @click="addTagToPool"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white shadow-xs transition-all flex items-center gap-1 cursor-pointer flex-shrink-0"
+            >
+              <span>+</span>
+              <span>{{ t('conn.tagPoolAddBtn') }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 标签列表展示区 -->
+        <div class="flex-1 overflow-y-auto px-6 py-4 space-y-2.5">
+          <div v-if="allUniqueTags.length > 0" class="space-y-2">
+            <div
+              v-for="item in allUniqueTags"
+              :key="item.name"
+              class="p-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-border-active)] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+            >
+              <!-- 标签名与关联设备信息 -->
+              <div class="min-w-0 flex-1">
+                <!-- 重命名输入框状态 -->
+                <div v-if="editingTagOldName === item.name" class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-mono font-bold text-[var(--theme-primary)]">#</span>
+                  <input
+                    v-model="editingTagNewName"
+                    @keydown.enter.prevent="confirmRenameTag"
+                    @keydown.esc="cancelRenameTag"
+                    type="text"
+                    class="px-2.5 py-1 rounded-lg text-xs bg-[var(--theme-bg-card)] border border-[var(--theme-primary)] text-[var(--theme-text-title)] font-mono focus:outline-none w-44"
+                    autoFocus
+                  />
+                  <button
+                    @click="confirmRenameTag"
+                    :disabled="isTagPoolUpdating"
+                    class="px-2 py-1 rounded-md text-[11px] font-bold bg-[var(--theme-primary)] text-white hover:opacity-90 transition-all cursor-pointer"
+                  >
+                    {{ t('conn.tagPoolSaveRename') }}
+                  </button>
+                  <button
+                    @click="cancelRenameTag"
+                    class="px-2 py-1 rounded-md text-[11px] font-medium border border-[var(--theme-border)] hover:bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] cursor-pointer"
+                  >
+                    {{ t('conn.tagPoolCancelRename') }}
+                  </button>
+                </div>
+
+                <!-- 正常展示状态 -->
+                <div v-else>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-lg text-xs font-mono font-bold bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)]">
+                      #{{ item.name }}
+                    </span>
+                    <span class="text-[11px] font-medium" :class="item.count > 0 ? 'text-[var(--theme-text-title)]' : 'text-[var(--theme-text-muted)]'">
+                      {{ item.count > 0 ? t('conn.tagPoolDeviceCount', { count: item.count }) : t('conn.tagPoolEmptyDevices') }}
+                    </span>
+                  </div>
+
+                  <!-- 关联设备名称列表预览 -->
+                  <div v-if="item.devices.length > 0" class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] text-[var(--theme-text-muted)]">关联:</span>
+                    <span
+                      v-for="d in item.devices.slice(0, 5)"
+                      :key="d.id"
+                      class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[var(--theme-border-subtle)] text-[var(--theme-text-body)]"
+                    >
+                      {{ d.name }}
+                    </span>
+                    <span v-if="item.devices.length > 5" class="text-[10px] text-[var(--theme-text-muted)] font-mono">
+                      +{{ item.devices.length - 5 }} 台...
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 右侧快捷操作按钮 -->
+              <div v-if="editingTagOldName !== item.name" class="flex items-center gap-1.5 flex-shrink-0">
+                <button
+                  @click="startRenameTag(item.name)"
+                  :disabled="isTagPoolUpdating"
+                  class="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:border-[var(--theme-primary)] hover:text-[var(--theme-primary)] text-[var(--theme-text-body)] transition-colors cursor-pointer flex items-center gap-1"
+                >
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                  <span>{{ t('conn.tagPoolRenameBtn') }}</span>
+                </button>
+                <button
+                  @click="deleteTagFromPool(item.name)"
+                  :disabled="isTagPoolUpdating"
+                  class="px-2.5 py-1 rounded-lg text-xs font-medium border border-rose-500/20 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer flex items-center gap-1"
+                  :title="t('conn.tagPoolDeleteBtn')"
+                >
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                  <span>{{ t('conn.tagPoolDeleteBtn') }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div v-else class="text-center py-10 text-xs text-[var(--theme-text-muted)] border border-dashed border-[var(--theme-border)] rounded-xl">
+            {{ t('conn.tagPoolEmpty') }}
+          </div>
+        </div>
+
+        <!-- 底部关闭按钮 -->
+        <div class="px-6 py-3.5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] flex items-center justify-end flex-shrink-0">
+          <button
+            @click="showTagPoolModal = false"
+            class="px-4 py-1.5 rounded-xl text-xs font-semibold border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] transition-all cursor-pointer"
+          >
+            {{ t('conn.tagPoolClose') }}
+          </button>
+        </div>
+      </div>
+    </div>
+    </Transition>
+
     <!-- 浮动通知 Toast -->
     <div
       v-if="toastMsg"
@@ -921,20 +1101,173 @@ const onlineDevicesCount = computed(() => deviceStore.devices.filter((d) => d.st
 const searchQuery = ref("");
 const selectedFilterTag = ref<string | null>(null);
 
-// 提取当前所有设备的唯一标签与计数
-const allUniqueTags = computed(() => {
-  const counts: Record<string, number> = {};
+// 全局独立标签池持久化
+const standaloneTags = ref<string[]>(loadStoredStandaloneTags());
+
+function loadStoredStandaloneTags(): string[] {
+  try {
+    const raw = localStorage.getItem("hz_standalone_tags");
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveStandaloneTags() {
+  localStorage.setItem("hz_standalone_tags", JSON.stringify(standaloneTags.value));
+}
+
+export interface TagPoolItem {
+  name: string;
+  count: number;
+  devices: { id: string; name: string }[];
+}
+
+// 提取当前所有设备的唯一标签与计数（包含独立添加到标签池的标签与绑定设备清单）
+const allUniqueTags = computed<TagPoolItem[]>(() => {
+  const map = new Map<string, { count: number; devices: { id: string; name: string }[] }>();
   for (const dev of deviceStore.devices) {
     if (Array.isArray(dev.tags)) {
       for (const t of dev.tags) {
-        counts[t] = (counts[t] || 0) + 1;
+        if (!t) continue;
+        const entry = map.get(t) || { count: 0, devices: [] };
+        entry.count++;
+        entry.devices.push({ id: dev.id, name: dev.name });
+        map.set(t, entry);
       }
     }
   }
-  return Object.entries(counts)
-    .map(([name, count]) => ({ name, count }))
+  for (const st of standaloneTags.value) {
+    if (!map.has(st)) {
+      map.set(st, { count: 0, devices: [] });
+    }
+  }
+  return Array.from(map.entries())
+    .map(([name, data]) => ({ name, count: data.count, devices: data.devices }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 });
+
+// 全局标签池模态窗控制状态与操作方法
+const showTagPoolModal = ref(false);
+const newPoolTagInput = ref("");
+const editingTagOldName = ref<string | null>(null);
+const editingTagNewName = ref("");
+const isTagPoolUpdating = ref(false);
+
+function openTagPoolModal() {
+  showTagPoolModal.value = true;
+  editingTagOldName.value = null;
+  newPoolTagInput.value = "";
+}
+
+function addTagToPool() {
+  const val = newPoolTagInput.value.trim().replace(/^#+/, "");
+  if (!val) return;
+  if (!allUniqueTags.value.some((t) => t.name === val)) {
+    standaloneTags.value.push(val);
+    saveStandaloneTags();
+    showToast(t("conn.tagPoolAddSuccess", { tag: val }));
+  }
+  newPoolTagInput.value = "";
+}
+
+function startRenameTag(tag: string) {
+  editingTagOldName.value = tag;
+  editingTagNewName.value = tag;
+}
+
+function cancelRenameTag() {
+  editingTagOldName.value = null;
+  editingTagNewName.value = "";
+}
+
+async function confirmRenameTag() {
+  const oldTag = editingTagOldName.value;
+  const newTag = editingTagNewName.value.trim().replace(/^#+/, "");
+  if (!oldTag || !newTag || oldTag === newTag) {
+    cancelRenameTag();
+    return;
+  }
+
+  isTagPoolUpdating.value = true;
+  try {
+    const affectedDevices = deviceStore.devices.filter(
+      (d) => Array.isArray(d.tags) && d.tags.includes(oldTag)
+    );
+
+    // 批量更新受影响的设备
+    await Promise.allSettled(
+      affectedDevices.map((dev) => {
+        const nextTags = Array.from(
+          new Set((dev.tags || []).map((t) => (t === oldTag ? newTag : t)))
+        );
+        return deviceStore.updateDevice(dev.id, {
+          extra_metadata: {
+            ...(dev.extra_metadata || {}),
+            tags: nextTags,
+          },
+        });
+      })
+    );
+
+    // 同步独立标签池
+    if (standaloneTags.value.includes(oldTag)) {
+      standaloneTags.value = standaloneTags.value.filter((t) => t !== oldTag);
+      if (!standaloneTags.value.includes(newTag)) {
+        standaloneTags.value.push(newTag);
+      }
+      saveStandaloneTags();
+    }
+
+    if (selectedFilterTag.value === oldTag) {
+      selectedFilterTag.value = newTag;
+    }
+
+    showToast(t("conn.tagPoolUpdateSuccess", { oldTag, newTag, count: affectedDevices.length }));
+    cancelRenameTag();
+  } finally {
+    isTagPoolUpdating.value = false;
+  }
+}
+
+async function deleteTagFromPool(tag: string) {
+  const affectedDevices = deviceStore.devices.filter(
+    (d) => Array.isArray(d.tags) && d.tags.includes(tag)
+  );
+  if (
+    !window.confirm(
+      t("conn.tagPoolDeleteConfirm", { tag, count: affectedDevices.length })
+    )
+  ) {
+    return;
+  }
+
+  isTagPoolUpdating.value = true;
+  try {
+    await Promise.allSettled(
+      affectedDevices.map((dev) => {
+        const nextTags = (dev.tags || []).filter((t) => t !== tag);
+        return deviceStore.updateDevice(dev.id, {
+          extra_metadata: {
+            ...(dev.extra_metadata || {}),
+            tags: nextTags,
+          },
+        });
+      })
+    );
+
+    standaloneTags.value = standaloneTags.value.filter((t) => t !== tag);
+    saveStandaloneTags();
+
+    if (selectedFilterTag.value === tag) {
+      selectedFilterTag.value = null;
+    }
+
+    showToast(t("conn.tagPoolDeleteSuccess", { tag, count: affectedDevices.length }));
+  } finally {
+    isTagPoolUpdating.value = false;
+  }
+}
 
 function toggleTagFilter(tag: string) {
   if (selectedFilterTag.value === tag) {

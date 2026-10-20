@@ -193,7 +193,7 @@ The system SHALL provide an Agent Monitoring workspace (`AgentMonitorView`) inco
 - **THEN** the system displays the proposed command script, diff against baseline configuration, and provides inputs for parameter overrides prior to submitting the approval signal
 
 ### Requirement: Device Connection Configuration and Health Probing
-The system SHALL provide a Connection Configuration workspace (`ConnectionConfigView`) allowing operators to register new device connection profiles across multiple protocols (`SSH`, `NETCONF`, `RESTCONF`, `Vendor REST API`, `Telnet`, `SNMP`), view the Connected Devices Table (`连接设备表 (Connected Devices Table)`) fetched reactively on component mount, edit existing device configurations, and execute instant connection probes directly against backend endpoints. In the device creation and editing modal:
+The system SHALL provide a Connection Configuration workspace (`ConnectionConfigView`) allowing operators to register new device connection profiles across multiple protocols (`SSH`, `NETCONF`, `RESTCONF`, `Vendor REST API`, `Telnet`, `SNMP`), view the Connected Devices Table (`连接设备表 (Connected Devices Table)`) fetched reactively on component mount, edit existing device configurations, execute instant connection probes directly against backend endpoints, and manage system-wide tags via a Global Tag Pool Manager. In the device creation and editing modal:
 1. The modal SHALL provide a protocol selector; selecting a protocol SHALL automatically synchronize the management port to the protocol's default port (`SSH: 22`, `NETCONF: 830`, `RESTCONF: 443`, `Vendor REST: 443`, `Telnet: 23`, `SNMP: 161`) unless a non-default custom port has been explicitly entered by the operator.
 2. In creation mode, device address (`ip`), username (`username`), and password fields SHALL be initialized as empty strings (`""`), displaying distinct grey placeholder guidance (`placeholder-[var(--theme-text-muted)]`) rather than pre-populating dummy text that requires manual deletion.
 3. Password and secret input fields SHALL provide an interactive eye toggle icon (`Show / Hide Password`) enabling operators to switch between masked ciphertext (`type="password"`) and visible plaintext (`type="text"`).
@@ -202,6 +202,13 @@ The system SHALL provide a Connection Configuration workspace (`ConnectionConfig
 6. In the Connected Devices Table, the system SHALL render distinct glowing protocol badges (`SSH:22`, `NETCONF:830`, `RESTCONF:443`, `TELNET:23`, etc.) and SHALL conditionally display the "Open Terminal" button only for interactive CLI stream protocols (`SSH`, `Telnet`), disabling or replacing the button with an RPC/API probe trigger for non-CLI protocols.
 7. Tag selection SHALL provide a dynamic filterable dropdown showing existing system tags with typing filter and Enter key creation, without static hardcoded preset tags.
 8. Upon completing a single or bulk connection probe, the system SHALL immediately update the target device's reactive `status` in `deviceStore` to match the probe verdict (`online` or `offline`), preventing state desynchronization upon page refresh.
+9. Global Tag Pool Management:
+   - Adjacent to the tag filter capsules, the system SHALL provide a dedicated "Tag Management" (`标签管理`) action button.
+   - Clicking the button SHALL open a centered Global Tag Pool modal displaying all registered tags, their associated device count, and the list of bound devices.
+   - The modal SHALL allow operators to:
+     - Add new standalone tags to the global pool;
+     - Rename an existing tag inline, which SHALL atomically update `dev.tags` across all bound devices and persist the changes via backend device update endpoints;
+     - Delete an existing tag, which SHALL remove the tag from the global pool and unbind it from all associated devices with backend persistence.
 
 #### Scenario: Opening create device modal displays clean empty inputs with placeholder guidance
 - **WHEN** user clicks "+ 新建设备" to open the device registration modal
@@ -242,6 +249,18 @@ The system SHALL provide a Connection Configuration workspace (`ConnectionConfig
 #### Scenario: Displaying protocol badge and conditional terminal action
 - **WHEN** the Connected Devices Table lists a RESTCONF or SNMP device
 - **THEN** the row SHALL render a distinct protocol badge and the action column SHALL not provide an active interactive Web-PTY terminal launch button.
+
+#### Scenario: Opening global tag pool manager
+- **WHEN** an operator clicks the "Tag Management" button in `ConnectionConfigView`
+- **THEN** the system displays the centered Global Tag Pool modal listing all registered tags with their bound device counts and names
+
+#### Scenario: Renaming a tag in the global tag pool
+- **WHEN** an operator renames tag `prod` to `production` and confirms
+- **THEN** the system iterates through all devices bearing tag `prod`, updates their tags list to replace `prod` with `production`, saves each updated device, and refreshes the tag filter capsules and table
+
+#### Scenario: Deleting a tag from the global tag pool
+- **WHEN** an operator deletes tag `deprecated` in the tag manager modal and confirms the dialog
+- **THEN** the system removes `deprecated` from all associated devices, persists the changes, and cleans the tag from the global pool and filter capsules
 
 ### Requirement: Agent Permission and Device Authorization Matrix
 The system SHALL provide an Agent Permissions and Execution Governance workspace (`AgentPermissionsView`) incorporating:
@@ -291,6 +310,15 @@ The system SHALL provide a comprehensive Settings workspace (`SettingsView`) str
 1. If the file is not a Markdown file (`.md`), the system SHALL reject the upload and display an error toast.
 2. If the file is a Markdown file but lacks valid skill metadata (name or description in frontmatter/content), the system SHALL reject the upload and display a format error toast.
 3. If the file is valid, the system SHALL parse the skill metadata, persist it to the reactive settings store (`localStorage`), automatically enable it, and display a success notification.
+4. Interactive Skill Inspector and Online Markdown Editor:
+   - Every skill item card SHALL be clickable. Clicking a skill card SHALL trigger a centered modal with backdrop dimming (`bg-black/60 backdrop-blur-sm`).
+   - The modal SHALL display the skill's name, ID, category badge, and active status toggle.
+   - The modal SHALL present the skill's full instructions / system prompt in an editable monospaced textarea supporting Markdown content.
+   - Operators SHALL be able to modify the skill's title, description, and Markdown instructions online; clicking "Save Changes" SHALL persist the modifications to `settingsStore` and `localStorage` (`hz_skills`).
+   - The modal SHALL provide a prominent "Delete Skill" button with confirmation to remove the skill from the registry.
+5. Interactive MCP Server Inspector and Deletion:
+   - Every MCP server card SHALL be clickable to open a centered MCP Server Inspector modal with backdrop dimming.
+   - The modal SHALL display the server name, endpoint URL, connection status, connection test action, and a prominent "Delete MCP Server" button with confirmation.
 At the bottom of `SettingsView`, the system SHALL render a dedicated About card displaying the official project logo, name `hzrukazeCockpit (智能运维驾驶舱与多 Agent 协同编排平台)`, version `1.13.2`, core architecture summary, and copyright.
 
 #### Scenario: Switching Agent Architecture Mode
@@ -328,6 +356,18 @@ At the bottom of `SettingsView`, the system SHALL render a dedicated About card 
 #### Scenario: Dragging non-markdown or invalid file
 - **WHEN** an operator drops a non-`.md` file (e.g. `.png`, `.json`, `.exe`) or an empty/malformed markdown file into the dropzone
 - **THEN** the system rejects the file without altering existing skills and immediately displays an error toast informing the user of the invalid file format.
+
+#### Scenario: Inspecting and editing skill content in centered modal
+- **WHEN** an operator clicks a skill card in the Skills Registry
+- **THEN** the background dims with a blur overlay and a centered modal displays the skill details with its full Markdown instructions in an online editor; editing content and clicking Save persists changes to `settingsStore`
+
+#### Scenario: Deleting a skill from the skill inspector modal
+- **WHEN** an operator clicks "Delete Skill" in the skill inspector modal and confirms the prompt
+- **THEN** the system removes the skill from `settingsStore.skills`, updates `localStorage`, closes the modal, and shows a removal toast
+
+#### Scenario: Inspecting and deleting an MCP server
+- **WHEN** an operator clicks an MCP server card in the MCP list and selects "Delete MCP Server" in the resulting modal
+- **THEN** the system removes the server from `settingsStore.mcpServers`, updates `localStorage`, and removes the card from the UI
 
 #### Scenario: Viewing About section
 - **WHEN** an operator navigates to the bottom of the Settings workspace

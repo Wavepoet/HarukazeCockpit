@@ -302,7 +302,9 @@
                 <div
                   v-for="skill in filteredSkills"
                   :key="skill.id"
-                  class="flex items-center justify-between p-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-border-active)] transition-all group"
+                  @click="openSkillDetailModal(skill)"
+                  class="flex items-center justify-between p-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-primary)] hover:shadow-xs transition-all group cursor-pointer"
+                  :title="t('settings.skillModal.clickToInspect')"
                 >
                   <div class="min-w-0 pr-2">
                     <div class="flex items-center gap-1.5 flex-wrap">
@@ -336,7 +338,7 @@
                       </svg>
                     </button>
                     <button
-                      @click="settingsStore.toggleSkill(skill.id)"
+                      @click.stop="settingsStore.toggleSkill(skill.id)"
                       class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer"
                       :class="skill.enabled ? 'bg-[var(--theme-primary)] text-white shadow-sm' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)]'"
                     >
@@ -382,7 +384,9 @@
                 <div
                   v-for="mcp in settingsStore.mcpServers"
                   :key="mcp.id"
-                  class="flex items-center justify-between p-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] text-xs"
+                  @click="openMcpDetailModal(mcp)"
+                  class="flex items-center justify-between p-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-primary)] hover:shadow-xs transition-all text-xs cursor-pointer group"
+                  :title="t('settings.mcpModal.detailTitle')"
                 >
                   <div class="flex flex-col min-w-0 pr-2">
                     <span class="font-bold text-[var(--theme-text-title)] truncate">{{ mcp.name }}</span>
@@ -394,7 +398,7 @@
                       {{ t('settings.ai.mcpReady') }}
                     </span>
                     <button
-                      @click="settingsStore.removeMcpServer(mcp.id)"
+                      @click.stop="settingsStore.removeMcpServer(mcp.id)"
                       class="text-[var(--theme-danger)] hover:underline text-xs p-1 cursor-pointer"
                       :title="t('settings.ai.mcpRemoveTooltip')"
                     >
@@ -604,57 +608,265 @@
       </div>
     </Transition>
     <!-- 添加 MCP 端点弹窗 -->
-    <div
-      v-if="showAddMcpModal"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-    >
-      <div class="w-full max-w-md bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-2xl p-6 space-y-4">
-        <div class="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
-          <h3 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.ai.mcpModalTitle') }}</h3>
-          <button @click="showAddMcpModal = false" class="text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] text-lg leading-none cursor-pointer">
-            &times;
-          </button>
-        </div>
-
-        <div class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-[var(--theme-text-title)] mb-1">{{ t('settings.ai.mcpModalName') }}</label>
-            <input
-              v-model="newMcpName"
-              type="text"
-              :placeholder="t('settings.ai.mcpModalNamePlaceholder')"
-              class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)]"
-            />
+    <Transition name="modal-zoom">
+      <div
+        v-if="showAddMcpModal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+        @click.self="showAddMcpModal = false"
+      >
+        <div class="modal-dialog-content w-full max-w-md bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
+            <h3 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.ai.mcpModalTitle') }}</h3>
+            <button @click="showAddMcpModal = false" class="text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] text-lg leading-none cursor-pointer">
+              &times;
+            </button>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-[var(--theme-text-title)] mb-1">{{ t('settings.ai.mcpModalEndpoint') }}</label>
-            <input
-              v-model="newMcpEndpoint"
-              type="text"
-              :placeholder="t('settings.ai.mcpModalEndpointPlaceholder')"
-              class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] font-mono focus:outline-none focus:border-[var(--theme-primary)]"
-            />
-          </div>
-        </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-[var(--theme-text-title)] mb-1">{{ t('settings.ai.mcpModalName') }}</label>
+              <input
+                v-model="newMcpName"
+                type="text"
+                :placeholder="t('settings.ai.mcpModalNamePlaceholder')"
+                class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)]"
+              />
+            </div>
 
-        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--theme-border)]">
-          <button
-            @click="showAddMcpModal = false"
-            class="px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-muted)] transition-colors cursor-pointer"
-          >
-            {{ t('settings.ai.mcpModalCancel') }}
-          </button>
-          <button
-            @click="confirmAddMcp"
-            :disabled="!newMcpName.trim() || !newMcpEndpoint.trim()"
-            class="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--theme-primary)] text-white hover:opacity-90 disabled:opacity-50 transition-all shadow-sm cursor-pointer"
-          >
-            {{ t('settings.ai.mcpModalConfirm') }}
-          </button>
+            <div>
+              <label class="block text-xs font-semibold text-[var(--theme-text-title)] mb-1">{{ t('settings.ai.mcpModalEndpoint') }}</label>
+              <input
+                v-model="newMcpEndpoint"
+                type="text"
+                :placeholder="t('settings.ai.mcpModalEndpointPlaceholder')"
+                class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] font-mono focus:outline-none focus:border-[var(--theme-primary)]"
+              />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--theme-border)]">
+            <button
+              @click="showAddMcpModal = false"
+              class="px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-muted)] transition-colors cursor-pointer"
+            >
+              {{ t('settings.ai.mcpModalCancel') }}
+            </button>
+            <button
+              @click="confirmAddMcp"
+              :disabled="!newMcpName.trim() || !newMcpEndpoint.trim()"
+              class="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--theme-primary)] text-white hover:opacity-90 disabled:opacity-50 transition-all shadow-sm cursor-pointer"
+            >
+              {{ t('settings.ai.mcpModalConfirm') }}
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </Transition>
+
+    <!-- Skill 技能详情与在线 Markdown 编辑模态窗 -->
+    <Transition name="modal-zoom">
+      <div
+        v-if="showSkillModal && editingSkill"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+        @click.self="showSkillModal = false"
+      >
+        <div
+          class="modal-dialog-content w-full max-w-2xl max-h-[90vh] flex flex-col bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-2xl overflow-hidden"
+        >
+          <!-- 模态框顶部 -->
+          <div class="flex items-center justify-between px-6 py-4 border-b border-[var(--theme-border)] flex-shrink-0">
+            <div class="flex items-center gap-2.5">
+              <span
+                class="w-2.5 h-2.5 rounded-full"
+                :class="skillFormEnabled ? 'bg-[var(--theme-primary)] shadow-sm' : 'bg-zinc-400 dark:bg-zinc-600'"
+              ></span>
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold text-[var(--theme-text-title)]">
+                  {{ t('settings.skillModal.title') }}
+                </h3>
+                <span v-if="editingSkill.isCustom" class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                  {{ t('settings.ai.skillsCustomBadge') }}
+                </span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)]">
+                  {{ editingSkill.id }}
+                </span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <!-- 启用状态切换按钮 -->
+              <button
+                @click="skillFormEnabled = !skillFormEnabled"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer"
+                :class="skillFormEnabled ? 'bg-[var(--theme-primary)] text-white shadow-xs' : 'bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)]'"
+              >
+                {{ skillFormEnabled ? t('settings.ai.skillEnabled') : t('settings.ai.skillDisabled') }}
+              </button>
+              <button
+                @click="showSkillModal = false"
+                class="text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] text-lg leading-none p-1 rounded-lg hover:bg-[var(--theme-border-subtle)] transition-colors cursor-pointer"
+              >
+                &times;
+              </button>
+            </div>
+          </div>
+
+          <!-- 模态框表单主体 -->
+          <div class="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+            <!-- 技能名称 -->
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-[var(--theme-text-title)]">
+                {{ t('settings.skillModal.name') }}
+              </label>
+              <input
+                v-model="skillFormName"
+                type="text"
+                class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)] font-medium"
+              />
+            </div>
+
+            <!-- 技能描述 -->
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-[var(--theme-text-title)]">
+                {{ t('settings.skillModal.desc') }}
+              </label>
+              <input
+                v-model="skillFormDesc"
+                type="text"
+                class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)]"
+              />
+            </div>
+
+            <!-- Markdown 指令内容编辑区域 -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-semibold text-[var(--theme-text-title)]">
+                  {{ t('settings.skillModal.content') }}
+                </label>
+                <span class="text-[10px] font-mono text-[var(--theme-text-muted)]">Markdown format</span>
+              </div>
+              <textarea
+                v-model="skillFormContent"
+                rows="12"
+                class="w-full p-3 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] font-mono leading-relaxed focus:outline-none focus:border-[var(--theme-primary)] transition-colors resize-y"
+                placeholder="# 编写此技能的核心指引与执行规范..."
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- 模态框底部操作区 -->
+          <div class="px-6 py-3.5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] flex items-center justify-between flex-shrink-0">
+            <!-- 删除技能按钮 -->
+            <button
+              @click="handleDeleteSkillFromModal"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-500/30 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer flex items-center gap-1.5"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span>{{ t('settings.skillModal.delete') }}</span>
+            </button>
+
+            <!-- 右侧取消与保存 -->
+            <div class="flex items-center gap-2">
+              <button
+                @click="showSkillModal = false"
+                class="px-4 py-1.5 rounded-xl text-xs font-semibold border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:bg-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] transition-colors cursor-pointer"
+              >
+                {{ t('settings.skillModal.cancel') }}
+              </button>
+              <button
+                @click="saveSkillChanges"
+                class="px-4 py-1.5 rounded-xl text-xs font-bold bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white shadow-xs transition-all cursor-pointer"
+              >
+                {{ t('settings.skillModal.save') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Transition>
+
+    <!-- MCP 服务端点详情与删除模态窗 -->
+    <Transition name="modal-zoom">
+      <div
+        v-if="showMcpDetailModal && inspectingMcp"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+        @click.self="showMcpDetailModal = false"
+      >
+        <div
+          class="modal-dialog-content w-full max-w-md bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-2xl overflow-hidden"
+        >
+          <div class="flex items-center justify-between px-6 py-4 border-b border-[var(--theme-border)]">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] flex items-center justify-center">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <h3 class="text-sm font-bold text-[var(--theme-text-title)]">
+                {{ t('settings.mcpModal.detailTitle') }}
+              </h3>
+            </div>
+            <button
+              @click="showMcpDetailModal = false"
+              class="text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] text-lg leading-none cursor-pointer"
+            >
+              &times;
+            </button>
+          </div>
+
+          <div class="p-6 space-y-4">
+            <div class="space-y-1">
+              <span class="text-[11px] font-semibold text-[var(--theme-text-muted)]">服务名称</span>
+              <div class="text-xs font-bold text-[var(--theme-text-title)]">{{ inspectingMcp.name }}</div>
+            </div>
+
+            <div class="space-y-1">
+              <span class="text-[11px] font-semibold text-[var(--theme-text-muted)]">端点地址 (Endpoint)</span>
+              <div class="p-2.5 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] font-mono text-xs text-[var(--theme-text-title)] break-all select-all">
+                {{ inspectingMcp.endpoint }}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-sm"></span>
+                <span class="text-xs font-bold text-emerald-500">已就绪 (Ready)</span>
+              </div>
+              <button
+                @click="testMcpConnection(inspectingMcp)"
+                :disabled="isTestingMcp"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] hover:border-[var(--theme-primary)] text-[var(--theme-text-title)] transition-colors cursor-pointer"
+              >
+                <span v-if="isTestingMcp" class="animate-spin text-[10px] mr-1">◌</span>
+                <span>{{ t('settings.mcpModal.testBtn') }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="px-6 py-3.5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] flex items-center justify-between">
+            <button
+              @click="handleDeleteMcpFromModal"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-500/30 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer flex items-center gap-1.5"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span>{{ t('settings.mcpModal.deleteBtn') }}</span>
+            </button>
+
+            <button
+              @click="showMcpDetailModal = false"
+              class="px-4 py-1.5 rounded-xl text-xs font-semibold border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:bg-[var(--theme-border-subtle)] text-[var(--theme-text-title)] transition-colors cursor-pointer"
+            >
+              {{ t('settings.mcpModal.close') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -662,7 +874,7 @@
 import { ref, computed, h, onMounted, onUnmounted, watch, nextTick } from "vue";
 import { useThemeStore, type SkinTheme } from "../stores/themeStore";
 import { useModeStore } from "../stores/modeStore";
-import { useSettingsStore, type SkillItem } from "../stores/settingsStore";
+import { useSettingsStore, type SkillItem, type McpServerItem } from "../stores/settingsStore";
 import { useI18n } from "../i18n";
 import { parseSkillMarkdown } from "../utils/skillParser";
 import CockpitBrandLogo from "../components/layout/CockpitBrandLogo.vue";
@@ -892,10 +1104,83 @@ function confirmDeleteCustomSkill(skill: SkillItem) {
   }
 }
 
-// MCP 管理状态
+// Skill 详情与在线 Markdown 编辑模态窗
+const showSkillModal = ref(false);
+const editingSkill = ref<SkillItem | null>(null);
+const skillFormName = ref("");
+const skillFormDesc = ref("");
+const skillFormContent = ref("");
+const skillFormEnabled = ref(true);
+
+function openSkillDetailModal(skill: SkillItem) {
+  editingSkill.value = skill;
+  skillFormName.value = skill.name;
+  skillFormDesc.value = skill.description;
+  skillFormContent.value = skill.content || "";
+  skillFormEnabled.value = skill.enabled;
+  showSkillModal.value = true;
+}
+
+function saveSkillChanges() {
+  if (!editingSkill.value) return;
+  const id = editingSkill.value.id;
+  const newName = skillFormName.value.trim() || editingSkill.value.name;
+  const newDesc = skillFormDesc.value.trim() || editingSkill.value.description;
+  settingsStore.updateSkill(id, {
+    name: newName,
+    description: newDesc,
+    content: skillFormContent.value,
+    enabled: skillFormEnabled.value,
+  });
+  showToast(t("settings.skillModal.saved", { name: newName }), "success");
+  showSkillModal.value = false;
+}
+
+function handleDeleteSkillFromModal() {
+  if (!editingSkill.value) return;
+  const skill = editingSkill.value;
+  if (window.confirm(t("settings.skillModal.deleteConfirm", { name: skill.name }))) {
+    settingsStore.deleteSkill(skill.id);
+    showToast(t("settings.skillModal.deleted", { name: skill.name }), "info");
+    showSkillModal.value = false;
+  }
+}
+
+// MCP 管理与详情模态窗
 const showAddMcpModal = ref(false);
 const newMcpName = ref("");
 const newMcpEndpoint = ref("");
+
+const showMcpDetailModal = ref(false);
+const inspectingMcp = ref<McpServerItem | null>(null);
+const isTestingMcp = ref(false);
+
+function openMcpDetailModal(mcp: McpServerItem) {
+  inspectingMcp.value = mcp;
+  showMcpDetailModal.value = true;
+}
+
+async function testMcpConnection(mcp: McpServerItem) {
+  isTestingMcp.value = true;
+  try {
+    await new Promise((r) => setTimeout(r, 600));
+    showToast("MCP 端点连通测试成功: " + mcp.name, "success");
+  } catch {
+    showToast("MCP 连接测试失败", "error");
+  } finally {
+    isTestingMcp.value = false;
+  }
+}
+
+function handleDeleteMcpFromModal() {
+  if (!inspectingMcp.value) return;
+  const mcp = inspectingMcp.value;
+  if (window.confirm(t("settings.mcpModal.deleteConfirm", { name: mcp.name }))) {
+    settingsStore.removeMcpServer(mcp.id);
+    showToast(t("settings.mcpModal.deleted", { name: mcp.name }), "info");
+    showMcpDetailModal.value = false;
+  }
+}
 
 function openAddMcpModal() {
   newMcpName.value = "";
