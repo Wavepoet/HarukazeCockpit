@@ -145,8 +145,9 @@
                 @change="handleLanguageChange"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none"
               >
-                <option value="zh-CN">{{ t('settings.lang.zh') }}</option>
-                <option value="en-US">{{ t('settings.lang.en') }}</option>
+                <option v-for="lang in SUPPORTED_LANGUAGES" :key="lang.code" :value="lang.code">
+                  {{ lang.nativeName }} ({{ lang.code }})
+                </option>
               </select>
             </div>
           </div>
@@ -312,7 +313,7 @@
                         class="w-2 h-2 rounded-full flex-shrink-0"
                         :class="skill.enabled ? 'bg-[var(--theme-primary)] shadow-sm' : 'bg-zinc-400 dark:bg-zinc-600'"
                       ></span>
-                      <span class="text-xs font-bold text-[var(--theme-text-title)] truncate">{{ t('settings.skill.' + skill.id + '.name', undefined, skill.name) }}</span>
+                      <span class="text-xs font-bold text-[var(--theme-text-title)] truncate">{{ skill.name }}</span>
                       <span v-if="skill.isCustom" class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20 flex-shrink-0">
                         {{ t('settings.ai.skillsCustomBadge') }}
                       </span>
@@ -320,8 +321,8 @@
                         {{ skill.id }}
                       </span>
                     </div>
-                    <p class="text-[11px] text-[var(--theme-text-muted)] mt-1 truncate" :title="t('settings.skill.' + skill.id + '.desc', undefined, skill.description)">
-                      {{ t('settings.skill.' + skill.id + '.desc', undefined, skill.description) }}
+                    <p class="text-[11px] text-[var(--theme-text-muted)] mt-1 truncate" :title="skill.description">
+                      {{ skill.description }}
                     </p>
                   </div>
 
@@ -875,7 +876,7 @@ import { ref, computed, h, onMounted, onUnmounted, watch, nextTick } from "vue";
 import { useThemeStore, type SkinTheme } from "../stores/themeStore";
 import { useModeStore } from "../stores/modeStore";
 import { useSettingsStore, type SkillItem, type McpServerItem } from "../stores/settingsStore";
-import { useI18n } from "../i18n";
+import { useI18n, SUPPORTED_LANGUAGES } from "../i18n";
 import { parseSkillMarkdown } from "../utils/skillParser";
 import CockpitBrandLogo from "../components/layout/CockpitBrandLogo.vue";
 
@@ -1205,7 +1206,9 @@ function showToast(msg: string, type: "success" | "info" | "error" = "success") 
 }
 
 function handleLanguageChange() {
-  showToast(t("settings.lang.switched"), "success");
+  nextTick(() => {
+    showToast(t("settings.lang.switched"), "success");
+  });
 }
 
 async function handleProbe() {
