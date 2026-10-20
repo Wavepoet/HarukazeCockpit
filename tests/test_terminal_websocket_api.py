@@ -12,14 +12,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.testclient import TestClient
 
 from app.api.v1.pty import get_terminal_session_manager
+from app.core.auth_security import create_access_token
 from app.db.session import get_db_session
 from app.main import app
 from app.models.device import DeviceAsset
+from app.models.user import User
 from app.rules.engine import RuleEngine
 from app.rules.registry import RuleRegistry
 from app.services.audit_service import AuditService
 from app.services.vault import OpenBaoClient, get_vault_client
 from app.terminal.session import TerminalSessionManager
+
+
+@pytest.fixture
+def auth_token() -> str:
+    return create_access_token({"sub": "1", "username": "admin", "role": "admin"})
 
 
 @pytest.fixture
@@ -39,11 +46,13 @@ def mock_rule_engine() -> RuleEngine:
     return RuleEngine(registry=RuleRegistry.from_rules(rules))
 
 
-def test_websocket_terminal_lifecycle(tmp_path: Path, mock_rule_engine: RuleEngine):
+def test_websocket_terminal_lifecycle(tmp_path: Path, mock_rule_engine: RuleEngine, auth_token: str):
     mock_db = AsyncMock(spec=AsyncSession)
 
-    async def mock_get(model, device_id):
-        if device_id == 1:
+    async def mock_get(model, obj_id):
+        if model is User:
+            return User(id=1, username="admin", role="admin", is_active=True, hashed_password="h")
+        if obj_id == 1:
             return DeviceAsset(
                 id=1,
                 name="node-srv-01",
@@ -126,12 +135,12 @@ def test_websocket_terminal_lifecycle(tmp_path: Path, mock_rule_engine: RuleEngi
     client = TestClient(app)
 
     # 1. Connect to non-existent device -> error and close
-    with client.websocket_connect("/ws/v1/devices/999/terminal") as ws_bad:
+    with client.websocket_connect(f"/ws/v1/devices/999/terminal?token={auth_token}") as ws_bad:
         msg = ws_bad.receive_text()
         assert "not found" in msg.lower()
 
     # 2. Connect to existing device -> full-duplex session
-    with client.websocket_connect("/ws/v1/devices/1/terminal?operator=alice") as ws:
+    with client.websocket_connect(f"/ws/v1/devices/1/terminal?operator=alice&token={auth_token}") as ws:
         # Initial prompt echo from remote PTY
         welcome = ws.receive_text()
         assert "root@node-srv-01:~#" in welcome
@@ -176,11 +185,14 @@ def test_websocket_terminal_lifecycle(tmp_path: Path, mock_rule_engine: RuleEngi
     app.dependency_overrides.clear()
 
 
-def test_websocket_terminal_errors_and_api_prefix(tmp_path: Path):
+def test_websocket_terminal_errors_and_api_prefix(tmp_path: Path, auth_token: str):
+    """Verify error conditions and API prefix routing for Web-PTY terminal WebSocket."""
     mock_db = AsyncMock(spec=AsyncSession)
 
-    async def mock_get(model, device_id):
-        if device_id == 1:
+    async def mock_get(model, obj_id):
+        if model is User:
+            return User(id=1, username="admin", role="admin", is_active=True, hashed_password="h")
+        if obj_id == 1:
             return DeviceAsset(
                 id=1,
                 name="node-srv-01",
@@ -192,7 +204,7 @@ def test_websocket_terminal_errors_and_api_prefix(tmp_path: Path):
                 credential_ref="secret/devices/node-srv-01",
                 description="Test server node",
             )
-        if device_id == 2:
+        if obj_id == 2:
             return DeviceAsset(
                 id=2,
                 name="node-failing-ssh",
@@ -247,7 +259,7 @@ def test_websocket_terminal_errors_and_api_prefix(tmp_path: Path):
     client = TestClient(app)
 
     # 1. Test Vault error on device 2
-    with client.websocket_connect("/ws/v1/devices/2/terminal") as ws_vault_err:
+    with client.websocket_connect(f"/ws/v1/devices/2/terminal?token={auth_token}") as ws_vault_err:
         msg = ws_vault_err.receive_text()
         assert "credential" in msg.lower()
 
@@ -256,26 +268,28 @@ def test_websocket_terminal_errors_and_api_prefix(tmp_path: Path):
         return {"username": "root", "password": "pwd"}
 
     mock_vault.read_credentials = AsyncMock(side_effect=mock_failing_vault)
-    with client.websocket_connect("/ws/v1/devices/2/terminal") as ws_ssh_err:
+    with client.websocket_connect(f"/ws/v1/devices/2/terminal?token={auth_token}") as ws_ssh_err:
         msg = ws_ssh_err.receive_text()
         assert "ssh connection failed" in msg.lower()
 
     # 3. Test API v1 route prefix /api/v1/devices/1/terminal
-    with client.websocket_connect("/api/v1/devices/1/terminal"):
+    with client.websocket_connect(f"/api/v1/devices/1/terminal?token={auth_token}"):
         # PTY loop connects and closes normally
         pass
 
     app.dependency_overrides.clear()
 
 
-def test_websocket_terminal_rejects_non_cli_protocol():
+def test_websocket_terminal_rejects_non_cli_protocol(auth_token: str):
     """Verify that Web-PTY WebSocket connection is closed when device protocol is not CLI stream (e.g. RESTCONF)."""
     from starlette.websockets import WebSocketDisconnect
 
     mock_db = AsyncMock(spec=AsyncSession)
 
-    async def mock_get(model, device_id):
-        if device_id == 10:
+    async def mock_get(model, obj_id):
+        if model is User:
+            return User(id=1, username="admin", role="admin", is_active=True, hashed_password="h")
+        if obj_id == 10:
             return DeviceAsset(
                 id=10,
                 name="restconf-router",
@@ -298,7 +312,7 @@ def test_websocket_terminal_rejects_non_cli_protocol():
     client = TestClient(app)
 
     try:
-        with client.websocket_connect("/ws/v1/devices/10/terminal") as ws:
+        with client.websocket_connect(f"/ws/v1/devices/10/terminal?token={auth_token}") as ws:
             msg = ws.receive_text()
             assert "CLI stream protocol" in msg
             with pytest.raises(WebSocketDisconnect) as exc_info:
@@ -326,15 +340,17 @@ def test_find_project_recordings_root(monkeypatch: pytest.MonkeyPatch, tmp_path:
     assert "recordings" in str(default_resolved)
 
 
-def test_websocket_terminal_unrecorded_fallback(tmp_path: Path, mock_rule_engine: RuleEngine):
+def test_websocket_terminal_unrecorded_fallback(tmp_path: Path, mock_rule_engine: RuleEngine, auth_token: str):
     """Verify that if recording initialization fails, session continues unrecorded instead of terminating."""
     from unittest.mock import patch
     from app.terminal.recorder import AsciinemaRecorder
 
     mock_db = AsyncMock(spec=AsyncSession)
 
-    async def mock_get(model, device_id):
-        if device_id == 1:
+    async def mock_get(model, obj_id):
+        if model is User:
+            return User(id=1, username="admin", role="admin", is_active=True, hashed_password="h")
+        if obj_id == 1:
             return DeviceAsset(
                 id=1,
                 name="node-srv-01",
@@ -397,7 +413,7 @@ def test_websocket_terminal_unrecorded_fallback(tmp_path: Path, mock_rule_engine
 
     # Simulate AsciinemaRecorder.start raising PermissionError
     with patch.object(AsciinemaRecorder, "start", side_effect=PermissionError("Permission denied: '/data'")):
-        with client.websocket_connect("/ws/v1/devices/1/terminal") as ws:
+        with client.websocket_connect(f"/ws/v1/devices/1/terminal?token={auth_token}") as ws:
             banner = ws.receive_text()
             assert "Ubuntu 22.04 LTS prompt$" in banner
             # Send normal keystroke

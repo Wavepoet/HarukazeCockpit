@@ -38,7 +38,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                     sync_service = RuleSyncService()
                     await sync_service.seed_rules_from_yaml(db_sess, overwrite=False)
                     await sync_service.refresh_engine_from_db(db_sess, get_shared_engine())
-                logger.info("Shared RuleEngine initialized with active rules and custom groups.")
+
+                    # Bootstrap initial admin user
+                    from app.services.user_service import UserService
+
+                    await UserService.bootstrap_admin_user(db_sess)
+                logger.info("Shared RuleEngine and Admin account initialized successfully.")
             except Exception as sync_exc:  # noqa: BLE001
                 logger.warning("Could not initialize RuleEngine during startup: %s", sync_exc)
         except Exception as exc:  # noqa: BLE001

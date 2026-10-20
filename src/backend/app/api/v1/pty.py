@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1.audit_logs import get_audit_service
 from app.db.session import get_db_session
 from app.models.device import DeviceAsset
+from app.models.user import User
 from app.rules.engine import RuleEngine
 from app.services.audit_service import AuditService
 from app.services.device_service import resolve_device_credentials
@@ -44,7 +45,38 @@ async def _handle_terminal_session(
     vault_client: OpenBaoClient,
     session_manager: TerminalSessionManager,
 ) -> None:
-    """Shared handler logic for interactive terminal sessions."""
+    # 0. Authenticate caller via token
+    from app.core.auth_security import decode_access_token
+
+    token = websocket.query_params.get("token")
+    if not token:
+        # Check Authorization header / sec-websocket-protocol
+        auth_header = websocket.headers.get("authorization")
+        if auth_header and auth_header.lower().startswith("bearer "):
+            token = auth_header[7:].strip()
+
+    if not token:
+        await websocket.close(code=4001, reason="Authentication token missing")
+        return
+
+    payload = decode_access_token(token)
+    if not payload or not payload.get("sub"):
+        await websocket.close(code=4001, reason="Invalid or expired token")
+        return
+
+    # Verify user exists and is active
+    try:
+        user_id_int = int(payload["sub"])
+        user = await db.get(User, user_id_int)
+        if not user or not user.is_active:
+            await websocket.close(code=4001, reason="User inactive or not found")
+            return
+        # Override operator with authenticated username
+        operator = user.username
+    except Exception:
+        await websocket.close(code=4001, reason="Authentication verification error")
+        return
+
     await websocket.accept()
 
     # 1. Validate device exists

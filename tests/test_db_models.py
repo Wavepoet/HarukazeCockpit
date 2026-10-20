@@ -19,6 +19,55 @@ def test_registered_metadata_tables() -> None:
     assert "device_assets" in table_names
     assert "security_rules" in table_names
     assert "command_audit_logs" in table_names
+    assert "users" in table_names
+    assert "system_settings" in table_names
+
+
+def test_user_and_system_setting_models() -> None:
+    """Verify User and SystemSetting creation, constraints, and defaults."""
+    from app.models import SystemSetting, User
+
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+
+    with Session(engine) as session:
+        user = User(
+            username="admin",
+            hashed_password="hashed_pass_test",
+            role="admin",
+            is_active=True,
+        )
+        session.add(user)
+
+        setting = SystemSetting(
+            key="allow_user_password_change",
+            value="true",
+            description="Allow users to change password",
+        )
+        session.add(setting)
+        session.commit()
+        session.refresh(user)
+        session.refresh(setting)
+
+        assert user.id is not None
+        assert user.username == "admin"
+        assert user.role == "admin"
+        assert user.created_at is not None
+
+        assert setting.key == "allow_user_password_change"
+        assert setting.value == "true"
+        assert setting.updated_at is not None
+
+        # Verify username uniqueness
+        duplicate_user = User(
+            username="admin",
+            hashed_password="another_hash",
+            role="operator",
+        )
+        session.add(duplicate_user)
+        with pytest.raises(IntegrityError):
+            session.commit()
+        session.rollback()
 
 
 def test_device_asset_schema_and_uniqueness() -> None:

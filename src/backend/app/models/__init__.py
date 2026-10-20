@@ -7,6 +7,7 @@ from app.models.chat import ChatMessage, ChatSession
 from app.models.device import DeviceAsset
 from app.models.inspection import DeviceSnapshot, InspectionProfile
 from app.models.security_rule import SecurityRule, SecurityRuleGroup
+from app.models.user import SystemSetting, User
 
 __all__ = [
     "Base",
@@ -19,7 +20,9 @@ __all__ = [
     "InspectionProfile",
     "SecurityRule",
     "SecurityRuleGroup",
+    "SystemSetting",
     "TimestampMixin",
+    "User",
 ]
 
 

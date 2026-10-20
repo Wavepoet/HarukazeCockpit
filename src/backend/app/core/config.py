@@ -46,5 +46,23 @@ class Settings(BaseSettings):
     OPENBAO_MOUNT_POINT: str = "secret"
     OPENBAO_TIMEOUT: float = 10.0
 
+    # Authentication & Security Configuration
+    JWT_SECRET_KEY: str = "hzrukaze_jwt_secret_dev_key_at_least_32_bytes_long"
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 120  # Default 2 hours, configurable
+
+    # Password complexity rule regex. Default: 6+ chars, upper, lower, digit, special symbol.
+    # Set to empty or None to disable password strength/length restrictions.
+    PASSWORD_COMPLEXITY_REGEX: str | None = (
+        r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]).{6,}$"
+    )
+    PASSWORD_RULE_DESCRIPTION: str = (
+        "密码必须至少包含 6 位字符，并同时包含大写字母、小写字母、数字及特殊符号"
+    )
+
+    # Initial admin bootstrap on empty database
+    INITIAL_ADMIN_USERNAME: str = "admin"
+    INITIAL_ADMIN_PASSWORD: str = "Admin@Hzrukaze2026!"
+
 
 settings = Settings()

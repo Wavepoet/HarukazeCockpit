@@ -41,7 +41,9 @@ export class TerminalWsClient {
   private connectLive(cols: number, rows: number) {
     this.onStatusChange?.("connecting");
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const url = `${protocol}//${window.location.host}/ws/v1/devices/${this.deviceId}/terminal`;
+    const token = localStorage.getItem("hz_auth_token") || "";
+    const tokenQuery = token ? `?token=${encodeURIComponent(token)}` : "";
+    const url = `${protocol}//${window.location.host}/ws/v1/devices/${this.deviceId}/terminal${tokenQuery}`;
 
     try {
       this.ws = new WebSocket(url);

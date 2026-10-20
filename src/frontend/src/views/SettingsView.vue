@@ -513,7 +513,162 @@
           </div>
         </div>
 
-        <!-- 4. 其他设置 -->
+        <!-- 4. 账号与安全管理 -->
+        <div v-else-if="activeTab === 'account'" key="account" class="space-y-6">
+          <!-- 管理员权限：账号列表与管理卡片 (参考 Windows 用户管理) -->
+          <div v-if="authStore.isAdmin" class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
+            <div class="border-b border-[var(--theme-border)] pb-3 flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.account.usersTitle') }}</h2>
+                <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">{{ t('settings.account.usersDesc') }}</p>
+              </div>
+              <button
+                @click="openCreateUserModal"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>{{ t('settings.account.createUser') }}</span>
+              </button>
+            </div>
+
+            <!-- 用户表格 -->
+            <div class="overflow-x-auto rounded-xl border border-[var(--theme-border)]">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[var(--theme-border)] bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-muted)] font-semibold">
+                    <th class="p-3">{{ t('settings.account.username') }}</th>
+                    <th class="p-3">{{ t('settings.account.role') }}</th>
+                    <th class="p-3">{{ t('settings.account.status') }}</th>
+                    <th class="p-3">{{ t('settings.account.allowUserPasswordChange') }}</th>
+                    <th class="p-3">{{ t('settings.account.createdAt') }}</th>
+                    <th class="p-3 text-right">{{ t('settings.account.actions') }}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--theme-border)] text-[var(--theme-text-title)]">
+                  <tr v-if="isLoadingUsers" class="hover:bg-[var(--theme-bg-card-secondary)]/50">
+                    <td colspan="6" class="p-6 text-center text-xs text-[var(--theme-text-muted)] font-mono">加载用户列表中...</td>
+                  </tr>
+                  <tr v-else-if="usersList.length === 0" class="hover:bg-[var(--theme-bg-card-secondary)]/50">
+                    <td colspan="6" class="p-6 text-center text-xs text-[var(--theme-text-muted)]">暂无用户数据</td>
+                  </tr>
+                  <tr v-for="u in usersList" :key="u.id" class="hover:bg-[var(--theme-bg-card-secondary)]/50 transition-colors">
+                    <td class="p-3 font-semibold flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full" :class="u.is_active ? 'bg-emerald-500' : 'bg-zinc-400'"></span>
+                      <span>{{ u.username }}</span>
+                      <span v-if="u.id === authStore.user?.id" class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--theme-primary-bg)] text-[var(--theme-primary)] font-bold">我</span>
+                    </td>
+                    <td class="p-3">
+                      <span
+                        class="px-2 py-0.5 rounded-full text-[11px] font-semibold border"
+                        :class="u.role === 'admin' ? 'bg-amber-500/10 text-amber-500 border-amber-500/30' : 'bg-blue-500/10 text-blue-500 border-blue-500/30'"
+                      >
+                        {{ u.role === 'admin' ? t('settings.account.roleAdmin') : t('settings.account.roleOperator') }}
+                      </span>
+                    </td>
+                    <td class="p-3">
+                      <span class="text-xs" :class="u.is_active ? 'text-emerald-500 font-medium' : 'text-[var(--theme-text-muted)]'">
+                        {{ u.is_active ? t('settings.account.statusActive') : t('settings.account.statusDisabled') }}
+                      </span>
+                    </td>
+                    <!-- 单独用户“允许修改密码”开关 (参考 Windows 用户属性) -->
+                    <td class="p-3">
+                      <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          :checked="u.allow_password_change"
+                          :disabled="u.role === 'admin'"
+                          @change="handleToggleUserAllowPasswordChange(u)"
+                          class="rounded border-[var(--theme-border)] text-[var(--theme-primary)] focus:ring-0 focus:outline-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        />
+                        <span class="text-[11px]" :class="u.allow_password_change ? 'text-emerald-500 font-medium' : 'text-[var(--theme-text-muted)]'">
+                          {{ u.allow_password_change ? t('settings.account.allowUserPasswordChangeShort') : t('settings.account.allowUserPasswordChangeDisabled') }}
+                        </span>
+                      </label>
+                    </td>
+                    <td class="p-3 text-[var(--theme-text-muted)] font-mono text-[11px]">
+                      {{ formatUserDate(u.created_at) }}
+                    </td>
+                    <td class="p-3 text-right space-x-2">
+                      <button
+                        @click="openResetPasswordModal(u)"
+                        class="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--theme-border)] hover:border-[var(--theme-primary)] text-[var(--theme-text-body)] hover:text-[var(--theme-primary)] transition-colors cursor-pointer"
+                      >
+                        {{ t('settings.account.resetPassword') }}
+                      </button>
+                      <button
+                        v-if="u.id !== authStore.user?.id"
+                        @click="handleDeleteUser(u)"
+                        class="px-2.5 py-1 rounded-lg text-xs font-medium border border-rose-500/30 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      >
+                        {{ t('settings.account.deleteUser') }}
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 自助修改个人密码卡片 (超级管理员 或 当前用户个人配置中允许修改密码时展示) -->
+          <div
+            v-if="canChangeMyPassword"
+            class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4"
+          >
+            <div class="border-b border-[var(--theme-border)] pb-3">
+              <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.account.myPasswordTitle') }}</h2>
+              <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">{{ t('settings.account.myPasswordDesc') }}</p>
+            </div>
+
+            <form @submit.prevent="handleUpdateMyPassword" class="space-y-4 max-w-md pt-1">
+              <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">{{ t('settings.account.oldPassword') }}</label>
+                <input
+                  v-model="myOldPassword"
+                  type="password"
+                  required
+                  class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)]"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">{{ t('settings.account.newPassword') }}</label>
+                <input
+                  v-model="myNewPassword"
+                  type="password"
+                  required
+                  :placeholder="t('settings.account.passwordPlaceholder')"
+                  class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)]"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-[var(--theme-text-title)]">{{ t('settings.account.confirmNewPassword') }}</label>
+                <input
+                  v-model="myConfirmPassword"
+                  type="password"
+                  required
+                  class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)]"
+                />
+              </div>
+
+              <div class="pt-2">
+                <button
+                  type="submit"
+                  :disabled="isUpdatingMyPassword"
+                  class="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+                >
+                  <span v-if="isUpdatingMyPassword">保存中...</span>
+                  <span v-else>{{ t('settings.account.updatePasswordBtn') }}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- 5. 其他设置 -->
         <div v-else-if="activeTab === 'other'" key="other" class="space-y-6">
           <div class="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm space-y-4">
             <h2 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.other.title') }}</h2>
@@ -868,6 +1023,142 @@
         </div>
       </div>
     </Transition>
+
+    <!-- 创建用户弹窗 -->
+    <Transition name="modal-zoom">
+      <div
+        v-if="showCreateUserModal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+        @click.self="showCreateUserModal = false"
+      >
+        <div class="modal-dialog-content w-full max-w-md bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
+            <h3 class="text-sm font-bold text-[var(--theme-text-title)]">{{ t('settings.account.modalCreateTitle') }}</h3>
+            <button @click="showCreateUserModal = false" class="text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] text-lg leading-none cursor-pointer">
+              &times;
+            </button>
+          </div>
+
+          <form @submit.prevent="confirmCreateUser" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-[var(--theme-text-title)] mb-1">{{ t('settings.account.username') }}</label>
+              <input
+                v-model="newUsername"
+                type="text"
+                required
+                autocomplete="off"
+                placeholder="例如：ops_john"
+                class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-[var(--theme-text-title)] mb-1">{{ t('settings.account.role') }}</label>
+              <select
+                v-model="newUserRole"
+                class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)]"
+              >
+                <option value="operator">{{ t('settings.account.roleOperator') }}</option>
+                <option value="admin">{{ t('settings.account.roleAdmin') }}</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-[var(--theme-text-title)] mb-1">{{ t('settings.account.newPassword') }}</label>
+              <input
+                v-model="newUserPassword"
+                type="password"
+                required
+                :placeholder="t('settings.account.passwordPlaceholder')"
+                class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)]"
+              />
+            </div>
+
+            <!-- 参考 Windows: 允许用户更改密码复选框 -->
+            <div class="pt-1">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  v-model="newUserAllowPasswordChange"
+                  type="checkbox"
+                  class="rounded border-[var(--theme-border)] text-[var(--theme-primary)] focus:ring-0 focus:outline-none cursor-pointer"
+                />
+                <span class="text-xs font-medium text-[var(--theme-text-title)]">{{ t('settings.account.allowUserPasswordChange') }}</span>
+              </label>
+              <p class="text-[11px] text-[var(--theme-text-muted)] mt-0.5 ml-6">{{ t('settings.account.allowUserPasswordChangeDesc') }}</p>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[var(--theme-border)]">
+              <button
+                type="button"
+                @click="showCreateUserModal = false"
+                class="px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-muted)] transition-colors cursor-pointer"
+              >
+                {{ t('settings.account.modalCancel') }}
+              </button>
+              <button
+                type="submit"
+                :disabled="isSubmittingUser"
+                class="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--theme-primary)] text-white hover:opacity-90 disabled:opacity-50 transition-all shadow-sm cursor-pointer"
+              >
+                <span v-if="isSubmittingUser">创建中...</span>
+                <span v-else>{{ t('settings.account.modalCreateBtn') }}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </Transition>
+
+    <!-- 管理员重置密码弹窗 -->
+    <Transition name="modal-zoom">
+      <div
+        v-if="showResetPasswordModal && targetUserForReset"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+        @click.self="showResetPasswordModal = false"
+      >
+        <div class="modal-dialog-content w-full max-w-md bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
+            <h3 class="text-sm font-bold text-[var(--theme-text-title)]">
+              {{ t('settings.account.modalResetTitle') }} - {{ targetUserForReset.username }}
+            </h3>
+            <button @click="showResetPasswordModal = false" class="text-[var(--theme-text-muted)] hover:text-[var(--theme-text-title)] text-lg leading-none cursor-pointer">
+              &times;
+            </button>
+          </div>
+
+          <form @submit.prevent="confirmResetPassword" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-[var(--theme-text-title)] mb-1">{{ t('settings.account.newPassword') }}</label>
+              <input
+                v-model="resetNewPassword"
+                type="password"
+                required
+                :placeholder="t('settings.account.passwordPlaceholder')"
+                class="w-full px-3.5 py-2 rounded-xl bg-[var(--theme-bg-card-secondary)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-title)] focus:outline-none focus:border-[var(--theme-primary)]"
+              />
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[var(--theme-border)]">
+              <button
+                type="button"
+                @click="showResetPasswordModal = false"
+                class="px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card-secondary)] text-[var(--theme-text-muted)] transition-colors cursor-pointer"
+              >
+                {{ t('settings.account.modalCancel') }}
+              </button>
+              <button
+                type="submit"
+                :disabled="isSubmittingReset"
+                class="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--theme-primary)] text-white hover:opacity-90 disabled:opacity-50 transition-all shadow-sm cursor-pointer"
+              >
+                <span v-if="isSubmittingReset">重置中...</span>
+                <span v-else>{{ t('settings.account.modalResetBtn') }}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -876,6 +1167,8 @@ import { ref, computed, h, onMounted, onUnmounted, watch, nextTick } from "vue";
 import { useThemeStore, type SkinTheme } from "../stores/themeStore";
 import { useModeStore } from "../stores/modeStore";
 import { useSettingsStore, type SkillItem, type McpServerItem } from "../stores/settingsStore";
+import { useAuthStore } from "../stores/authStore";
+import { api } from "../api/client";
 import { useI18n, SUPPORTED_LANGUAGES } from "../i18n";
 import { parseSkillMarkdown } from "../utils/skillParser";
 import CockpitBrandLogo from "../components/layout/CockpitBrandLogo.vue";
@@ -883,6 +1176,7 @@ import CockpitBrandLogo from "../components/layout/CockpitBrandLogo.vue";
 const themeStore = useThemeStore();
 const modeStore = useModeStore();
 const settingsStore = useSettingsStore();
+const authStore = useAuthStore();
 const { t } = useI18n();
 
 interface ThemeOption {
@@ -1220,6 +1514,182 @@ async function handleProbe() {
   }
 }
 
+// -------------------------------------------------------------
+// 账号管理与安全策略 (Account Management & Security Settings)
+// -------------------------------------------------------------
+interface UserItem {
+  id: number;
+  username: string;
+  role: string;
+  is_active: boolean;
+  allow_password_change: boolean;
+  created_at: string;
+  updated_at?: string;
+}
+
+const usersList = ref<UserItem[]>([]);
+const isLoadingUsers = ref(false);
+
+// 当前登录用户是否有权修改个人密码 (管理员始终拥有权限，普通用户遵循其单独配置的 allow_password_change)
+const canChangeMyPassword = computed(() => {
+  if (authStore.isAdmin) return true;
+  return authStore.user?.allow_password_change ?? true;
+});
+
+// 新建用户
+const showCreateUserModal = ref(false);
+const isSubmittingUser = ref(false);
+const newUsername = ref("");
+const newUserPassword = ref("");
+const newUserRole = ref("operator");
+const newUserAllowPasswordChange = ref(true);
+
+// 管理员重置他人密码
+const showResetPasswordModal = ref(false);
+const isSubmittingReset = ref(false);
+const targetUserForReset = ref<UserItem | null>(null);
+const resetNewPassword = ref("");
+
+// 个人修改密码
+const myOldPassword = ref("");
+const myNewPassword = ref("");
+const myConfirmPassword = ref("");
+const isUpdatingMyPassword = ref(false);
+
+function formatUserDate(dateStr?: string) {
+  if (!dateStr) return "-";
+  try {
+    return new Date(dateStr).toLocaleString();
+  } catch {
+    return dateStr;
+  }
+}
+
+async function loadAccountData() {
+  // 如果是管理员，获取用户列表 (包含每个用户的个性化权限)
+  if (authStore.isAdmin) {
+    isLoadingUsers.value = true;
+    try {
+      usersList.value = await api.getUsers();
+    } catch (err: any) {
+      showToast(err.message || "加载用户列表失败", "error");
+    } finally {
+      isLoadingUsers.value = false;
+    }
+  }
+}
+
+// 单个用户的“允许用户修改密码”复选开关切换 (参考 Windows 本地用户管理器)
+async function handleToggleUserAllowPasswordChange(user: UserItem) {
+  const newSetting = !user.allow_password_change;
+  try {
+    const updated = await api.updateUser(user.id, {
+      allow_password_change: newSetting,
+    });
+    user.allow_password_change = updated.allow_password_change;
+    showToast(t("settings.account.userUpdatedSuccess", { name: user.username }), "success");
+  } catch (err: any) {
+    showToast(err.message || "修改用户权限失败", "error");
+    // 失败恢复
+    await loadAccountData();
+  }
+}
+
+function openCreateUserModal() {
+  newUsername.value = "";
+  newUserPassword.value = "";
+  newUserRole.value = "operator";
+  newUserAllowPasswordChange.value = true;
+  showCreateUserModal.value = true;
+}
+
+async function confirmCreateUser() {
+  if (!newUsername.value.trim() || !newUserPassword.value) return;
+  isSubmittingUser.value = true;
+  try {
+    await api.createUser({
+      username: newUsername.value.trim(),
+      password: newUserPassword.value,
+      role: newUserRole.value,
+      allow_password_change: newUserAllowPasswordChange.value,
+    });
+    showToast(t("settings.account.userCreatedSuccess", { name: newUsername.value }), "success");
+    showCreateUserModal.value = false;
+    await loadAccountData();
+  } catch (err: any) {
+    showToast(err.message || "创建用户失败", "error");
+  } finally {
+    isSubmittingUser.value = false;
+  }
+}
+
+function openResetPasswordModal(user: UserItem) {
+  targetUserForReset.value = user;
+  resetNewPassword.value = "";
+  showResetPasswordModal.value = true;
+}
+
+async function confirmResetPassword() {
+  if (!targetUserForReset.value || !resetNewPassword.value) return;
+  isSubmittingReset.value = true;
+  try {
+    await api.resetUserPassword(targetUserForReset.value.id, {
+      new_password: resetNewPassword.value,
+    });
+    showToast(t("settings.account.passwordResetSuccess", { name: targetUserForReset.value.username }), "success");
+    showResetPasswordModal.value = false;
+  } catch (err: any) {
+    showToast(err.message || "重置密码失败", "error");
+  } finally {
+    isSubmittingReset.value = false;
+  }
+}
+
+async function handleDeleteUser(user: UserItem) {
+  if (user.id === authStore.user?.id) {
+    showToast(t("settings.account.cannotDeleteSelf"), "error");
+    return;
+  }
+  if (!window.confirm(t("settings.account.deleteConfirm", { name: user.username }))) {
+    return;
+  }
+  try {
+    await api.deleteUser(user.id);
+    showToast(t("settings.account.userDeletedSuccess", { name: user.username }), "success");
+    await loadAccountData();
+  } catch (err: any) {
+    showToast(err.message || "删除用户失败", "error");
+  }
+}
+
+async function handleUpdateMyPassword() {
+  if (myNewPassword.value !== myConfirmPassword.value) {
+    showToast(t("settings.account.passwordMismatch"), "error");
+    return;
+  }
+  isUpdatingMyPassword.value = true;
+  try {
+    await api.updateMyPassword({
+      old_password: myOldPassword.value,
+      new_password: myNewPassword.value,
+    });
+    showToast(t("settings.account.updatePasswordSuccess"), "success");
+    myOldPassword.value = "";
+    myNewPassword.value = "";
+    myConfirmPassword.value = "";
+  } catch (err: any) {
+    showToast(err.message || "修改密码失败", "error");
+  } finally {
+    isUpdatingMyPassword.value = false;
+  }
+}
+
+watch(activeTab, (tab) => {
+  if (tab === "account") {
+    loadAccountData();
+  }
+});
+
 const settingTabs = computed(() => [
   {
     id: "system",
@@ -1247,6 +1717,15 @@ const settingTabs = computed(() => [
     icon: () =>
       h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
         h("path", { d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" }),
+      ]),
+  },
+  {
+    id: "account",
+    label: t("settings.tab.account"),
+    icon: () =>
+      h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, [
+        h("path", { d: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" }),
+        h("circle", { cx: "12", cy: "7", r: "4" }),
       ]),
   },
   {

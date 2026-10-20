@@ -1,5 +1,9 @@
 <template>
-  <div class="flex w-screen h-screen overflow-hidden bg-[var(--theme-bg-stage)] text-[var(--theme-text-body)]">
+  <!-- 未登录状态强制展示纯红独立科技工业风登录页面 (不随系统主题变动，杜绝信息泄露) -->
+  <LoginView v-if="!authStore.isAuthenticated" @login-success="handleLoginSuccess" />
+
+  <!-- 已登录状态展示完整智能运维驾驶舱 -->
+  <div v-else class="flex w-screen h-screen overflow-hidden bg-[var(--theme-bg-stage)] text-[var(--theme-text-body)]">
     <!-- 左侧可折叠磨砂轨道侧边栏 (严格对照 dio 7 大导航) -->
     <CockpitSidebar v-model="currentView" />
 
@@ -11,13 +15,13 @@
         </Transition>
       </div>
     </main>
-
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, onMounted, onUnmounted, provide } from "vue";
 import CockpitSidebar from "./components/layout/CockpitSidebar.vue";
+import LoginView from "./views/LoginView.vue";
 import DashboardView from "./views/DashboardView.vue";
 import AgentCockpitView from "./views/AgentCockpitView.vue";
 import AgentMonitorView from "./views/AgentMonitorView.vue";
@@ -26,14 +30,31 @@ import AgentPermissionsView from "./views/AgentPermissionsView.vue";
 import LogsReportsView from "./views/LogsReportsView.vue";
 import SettingsView from "./views/SettingsView.vue";
 import WebPtyTerminalView from "./views/WebPtyTerminalView.vue";
-import { provide } from "vue";
+import { useAuthStore } from "./stores/authStore";
 
+const authStore = useAuthStore();
 const currentView = ref("view-chat");
 
 function navigateToView(viewName: string) {
   currentView.value = viewName;
 }
 provide("navigateToView", navigateToView);
+
+function handleLoginSuccess() {
+  currentView.value = "view-chat";
+}
+
+function handleUnauthorizedEvent() {
+  authStore.clearAuth();
+}
+
+onMounted(() => {
+  window.addEventListener("hz:unauthorized", handleUnauthorizedEvent);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("hz:unauthorized", handleUnauthorizedEvent);
+});
 
 const activeComponent = computed(() => {
   switch (currentView.value) {

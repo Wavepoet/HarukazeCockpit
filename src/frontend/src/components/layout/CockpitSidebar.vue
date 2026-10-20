@@ -146,18 +146,37 @@
         </div>
       </div>
 
-      <!-- 待审批快捷卡片 -->
-      <div
-        v-if="workflowStore.pendingApprovalsCount > 0"
-        @click="selectTab('view-monitor')"
-        class="pending-alert-badge cursor-pointer p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-500 flex items-center justify-between text-xs"
-        :class="{ 'justify-center': isCollapsed }"
-        :title="t('sidebar.nav.monitor')"
-      >
-        <span v-if="!isCollapsed" class="font-semibold text-[11px]">{{ t('sidebar.pendingApproval') }}</span>
-        <span class="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-amber-500 text-white badge-count">
-          {{ workflowStore.pendingApprovalsCount }}
-        </span>
+      <!-- 当前登录用户与注销 -->
+      <div v-if="!isCollapsed" class="flex items-center justify-between p-2 rounded-xl bg-[var(--theme-border-subtle)] border border-[var(--theme-border)]">
+        <div class="flex items-center gap-2 overflow-hidden">
+          <div class="w-6 h-6 rounded-full bg-red-600/20 text-red-500 border border-red-500/30 flex items-center justify-center font-bold text-xs shrink-0">
+            {{ (authStore.user?.username || "U")[0].toUpperCase() }}
+          </div>
+          <div class="flex flex-col truncate">
+            <span class="text-xs font-semibold text-[var(--theme-text-title)] truncate">{{ authStore.user?.username || "User" }}</span>
+            <span class="text-[9px] text-[var(--theme-text-muted)] font-mono uppercase">{{ authStore.user?.role || "operator" }}</span>
+          </div>
+        </div>
+        <button
+          @click="authStore.clearAuth()"
+          class="p-1 rounded hover:bg-rose-500/20 text-stone-400 hover:text-rose-400 transition-colors"
+          title="退出登录"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+        </button>
+      </div>
+      <div v-else class="flex justify-center">
+        <button
+          @click="authStore.clearAuth()"
+          class="p-1.5 rounded-lg hover:bg-rose-500/20 text-stone-400 hover:text-rose-400 transition-colors"
+          title="退出登录"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+        </button>
       </div>
     </div>
   </aside>
@@ -169,12 +188,14 @@ import { useThemeStore } from "../../stores/themeStore";
 import { useModeStore } from "../../stores/modeStore";
 import { useWorkflowStore } from "../../stores/workflowStore";
 import { useSettingsStore } from "../../stores/settingsStore";
+import { useAuthStore } from "../../stores/authStore";
 import { useI18n } from "../../i18n";
 
 const themeStore = useThemeStore();
 const modeStore = useModeStore();
 const workflowStore = useWorkflowStore();
 const settingsStore = useSettingsStore();
+const authStore = useAuthStore();
 const { t } = useI18n();
 
 const themeLabel = computed(() => {

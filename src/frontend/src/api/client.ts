@@ -23,9 +23,25 @@ export type {
 };
 
 class ApiClient {
+  private async request(url: string, options: RequestInit = {}): Promise<Response> {
+    const token = localStorage.getItem("hz_auth_token");
+    const headers = new Headers(options.headers || {});
+    if (token && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+
+    const res = await fetch(url, { ...options, headers });
+    if (res.status === 401) {
+      localStorage.removeItem("hz_auth_token");
+      localStorage.removeItem("hz_auth_user");
+      window.dispatchEvent(new CustomEvent("hz:unauthorized"));
+    }
+    return res;
+  }
+
   // 1. 设备与资产
   async getDevices(): Promise<DeviceItem[]> {
-    const res = await fetch("/api/v1/devices");
+    const res = await this.request("/api/v1/devices");
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch devices`);
     const data = await res.json();
     const rawItems = Array.isArray(data) ? data : (data.items || []);
@@ -88,7 +104,7 @@ class ApiClient {
       passphrase?: string;
     };
   }): Promise<DeviceItem> {
-    const res = await fetch(`/api/v1/devices/${deviceId}`, {
+    const res = await this.request(`/api/v1/devices/${deviceId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -133,7 +149,7 @@ class ApiClient {
   }
 
   async deleteDevice(deviceId: string): Promise<void> {
-    const res = await fetch(`/api/v1/devices/${deviceId}`, {
+    const res = await this.request(`/api/v1/devices/${deviceId}`, {
       method: "DELETE",
     });
     if (!res.ok) {
@@ -150,20 +166,20 @@ class ApiClient {
     status?: string;
     error?: string | null;
   }> {
-    const res = await fetch(`/api/v1/devices/${deviceId}/test-connection`, { method: "POST" });
+    const res = await this.request(`/api/v1/devices/${deviceId}/test-connection`, { method: "POST" });
     if (!res.ok) throw new Error(`HTTP ${res.status}: Connection probe failed`);
     return res.json();
   }
 
   async triggerSnapshot(deviceId: string): Promise<{ success: boolean; hash: string; timestamp: string }> {
-    const res = await fetch(`/api/v1/devices/${deviceId}/snapshot`, { method: "POST" });
+    const res = await this.request(`/api/v1/devices/${deviceId}/snapshot`, { method: "POST" });
     if (!res.ok) throw new Error(`HTTP ${res.status}: Snapshot failed`);
     return await res.json();
   }
 
   // 2. 规则引擎
   async getRules(): Promise<SecurityRuleItem[]> {
-    const res = await fetch("/api/v1/rules");
+    const res = await this.request("/api/v1/rules");
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch rules`);
     const data = await res.json();
     const rawItems = Array.isArray(data) ? data : (data.items || []);
@@ -181,7 +197,7 @@ class ApiClient {
   }
 
   async getRuleGroups(): Promise<RuleGroupItem[]> {
-    const res = await fetch("/api/v1/rules/groups");
+    const res = await this.request("/api/v1/rules/groups");
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch rule groups`);
     const data = await res.json();
     return Array.isArray(data) ? data : [];
@@ -194,7 +210,7 @@ class ApiClient {
     target_category?: string;
     rule_ids?: string[];
   }): Promise<RuleGroupItem> {
-    const res = await fetch("/api/v1/rules/groups", {
+    const res = await this.request("/api/v1/rules/groups", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -213,7 +229,7 @@ class ApiClient {
   }
 
   async deleteRuleGroup(groupId: string): Promise<void> {
-    const res = await fetch(`/api/v1/rules/groups/${encodeURIComponent(groupId)}`, {
+    const res = await this.request(`/api/v1/rules/groups/${encodeURIComponent(groupId)}`, {
       method: "DELETE",
     });
     if (!res.ok) {
@@ -233,7 +249,7 @@ class ApiClient {
     description?: string;
     enabled?: boolean;
   }): Promise<SecurityRuleItem> {
-    const res = await fetch("/api/v1/rules", {
+    const res = await this.request("/api/v1/rules", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -279,7 +295,7 @@ class ApiClient {
       enabled?: boolean;
     }
   ): Promise<SecurityRuleItem> {
-    const res = await fetch(`/api/v1/rules/${ruleId}`, {
+    const res = await this.request(`/api/v1/rules/${ruleId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -303,7 +319,7 @@ class ApiClient {
   }
 
   async deleteRule(ruleId: string): Promise<void> {
-    const res = await fetch(`/api/v1/rules/${ruleId}`, {
+    const res = await this.request(`/api/v1/rules/${ruleId}`, {
       method: "DELETE",
     });
     if (!res.ok) {
@@ -313,7 +329,7 @@ class ApiClient {
   }
 
   async syncRules(direction: "db_to_yaml" | "yaml_to_db"): Promise<{ success: boolean; count: number; message: string }> {
-    const res = await fetch(`/api/v1/rules/sync?direction=${encodeURIComponent(direction)}`, {
+    const res = await this.request(`/api/v1/rules/sync?direction=${encodeURIComponent(direction)}`, {
       method: "POST",
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}: Rule sync failed`);
@@ -331,7 +347,7 @@ class ApiClient {
     ruleGroups?: string[] | null,
     extraRules?: any[] | null
   ): Promise<DryRunResponse> {
-    const res = await fetch("/api/v1/rules/dry-run", {
+    const res = await this.request("/api/v1/rules/dry-run", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -360,7 +376,7 @@ class ApiClient {
 
   // 3. 执行流与审批
   async getRuns(): Promise<WorkflowRunItem[]> {
-    const res = await fetch("/api/v1/runs");
+    const res = await this.request("/api/v1/runs");
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch runs`);
     const data = await res.json();
     const rawItems = Array.isArray(data) ? data : (data.items || []);
@@ -402,7 +418,7 @@ class ApiClient {
   }
 
   async approveGate(approvalId: string): Promise<{ success: boolean; message: string }> {
-    const res = await fetch(`/api/v1/approvals/${approvalId}/decision`, {
+    const res = await this.request(`/api/v1/approvals/${approvalId}/decision`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -416,7 +432,7 @@ class ApiClient {
   }
 
   async rejectGate(approvalId: string): Promise<{ success: boolean; message: string }> {
-    const res = await fetch(`/api/v1/approvals/${approvalId}/decision`, {
+    const res = await this.request(`/api/v1/approvals/${approvalId}/decision`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -430,7 +446,7 @@ class ApiClient {
   }
 
   async confirmRollback(runId: string): Promise<{ success: boolean; message: string }> {
-    const res = await fetch(`/api/v1/runs/${runId}/rollback-confirm`, {
+    const res = await this.request(`/api/v1/runs/${runId}/rollback-confirm`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -445,7 +461,7 @@ class ApiClient {
 
   // 4. 审计日志
   async getAuditLogs(): Promise<AuditRecordItem[]> {
-    const res = await fetch("/api/v1/audit-logs");
+    const res = await this.request("/api/v1/audit-logs");
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch audit logs`);
     const data = await res.json();
     const rawItems = Array.isArray(data) ? data : (data.items || []);
@@ -470,7 +486,7 @@ class ApiClient {
     callbacks: AgentStreamCallbacks,
     signal?: AbortSignal,
   ): Promise<void> {
-    const res = await fetch("/api/v1/agent/chat", {
+    const res = await this.request("/api/v1/agent/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -552,13 +568,13 @@ class ApiClient {
 
   // 6. AI Agent 会话管理
   async getChatSessions(limit = 50, offset = 0): Promise<ChatSessionPage> {
-    const res = await fetch(`/api/v1/agent/sessions?limit=${limit}&offset=${offset}`);
+    const res = await this.request(`/api/v1/agent/sessions?limit=${limit}&offset=${offset}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch chat sessions`);
     return await res.json();
   }
 
   async getChatSession(sessionId: string): Promise<ChatSessionDetail> {
-    const res = await fetch(`/api/v1/agent/sessions/${sessionId}`);
+    const res = await this.request(`/api/v1/agent/sessions/${sessionId}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch chat session ${sessionId}`);
     return await res.json();
   }
@@ -568,7 +584,7 @@ class ApiClient {
     agent_mode?: string;
     target_device_id?: number | null;
   }): Promise<ChatSessionSummary> {
-    const res = await fetch("/api/v1/agent/sessions", {
+    const res = await this.request("/api/v1/agent/sessions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -581,7 +597,7 @@ class ApiClient {
     sessionId: string,
     payload: { title?: string; is_archived?: boolean },
   ): Promise<ChatSessionSummary> {
-    const res = await fetch(`/api/v1/agent/sessions/${sessionId}`, {
+    const res = await this.request(`/api/v1/agent/sessions/${sessionId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -591,7 +607,7 @@ class ApiClient {
   }
 
   async deleteChatSession(sessionId: string): Promise<void> {
-    const res = await fetch(`/api/v1/agent/sessions/${sessionId}`, {
+    const res = await this.request(`/api/v1/agent/sessions/${sessionId}`, {
       method: "DELETE",
     });
     if (!res.ok && res.status !== 204) {
@@ -601,14 +617,122 @@ class ApiClient {
 
   // 7. 采集器模板 (Collector Templates)
   async getCollectorTemplates(): Promise<CollectorTemplateSummaryItem[]> {
-    const res = await fetch("/api/v1/collectors");
+    const res = await this.request("/api/v1/collectors");
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch collector templates`);
     return await res.json();
   }
 
   async getCollectorTemplateDetail(name: string): Promise<CollectorTemplateDetailItem> {
-    const res = await fetch(`/api/v1/collectors/${encodeURIComponent(name)}`);
+    const res = await this.request(`/api/v1/collectors/${encodeURIComponent(name)}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch collector template '${name}'`);
+    return await res.json();
+  }
+
+  // 8. 认证与用户管理
+  async login(payload: { username: string; password: string }) {
+    const res = await fetch("/api/v1/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || "用户名或密码错误");
+    }
+    return await res.json();
+  }
+
+  async getMe() {
+    const res = await this.request("/api/v1/auth/me");
+    if (!res.ok) throw new Error("获取用户信息失败");
+    return await res.json();
+  }
+
+  async updateMyPassword(payload: { old_password: string; new_password: string }) {
+    const res = await this.request("/api/v1/auth/me/password", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || "修改密码失败");
+    }
+    return await res.json();
+  }
+
+  async getSecuritySettings() {
+    const res = await this.request("/api/v1/settings/security");
+    if (!res.ok) throw new Error("获取安全设置失败");
+    return await res.json();
+  }
+
+  async updateSecuritySettings(payload: { allow_user_password_change: boolean }) {
+    const res = await this.request("/api/v1/settings/security", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || "更新安全设置失败");
+    }
+    return await res.json();
+  }
+
+  async getUsers() {
+    const res = await this.request("/api/v1/users");
+    if (!res.ok) throw new Error("获取用户列表失败");
+    return await res.json();
+  }
+
+  async createUser(payload: { username: string; password: string; role?: string; allow_password_change?: boolean }) {
+    const res = await this.request("/api/v1/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || "创建用户失败");
+    }
+    return await res.json();
+  }
+
+  async updateUser(userId: number, payload: { role?: string; is_active?: boolean; allow_password_change?: boolean }) {
+    const res = await this.request(`/api/v1/users/${userId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || "更新用户信息失败");
+    }
+    return await res.json();
+  }
+
+  async deleteUser(userId: number) {
+    const res = await this.request(`/api/v1/users/${userId}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || "删除用户失败");
+    }
+    return await res.json();
+  }
+
+  async resetUserPassword(userId: number, payload: { new_password: string }) {
+    const res = await this.request(`/api/v1/users/${userId}/password`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || "重置用户密码失败");
+    }
     return await res.json();
   }
 }
