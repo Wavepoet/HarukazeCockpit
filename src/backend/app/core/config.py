@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     # Base Information
     PROJECT_NAME: str = "hzrukaze-cockpit-backend"
-    VERSION: str = "0.1.0"
+    VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
     DEBUG: bool = False
 

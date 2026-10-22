@@ -167,7 +167,7 @@ export const ruRU: Record<string, string> = {
     "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "Интеллектуальный SRE-кокпит и платформа мультиагентной оркестрации",
     "settings.about.version": "Версия системы",
-    "settings.about.versionVal": "1.12.0",
+    "settings.about.versionVal": "1.0.0",
     "settings.about.privateRepo": "Частный репозиторий · Еще не опубликован",
     "settings.about.archMatrix": "Матрица базовой архитектуры",
     "settings.about.archAgentless": "Безагентный мультипротокольный драйвер",

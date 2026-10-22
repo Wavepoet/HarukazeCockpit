@@ -49,6 +49,21 @@ if [ ! -d "${PROJECT_ROOT}/src/frontend/node_modules" ]; then
   echo "    ✔ 前端依赖环境自动安装完毕"
 fi
 
+# 自动自愈: 检查并初始化/修复后端虚拟环境与依赖 (全新设备或仓库迁移/重命名)
+BACKEND_VENV_OK=true
+if [ ! -d "${PROJECT_ROOT}/src/backend/.venv" ]; then
+  BACKEND_VENV_OK=false
+elif ! (cd "${PROJECT_ROOT}/src/backend" && uv run python -c "import alembic, uvicorn" >/dev/null 2>&1); then
+  BACKEND_VENV_OK=false
+fi
+
+if [ "${BACKEND_VENV_OK}" != "true" ]; then
+  echo "    ⚠ 检测到后端虚拟环境缺失或路径已失效 (src/backend/.venv)"
+  echo "    正在自动执行 'uv sync' 进行环境自愈同步..."
+  (cd "${PROJECT_ROOT}/src/backend" && rm -rf .venv && uv sync)
+  echo "    ✔ 后端依赖环境自愈同步完毕"
+fi
+
 # 2. 启动 PostgreSQL 容器并等待就绪
 echo "==> [2/5] 启动 PostgreSQL 16 核心数据库容器..."
 docker compose -f src/docker-compose/postgres/compose.yaml up -d
@@ -89,7 +104,7 @@ echo "    ✔ Temporal 工作流引擎已就绪 (端口 7233, UI: 8088)"
 
 # 3. 执行 Alembic 数据库版本迁移
 echo "==> [3/5] 执行 Alembic 数据库表结构迁移..."
-(cd "${PROJECT_ROOT}/src/backend" && uv run alembic upgrade head)
+(cd "${PROJECT_ROOT}/src/backend" && uv run python -m alembic upgrade head)
 echo "    ✔ 数据库迁移与表结构对齐完毕"
 
 # 4. 后台启动 FastAPI 后端服务
@@ -98,7 +113,7 @@ if curl -s http://127.0.0.1:8000/api/v1/health | grep -q '"status":"ok"'; then
   echo "    ℹ FastAPI 后端已在端口 8000 运行中，复用现有进程"
 else
   # 启动后台进程 (使用 setsid 创建全新会话，防止终端关闭时接收 SIGHUP)
-  (cd "${PROJECT_ROOT}/src/backend" && export EMBEDDED_WORKER="${EMBEDDED_WORKER:-true}" && setsid nohup uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 </dev/null > "${PROJECT_ROOT}/data/logs/backend.log" 2>&1 & echo $! > "${PROJECT_ROOT}/.backend.pid")
+  (cd "${PROJECT_ROOT}/src/backend" && export EMBEDDED_WORKER="${EMBEDDED_WORKER:-true}" && setsid nohup uv run python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 </dev/null > "${PROJECT_ROOT}/data/logs/backend.log" 2>&1 & echo $! > "${PROJECT_ROOT}/.backend.pid")
   BACKEND_PID=$(cat "${PROJECT_ROOT}/.backend.pid" 2>/dev/null || true)
 
   echo "    等待后端探针响应..."

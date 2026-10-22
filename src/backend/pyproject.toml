@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hzrukaze-cockpit-backend"
-version = "0.1.0"
+version = "1.0.0"
 description = "HarukazeCockpit 智能运维驾驶舱与多 Agent 协同编排平台后端"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -51,6 +51,9 @@ line-length = 100
 
 [dependency-groups]
 dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.3.0",
     "aiosqlite>=0.22.1",
     "pytest-cov>=7.1.0",
 ]

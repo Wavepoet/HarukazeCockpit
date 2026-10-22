@@ -167,7 +167,7 @@ export const hiIN: Record<string, string> = {
     "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "इंटेलिजेंट SRE कॉकपिट और मल्टी-एजेंट सहयोगात्मक ऑर्केस्ट्रेशन प्लेटफ़ॉर्म",
     "settings.about.version": "सिस्टम संस्करण",
-    "settings.about.versionVal": "1.12.0",
+    "settings.about.versionVal": "1.0.0",
     "settings.about.privateRepo": "निजी रिपॉजिटरी · अभी सार्वजनिक नहीं है",
     "settings.about.archMatrix": "कोर आर्किटेक्चर मैट्रिक्स",
     "settings.about.archAgentless": "एजेंटलेस मल्टी-प्रोटोकॉल ड्राइवर",

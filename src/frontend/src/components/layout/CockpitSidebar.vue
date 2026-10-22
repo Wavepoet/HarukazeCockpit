@@ -59,17 +59,6 @@
       </button>
     </div>
 
-    <!-- 2. SRE 角色身份卡片 -->
-    <div v-if="!isCollapsed" class="sidebar-profile p-3 mx-3 my-2 rounded-xl bg-[var(--theme-border-subtle)] flex items-center gap-3 cursor-default">
-      <div class="relative w-8 h-8 rounded-lg bg-[var(--theme-primary-bg)] border border-[var(--theme-primary-border)] flex items-center justify-center font-bold text-xs text-[var(--theme-primary)]">
-        SRE
-        <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--theme-success)] border-2 border-[var(--theme-bg-card)] status-dot-pulse"></span>
-      </div>
-      <div class="flex flex-col truncate text-xs">
-        <span class="font-semibold text-[var(--theme-text-title)]">{{ t('sidebar.commander') }}</span>
-        <span class="text-[var(--theme-text-muted)] font-mono truncate">sre-lead@cluster</span>
-      </div>
-    </div>
 
     <!-- 3. 垂直导航组 (8 大核心功能，带平滑弹簧药丸滑块与位移交互) -->
     <nav ref="navGroupRef" class="relative flex-1 px-2.5 py-2 flex flex-col gap-1 overflow-y-auto overflow-x-hidden">

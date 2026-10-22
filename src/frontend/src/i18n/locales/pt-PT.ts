@@ -167,7 +167,7 @@ export const ptPT: Record<string, string> = {
     "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "Cockpit SRE Inteligente e Plataforma de Orquestração Colaborativa Multiagente",
     "settings.about.version": "Versão do Sistema",
-    "settings.about.versionVal": "1.12.0",
+    "settings.about.versionVal": "1.0.0",
     "settings.about.privateRepo": "Repositório Privado · Ainda Não Público",
     "settings.about.archMatrix": "Matriz de Arquitetura Principal",
     "settings.about.archAgentless": "Controlador Multiprotocolo Sem Agente (Agentless)",

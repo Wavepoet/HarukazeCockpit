@@ -169,7 +169,14 @@ run_check() {
     ERRORS=$((ERRORS + 1))
   fi
 
-  # 6. 检查前端依赖与缓存 (迁移设备常见缺失项)
+  # 6. 检查后端与前端依赖状态 (迁移设备常见缺失项)
+  if [ -d "${PROJECT_ROOT}/src/backend/.venv" ] && (cd "${PROJECT_ROOT}/src/backend" && uv run python -c "import alembic, uvicorn" >/dev/null 2>&1); then
+    pass "后端虚拟环境已就绪 (src/backend/.venv 运行正常)"
+  else
+    warn "后端虚拟环境缺失或路径失效 (./start.sh 启动时将自动为您执行 uv sync 自愈)"
+    WARNINGS=$((WARNINGS + 1))
+  fi
+
   if [ -d "${PROJECT_ROOT}/src/frontend/node_modules" ]; then
     pass "前端依赖树已就绪 (node_modules 存在)"
   else

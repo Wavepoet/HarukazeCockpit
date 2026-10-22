@@ -167,7 +167,7 @@ export const esES: Record<string, string> = {
     "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "Cabina inteligente SRE y plataforma de orquestación colaborativa multiagente",
     "settings.about.version": "Versión del sistema",
-    "settings.about.versionVal": "1.12.0",
+    "settings.about.versionVal": "1.0.0",
     "settings.about.privateRepo": "Repositorio privado · Aún no público",
     "settings.about.archMatrix": "Matriz de arquitectura principal",
     "settings.about.archAgentless": "Controlador multiprotocolo sin agente (Agentless)",

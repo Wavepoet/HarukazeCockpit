@@ -167,7 +167,7 @@ export const frFR: Record<string, string> = {
     "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "Cockpit SRE intelligent & plateforme d'orchestration collaborative multi-agents",
     "settings.about.version": "Version du système",
-    "settings.about.versionVal": "1.12.0",
+    "settings.about.versionVal": "1.0.0",
     "settings.about.privateRepo": "Dépôt privé · Pas encore public",
     "settings.about.archMatrix": "Matrice d'architecture fondamentale",
     "settings.about.archAgentless": "Pilote multi-protocole sans agent",

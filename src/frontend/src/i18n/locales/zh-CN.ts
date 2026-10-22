@@ -211,7 +211,7 @@ export const zhCN: Record<string, string> = {
     "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "智能运维平台与多 Agent 编排系统",
     "settings.about.version": "系统版本",
-    "settings.about.versionVal": "1.12.0",
+    "settings.about.versionVal": "1.0.0",
     "settings.about.privateRepo": "私人仓库 · 尚未开放",
     "settings.about.archMatrix": "核心架构矩阵",
     "settings.about.archAgentless": "Agentless 多协议驱动",

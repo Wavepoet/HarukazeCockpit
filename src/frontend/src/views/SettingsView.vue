@@ -706,7 +706,7 @@
             <!-- 版本号徽章 (无需重复写名称，Logo 图形本身已包含) -->
             <div>
               <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[var(--theme-primary-bg)] border border-[var(--theme-primary-border)] text-[var(--theme-primary)] text-xs font-mono font-bold shadow-sm">
-                <span>1.13.2</span>
+                <span>{{ t('settings.about.versionVal') }}</span>
               </div>
             </div>
 

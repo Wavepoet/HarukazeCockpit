@@ -167,7 +167,7 @@ export const jaJP: Record<string, string> = {
     "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "インテリジェント SRE プラットフォーム & マルチ Agent オーケストレーションシステム",
     "settings.about.version": "システムバージョン",
-    "settings.about.versionVal": "1.12.0",
+    "settings.about.versionVal": "1.0.0",
     "settings.about.privateRepo": "プライベートリポジトリ · 非公開",
     "settings.about.archMatrix": "コアアーキテクチャマトリクス",
     "settings.about.archAgentless": "エージェントレスマルチプロトコルドライバ",

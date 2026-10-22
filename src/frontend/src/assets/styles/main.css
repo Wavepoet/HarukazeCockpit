@@ -115,16 +115,6 @@ html, body {
   transform: scale(0.92) !important;
 }
 
-/* SRE 运维身份卡片微浮起 */
-.sidebar-profile {
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
-  will-change: transform;
-}
-
-.sidebar-profile:hover {
-  transform: translateY(-1.5px);
-  box-shadow: var(--theme-shadow);
-}
 
 /* 导航弹簧滑块 */
 .nav-slider-pill {
@@ -1075,12 +1065,24 @@ table.markdown-table tbody tr:hover {
 [data-theme="glassmorphism"] html,
 [data-theme="glassmorphism"] body {
   background-color: #0B1322 !important;
+}
+
+/* 硬件加速全景固定底图层：彻底废除 background-attachment: fixed 导致的视口重绘，利用 GPU 独立图层缓存 */
+[data-theme="glassmorphism"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-color: #0B1322;
   background-image: 
     radial-gradient(800px circle at 90% 10%, rgba(124, 156, 196, 0.42) 0%, rgba(124, 156, 196, 0.12) 40%, transparent 70%),
     radial-gradient(750px circle at 10% 90%, rgba(51, 81, 122, 0.50) 0%, rgba(51, 81, 122, 0.16) 45%, transparent 70%),
-    radial-gradient(600px circle at 60% 55%, rgba(228, 184, 99, 0.18) 0%, rgba(228, 184, 99, 0.04) 35%, transparent 65%) !important;
-  background-attachment: fixed !important;
-  background-repeat: no-repeat !important;
+    radial-gradient(600px circle at 60% 55%, rgba(228, 184, 99, 0.18) 0%, rgba(228, 184, 99, 0.04) 35%, transparent 65%);
+  background-repeat: no-repeat;
+  background-size: cover;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 /* 确保舞台、工作区与容器背景透明，让夜航光斑直达玻璃层 */
@@ -1093,31 +1095,19 @@ table.markdown-table tbody tr:hover {
   background-color: transparent !important;
 }
 
-/* 全屏 1.5% SVG 颗粒噪点滤镜层 (轻微质感，无脏感) */
-[data-theme="glassmorphism"] body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.015;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  z-index: 9999;
-}
-
-/* 玻璃拟态外层卡片与面板：轻薄、淡雅、通透，摒弃厚重发白渐变与古老凹凸弧度阴影 */
+/* 玻璃拟态外层卡片与面板：轻量高效 14px 模糊，解绑 transform 避免与路由进场动画冲突 */
 [data-theme="glassmorphism"] .interactive-card,
 [data-theme="glassmorphism"] .bg-\[var\(--theme-bg-card\)\],
 [data-theme="glassmorphism"] .bg-theme-card {
-  backdrop-filter: blur(20px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  backdrop-filter: blur(14px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(130%) !important;
   background-color: rgba(255, 255, 255, 0.035) !important;
   background-image: none !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28) !important;
-  transition: transform 300ms ease, 
-              box-shadow 300ms ease, 
-              border-color 300ms ease, 
-              background-color 300ms ease !important;
+  transition: box-shadow 250ms ease, 
+              border-color 250ms ease, 
+              background-color 250ms ease !important;
 }
 
 /* 玻璃拟态侧边栏与抽屉面板：极简通透，统一平滑宽度伸缩 */
@@ -1177,8 +1167,29 @@ table.markdown-table tbody tr:hover {
   background-image: none !important;
 }
 
-/* 常规按钮与次级按钮：薄、平、淡，无任何古老底边凹凸阴影 */
-[data-theme="glassmorphism"] button:not([class*="bg-[var(--theme-primary)"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]):not([class*="bg-blue"]) {
+/* 导航项、侧边栏折叠把手及设置分类标签：严禁注入独立背景与边框，激活状态全权由弹簧药丸滑块托管 */
+[data-theme="glassmorphism"] :is(
+  .nav-tab-btn,
+  .settings-tab-btn,
+  .sidebar-toggle-btn
+) {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[data-theme="glassmorphism"] :is(
+  .nav-tab-btn,
+  .settings-tab-btn,
+  .sidebar-toggle-btn
+):hover {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 常规按钮与次级按钮：薄、平、淡，排除导航与滑块托管控件 */
+[data-theme="glassmorphism"] button:not([class*="bg-[var(--theme-primary)"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]):not([class*="bg-blue"]):not(.nav-tab-btn):not(.settings-tab-btn):not(.sidebar-toggle-btn) {
   background-color: rgba(255, 255, 255, 0.035) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   color: rgba(255, 255, 255, 0.85) !important;
@@ -1186,7 +1197,7 @@ table.markdown-table tbody tr:hover {
   transition: all 200ms ease;
 }
 
-[data-theme="glassmorphism"] button:not([class*="bg-[var(--theme-primary)"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]):not([class*="bg-blue"]):hover {
+[data-theme="glassmorphism"] button:not([class*="bg-[var(--theme-primary)"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]):not([class*="bg-blue"]):not(.nav-tab-btn):not(.settings-tab-btn):not(.sidebar-toggle-btn):hover {
   background-color: rgba(255, 255, 255, 0.07) !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
   color: #ffffff !important;

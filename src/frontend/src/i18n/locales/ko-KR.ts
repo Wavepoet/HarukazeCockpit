@@ -167,7 +167,7 @@ export const koKR: Record<string, string> = {
     "settings.about.name": "HarukazeCockpit",
     "settings.about.subtitle": "지능형 SRE 운영 플랫폼 및 멀티 Agent 오케스트레이션 시스템",
     "settings.about.version": "시스템 버전",
-    "settings.about.versionVal": "1.12.0",
+    "settings.about.versionVal": "1.0.0",
     "settings.about.privateRepo": "비공개 저장소 · 미공개",
     "settings.about.archMatrix": "핵심 아키텍처 매트릭스",
     "settings.about.archAgentless": "에이전트리스 멀티 프로토콜 드라이버",
