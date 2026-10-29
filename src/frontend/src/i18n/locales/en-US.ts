@@ -21,6 +21,7 @@ export const enUS: Record<string, string> = {
     "sidebar.pendingApproval": "Pending Approvals",
     "sidebar.collapse": "Collapse Sidebar",
     "sidebar.expand": "Expand Sidebar",
+    "sidebar.logout": "Log out",
 
     // 设置中心 (Settings)
     "settings.title": "System Settings Center",

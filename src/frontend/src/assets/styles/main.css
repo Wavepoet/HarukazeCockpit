@@ -1188,8 +1188,20 @@ table.markdown-table tbody tr:hover {
   box-shadow: none !important;
 }
 
+[data-theme="glassmorphism"] .sidebar-logout-btn {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[data-theme="glassmorphism"] .sidebar-logout-btn:hover {
+  background-color: rgba(244, 63, 94, 0.15) !important;
+  border: none !important;
+  color: #f43f5e !important;
+}
+
 /* 常规按钮与次级按钮：薄、平、淡，排除导航与滑块托管控件 */
-[data-theme="glassmorphism"] button:not([class*="bg-[var(--theme-primary)"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]):not([class*="bg-blue"]):not(.nav-tab-btn):not(.settings-tab-btn):not(.sidebar-toggle-btn) {
+[data-theme="glassmorphism"] button:not([class*="bg-[var(--theme-primary)"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-red"]):not([class*="bg-amber"]):not([class*="bg-blue"]):not(.nav-tab-btn):not(.settings-tab-btn):not(.sidebar-toggle-btn):not(.sidebar-logout-btn):not(.login-submit-btn):not(.login-eye-btn) {
   background-color: rgba(255, 255, 255, 0.035) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   color: rgba(255, 255, 255, 0.85) !important;
@@ -1197,7 +1209,7 @@ table.markdown-table tbody tr:hover {
   transition: all 200ms ease;
 }
 
-[data-theme="glassmorphism"] button:not([class*="bg-[var(--theme-primary)"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]):not([class*="bg-blue"]):not(.nav-tab-btn):not(.settings-tab-btn):not(.sidebar-toggle-btn):hover {
+[data-theme="glassmorphism"] button:not([class*="bg-[var(--theme-primary)"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-red"]):not([class*="bg-amber"]):not([class*="bg-blue"]):not(.nav-tab-btn):not(.settings-tab-btn):not(.sidebar-toggle-btn):not(.sidebar-logout-btn):not(.login-submit-btn):not(.login-eye-btn):hover {
   background-color: rgba(255, 255, 255, 0.07) !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
   color: #ffffff !important;
@@ -1225,7 +1237,7 @@ table.markdown-table tbody tr:hover {
 }
 
 /* 表单输入控件：淡雅现代，聚焦时香槟金细光晕 */
-[data-theme="glassmorphism"] input,
+[data-theme="glassmorphism"] input:not(.login-input),
 [data-theme="glassmorphism"] select,
 [data-theme="glassmorphism"] textarea {
   background-color: rgba(255, 255, 255, 0.025) !important;
@@ -1234,7 +1246,7 @@ table.markdown-table tbody tr:hover {
   box-shadow: none !important;
 }
 
-[data-theme="glassmorphism"] input:focus,
+[data-theme="glassmorphism"] input:not(.login-input):focus,
 [data-theme="glassmorphism"] textarea:focus,
 [data-theme="glassmorphism"] select:focus {
   outline: none;

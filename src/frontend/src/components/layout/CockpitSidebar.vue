@@ -102,12 +102,12 @@
       </button>
     </nav>
 
-    <!-- 4. 侧边栏底部：仅保留纯净系统状态与告警待办 (无任何切换按钮杂质) -->
+    <!-- 4. 侧边栏底部：系统状态与登录用户管理 (折叠态下常驻退出当前用户按钮) -->
     <div
-      v-if="!isCollapsed || workflowStore.pendingApprovalsCount > 0"
-      class="p-3 border-t border-[var(--theme-border)] flex flex-col gap-2 overflow-hidden"
+      class="border-t border-[var(--theme-border)] flex flex-col gap-2 overflow-hidden"
+      :class="isCollapsed ? 'p-2.5 items-center' : 'p-3'"
     >
-      <!-- 引擎状态监控指示器 -->
+      <!-- 引擎状态监控指示器 (仅展开态展示) -->
       <div v-if="!isCollapsed" class="flex flex-col gap-1 text-[10px] text-[var(--theme-text-muted)] font-mono">
         <div class="flex items-center justify-between">
           <span>{{ settingsStore.agentMode === 'single' ? t('sidebar.status.unifiedAgent') : t('sidebar.status.dualAgent') }}</span>
@@ -135,7 +135,7 @@
         </div>
       </div>
 
-      <!-- 当前登录用户与注销 -->
+      <!-- 展开态：当前登录用户卡片与注销按钮 -->
       <div v-if="!isCollapsed" class="flex items-center justify-between p-2 rounded-xl bg-[var(--theme-border-subtle)] border border-[var(--theme-border)]">
         <div class="flex items-center gap-2 overflow-hidden">
           <div class="w-6 h-6 rounded-full bg-red-600/20 text-red-500 border border-red-500/30 flex items-center justify-center font-bold text-xs shrink-0">
@@ -148,19 +148,27 @@
         </div>
         <button
           @click="authStore.clearAuth()"
-          class="p-1 rounded hover:bg-rose-500/20 text-stone-400 hover:text-rose-400 transition-colors"
-          title="退出登录"
+          class="sidebar-logout-btn p-1 rounded hover:bg-rose-500/20 text-stone-400 hover:text-rose-400 transition-colors cursor-pointer"
+          :title="t('sidebar.logout', undefined, '退出登录')"
         >
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
           </svg>
         </button>
       </div>
-      <div v-else class="flex justify-center">
+
+      <!-- 折叠态：居中展示当前用户头像与退出登录按钮 -->
+      <div v-else class="flex flex-col items-center gap-1.5 py-1">
+        <div
+          class="w-7 h-7 rounded-full bg-red-600/20 text-red-500 border border-red-500/30 flex items-center justify-center font-bold text-xs shrink-0 select-none shadow-sm"
+          :title="`${authStore.user?.username || 'User'} (${authStore.user?.role || 'operator'})`"
+        >
+          {{ (authStore.user?.username || "U")[0].toUpperCase() }}
+        </div>
         <button
           @click="authStore.clearAuth()"
-          class="p-1.5 rounded-lg hover:bg-rose-500/20 text-stone-400 hover:text-rose-400 transition-colors"
-          title="退出登录"
+          class="sidebar-logout-btn w-8 h-8 rounded-xl flex items-center justify-center text-stone-400 hover:text-rose-500 hover:bg-rose-500/15 active:scale-95 transition-all cursor-pointer"
+          :title="t('sidebar.logout', undefined, '退出登录')"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />

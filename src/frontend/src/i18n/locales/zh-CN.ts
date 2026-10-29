@@ -21,6 +21,7 @@ export const zhCN: Record<string, string> = {
     "sidebar.pendingApproval": "待审批任务",
     "sidebar.collapse": "收起侧边栏",
     "sidebar.expand": "展开侧边栏",
+    "sidebar.logout": "退出登录",
 
     // 设置中心 (Settings)
     "settings.title": "系统设置中心",

@@ -1,5 +1,5 @@
 <template>
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-white text-zinc-900 font-sans overflow-hidden select-none">
+  <div class="login-view fixed inset-0 z-50 flex items-center justify-center bg-white text-zinc-900 font-sans overflow-hidden select-none">
     <!-- 居中认证容器 -->
     <div class="relative z-10 w-full max-w-md px-6 py-8 mx-4">
       <div class="relative rounded-2xl border border-red-100 bg-white p-8 shadow-[0_20px_50px_rgba(239,68,68,0.18)]">
@@ -24,7 +24,7 @@
                 required
                 autocomplete="username"
                 placeholder="请输入登录用户名"
-                class="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-300 rounded-xl text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:bg-white focus:border-red-600 focus:ring-2 focus:ring-red-600/10 transition-all font-medium"
+                class="login-input w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-300 rounded-xl text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:bg-white focus:border-red-600 focus:ring-2 focus:ring-red-600/10 transition-all font-medium"
                 :disabled="isLoading"
               />
             </div>
@@ -40,13 +40,13 @@
                 required
                 autocomplete="current-password"
                 placeholder="请输入密码"
-                class="w-full px-3.5 py-2.5 pr-10 bg-zinc-50 border border-zinc-300 rounded-xl text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:bg-white focus:border-red-600 focus:ring-2 focus:ring-red-600/10 transition-all font-medium"
+                class="login-input w-full px-3.5 py-2.5 pr-10 bg-zinc-50 border border-zinc-300 rounded-xl text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:bg-white focus:border-red-600 focus:ring-2 focus:ring-red-600/10 transition-all font-medium"
                 :disabled="isLoading"
               />
               <button
                 type="button"
                 @click="showPassword = !showPassword"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 transition-colors focus:outline-none cursor-pointer"
+                class="login-eye-btn absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 transition-colors focus:outline-none cursor-pointer"
                 tabindex="-1"
               >
                 <!-- 眼睛图标 -->
@@ -73,7 +73,7 @@
           <button
             type="submit"
             :disabled="isLoading"
-            class="w-full mt-2 py-2.5 px-4 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-semibold text-sm rounded-xl shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+            class="login-submit-btn w-full mt-2 py-2.5 px-4 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-semibold text-sm rounded-xl shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
           >
             <svg v-if="isLoading" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -133,3 +133,47 @@ async function handleLogin() {
   }
 }
 </script>
+
+<style scoped>
+/* 确保登录界面提交按钮、输入框与眼睛图标完全不受全局主题（尤其是玻璃拟态的透明/白色文字覆盖）污染 */
+.login-submit-btn {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+.login-submit-btn:hover:not(:disabled) {
+  background-color: #b91c1c !important;
+  color: #ffffff !important;
+}
+.login-submit-btn:active:not(:disabled) {
+  background-color: #991b1b !important;
+}
+.login-submit-btn:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+}
+
+.login-input {
+  color: #18181b !important;
+  background-color: #f4f4f5 !important;
+  border-color: #d4d4d8 !important;
+}
+.login-input:focus {
+  background-color: #ffffff !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.1) !important;
+}
+
+.login-eye-btn {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #a1a1aa !important;
+}
+.login-eye-btn:hover {
+  background-color: transparent !important;
+  border: none !important;
+  color: #52525b !important;
+}
+</style>
